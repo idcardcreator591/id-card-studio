@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1e3a8a" id="metaThemeColor" />
-  <meta name="app-version" content="2026.12.13-v5" />
+  <meta name="app-version" content="2026.12.13-v6" />
   <meta name="description" content="ID Card Studio Pro — Offline-First Multi-School CR80 ID Card Maker PWA with 14 Templates, Smart Face-Fit, Duplex A4 PDF & Batch PNG ZIP Export." />
   <title>ID Card Studio Pro</title>
   <link rel="manifest" href="./manifest.json" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdn.sheetjs.com https://unpkg.com https://cdnjs.cloudflare.com blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://cdn.jsdelivr.net https://cdn.sheetjs.com https://unpkg.com https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -903,6 +903,24 @@
     </div>
   </div>
 
+  <!-- Startup Storage Read-Error Guard Banner -->
+  <div id="idbErrorBanner" class="top-banner" style="background:#991b1b;color:#fff;">
+    <span>⚠️ Storage read error detected — Saves &amp; Cloud Push are locked to protect your data. Reload to retry.</span>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-sm" style="background:#fff;color:#991b1b;font-weight:700;" onclick="location.reload()">Reload Now</button>
+    </div>
+  </div>
+
+  <!-- 7-Day Backup Reminder Banner -->
+  <div id="backupReminderBanner" class="top-banner" style="background:#0f766e;color:#fff;">
+    <span id="backupReminderText">💾 It has been over 7 days since your last full JSON backup.</span>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button class="btn btn-sm" style="background:#fff;color:#0f766e;font-weight:700;" id="btnBannerBackupNow">Backup Now</button>
+      <button class="btn btn-sm" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.35);" id="btnBannerSnooze3d">Snooze 3d</button>
+      <button class="btn btn-sm" style="background:transparent;color:#fff;border-color:rgba(255,255,255,0.3);" onclick="document.getElementById('backupReminderBanner').classList.remove('show')">✕</button>
+    </div>
+  </div>
+
   <!-- App Header -->
   <header class="app-header">
     <div class="header-inner">
@@ -914,7 +932,7 @@
           <div class="brand-title" id="headerAppTitle">ID Card Studio Pro</div>
           <div class="brand-sub">
             <span id="headerSchoolSub">Multi-School Edition</span>
-            <span class="version-pill">v5</span>
+            <span class="version-pill">v6</span>
           </div>
         </div>
       </div>
@@ -1007,6 +1025,10 @@
           <div class="stat-label">Missing Details</div>
           <div class="stat-val warn" id="statIncomplete">0</div>
         </div>
+        <div class="stat-box" data-filter="issues" title="Missing photo, missing father, invalid 10-digit mobile, or duplicate Roll/SR">
+          <div class="stat-label">⚠️ Data Issues</div>
+          <div class="stat-val bad" id="statIssues">0</div>
+        </div>
       </div>
 
       <div class="card">
@@ -1019,6 +1041,7 @@
             <button class="btn btn-primary" id="btnAddStudent">+ Add Student</button>
             <button class="btn btn-soft" id="btnBulkPhoto">Bulk Photo Match</button>
             <button class="btn btn-soft" id="btnAutoFitAllStudents" title="Run Offline Auto Face-Fit on all photos in this class">Auto-Fit All Photos</button>
+            <button class="btn btn-soft" id="btnAutoRollModal" title="Auto-assign Roll Numbers alphabetically or fill blanks">🔢 Auto Roll</button>
             <button class="btn" id="btnImportData">Import Excel / CSV / JSON</button>
             <button class="btn" id="btnExportMenu">Export Excel / VCF / JSON</button>
           </div>
@@ -1330,7 +1353,7 @@
             </div>
           </div>
           <div class="card" style="margin:0;border-color:#0ea5e9;background:#f0f9ff;">
-            <div style="font-weight:800;font-size:13.5px;margin-bottom:4px;color:#0369a1;">2. Import Mayurakshi Result Sheet JSON or Studio Backup JSON</div>
+            <div style="font-weight:800;font-size:13.5px;margin-bottom:4px;color:#0369a1;">2. Import Result Sheet JSON or Studio Backup JSON</div>
             <p style="font-size:12px;color:#0c4a6e;margin:0 0 8px;">
               Auto-detects Result Sheet backups (<code>classStore</code>) with student photos, SR, NIC, DOB, Father, Mother, Mobile &amp; Address — or restores a full ID Card Studio Pro JSON backup.
             </p>
@@ -1379,6 +1402,13 @@
           <label>Firebase Realtime Database URL</label>
           <input type="url" id="fbDbUrl" class="input" placeholder="https://your-project-default-rtdb.firebaseio.com" />
         </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding:8px 10px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;">
+          <div id="fbAuthBadge" style="font-size:12px;font-weight:700;color:var(--text-muted);">🔐 Not signed in (token-only auth — password is never saved)</div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-xs" id="btnToggleFbSecrets" type="button">👁️ Show Keys</button>
+            <button class="btn btn-xs btn-danger" id="btnFbSignOut" type="button" style="display:none;">Sign Out</button>
+          </div>
+        </div>
         <div class="form-grid" style="margin-bottom:10px;">
           <div class="field">
             <label>Firebase Web API Key (Email Auth)</label>
@@ -1393,19 +1423,29 @@
             <input type="email" id="fbEmail" class="input" placeholder="admin@idcardstudio.com" />
           </div>
           <div class="field">
-            <label>Auth Password</label>
-            <input type="password" id="fbPassword" class="input" placeholder="••••••••" />
+            <label>Auth Password (used once to get token, never saved)</label>
+            <input type="password" id="fbPassword" class="input" placeholder="Enter password to sign in" autocomplete="current-password" />
           </div>
         </div>
         <label class="chk-pill" style="margin-bottom:12px;"><input type="checkbox" id="fbAutoPush" /> Auto-Push to Cloud on Save</label>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-          <button class="btn btn-sm" id="btnSaveFbConfig">Save Config</button>
+          <button class="btn btn-sm" id="btnSaveFbConfig">Save &amp; Sign In</button>
           <button class="btn btn-soft btn-sm" id="btnTestFbConnection">Test Connection</button>
           <button class="btn btn-primary btn-sm" id="btnFbPush">Push School to Cloud</button>
           <button class="btn btn-accent btn-sm" id="btnFbPull">Pull School from Cloud</button>
         </div>
-        <div id="fbSyncStatus" style="font-size:12px;color:var(--text-muted);background:var(--surface-2);padding:10px;border-radius:8px;border:1px solid var(--border);">
-          Ready. Timestamp-aware photo sync updates modified photos automatically without re-uploading unchanged ones.
+        <div id="fbSyncStatus" style="font-size:12px;color:var(--text-muted);background:var(--surface-2);padding:10px;border-radius:8px;border:1px solid var(--border);margin-bottom:12px;">
+          Ready. Auto-refresh token auth + server clock-skew guard + timestamp-aware photo sync active.
+        </div>
+        <div style="border-top:1px solid var(--border);padding-top:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <div style="font-weight:800;font-size:13px;">☁️ Cloud Snapshots (Last 2 in Firebase)</div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-soft btn-xs" id="btnSaveCloudSnap">📸 Save Cloud Snapshot</button>
+              <button class="btn btn-xs" id="btnLoadCloudSnaps">🔄 Refresh List</button>
+            </div>
+          </div>
+          <div id="cloudSnapshotsList" style="font-size:12px;color:var(--text-muted);">Click "Refresh List" to view cloud snapshots for the active school.</div>
         </div>
       </div>
       <div class="modal-foot">
@@ -1425,7 +1465,7 @@
         <div class="card" style="margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
-              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.13-v5</span></div>
+              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.13-v6</span></div>
               <div style="font-size:12px;color:var(--text-muted);">Check GitHub Pages / server for newer version without losing offline data.</div>
             </div>
             <button class="btn btn-soft btn-sm" id="btnCheckUpdateLive">Check for Updates</button>
@@ -1444,9 +1484,20 @@
           <div id="pinRecoveryBox" style="display:none;margin-top:8px;padding:8px 10px;background:#fef9c3;border:1px solid #f59e0b;border-radius:8px;font-size:12px;font-weight:700;"></div>
         </div>
 
+        <div class="card" style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <div style="font-weight:800;font-size:13.5px;">💾 Offline Storage Quota &amp; Persistence</div>
+            <span id="storagePersistBadge" class="badge badge-info">Checking...</span>
+          </div>
+          <div id="storageQuotaText" style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">Calculating IndexedDB &amp; Cache usage...</div>
+          <div style="height:8px;background:var(--border);border-radius:99px;overflow:hidden;">
+            <div id="storageQuotaBar" style="height:100%;width:0%;background:var(--primary);transition:width 0.3s;"></div>
+          </div>
+        </div>
+
         <div class="card" style="margin:0;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
-            <div style="font-weight:800;font-size:13.5px;">Local Rollback Snapshots</div>
+            <div style="font-weight:800;font-size:13.5px;">Local Rollback Snapshots (Last 4 Auto + Manual)</div>
             <button class="btn btn-soft btn-sm" id="btnCreateSnapshot">+ Save Snapshot Now</button>
           </div>
           <div id="snapshotsList" style="font-size:12.5px;"></div>
@@ -1491,6 +1542,34 @@
   </div>
 
   <!-- PIN Lock Overlay -->
+  <!-- Auto Roll Number Generator Modal -->
+  <div class="modal-backdrop" id="modalAutoRoll">
+    <div class="modal-box modal-sm">
+      <div class="modal-head">
+        <h3>🔢 Auto Roll Number Generator</h3>
+        <button class="btn btn-xs" onclick="closeModal('modalAutoRoll')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field" style="margin-bottom:10px;">
+          <label>Mode</label>
+          <select id="autoRollMode" class="select">
+            <option value="alpha">Sort A–Z by Name &amp; Re-number All</option>
+            <option value="missing">Fill Missing Roll Numbers Only</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <label>Starting Roll Number</label>
+          <input type="number" id="autoRollStart" class="input" value="1" min="1" max="99999" />
+        </div>
+        <div id="autoRollPreview" style="font-size:12px;color:var(--text-muted);background:var(--surface-2);padding:9px 10px;border-radius:8px;border:1px solid var(--border);"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeModal('modalAutoRoll')">Cancel</button>
+        <button class="btn btn-primary" id="btnApplyAutoRoll">Apply Roll Numbers</button>
+      </div>
+    </div>
+  </div>
+
   <div class="pin-screen" id="pinLockScreen">
     <div class="pin-card">
       <h2 style="margin:0 0 6px;font-size:20px;">ID Card Studio Locked</h2>
@@ -1507,7 +1586,7 @@
   <script>
     'use strict';
 
-    const APP_VERSION = '2026.12.13-v5';
+    const APP_VERSION = '2026.12.13-v6';
     const IDB_NAME = 'MultiSchoolIDCardDB';
     const IDB_VERSION = 1;
     const PHOTO_JPEG_QUALITY = 0.92;
@@ -1577,9 +1656,42 @@
         document.head.appendChild(s);
       });
     }
-    const ensureXLSX = () => typeof window.XLSX !== 'undefined' ? Promise.resolve() : loadScript('https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js');
+    const ensureXLSX = () => typeof window.XLSX !== 'undefined'
+      ? Promise.resolve()
+      : loadScript('https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js', 'sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT')
+          .catch(() => loadScript('https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js'));
     const ensureHtml2Canvas = () => typeof window.html2canvas !== 'undefined' ? Promise.resolve() : loadScript('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js');
-    const ensureJsPDF = () => typeof window.jspdf !== 'undefined' ? Promise.resolve() : loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+    const ensureJsPDF = () => typeof window.jspdf !== 'undefined'
+      ? Promise.resolve()
+      : loadScript('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js', 'sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk');
+
+    // ==================== SECURITY: STRICT IMAGE SANITIZER & CLOCK-SKEW GUARD ====================
+    let _idbReadErr = false;
+    let _clockOffsetMs = 0;
+    function serverNow() { return Date.now() + _clockOffsetMs; }
+    function syncClockFromResponse(res) {
+      try {
+        const hdr = res && res.headers && res.headers.get('Date');
+        if (!hdr) return;
+        const srv = Date.parse(hdr);
+        if (!isNaN(srv)) {
+          const diff = srv - Date.now();
+          if (Math.abs(diff) > 300000) _clockOffsetMs = diff; // >5 min drift -> auto-adjust
+        }
+      } catch (e) {}
+    }
+    const SAFE_IMG_RE = /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/=]+$/i;
+    function safeImgUrl(u) {
+      if (typeof u !== 'string') return '';
+      const s = u.trim();
+      if (!s) return '';
+      if (SAFE_IMG_RE.test(s)) return s;
+      if (s.startsWith('blob:')) return s;
+      if (s.startsWith('data:image/svg+xml;base64,PHN2ZyBpZD0iZGVtby1hdmF0YXIi')) {
+        try { if (!/<script|on\w+\s*=|javascript:/i.test(atob(s.slice(26)))) return s; } catch (e) {}
+      }
+      return '';
+    }
 
     // ==================== PURE-JS ZERO-DEPENDENCY ZIP WRITER (CRC32 + STORE) ====================
     const PureZip = (() => {
@@ -2171,13 +2283,15 @@
     function photoKeyAsset(schoolId, assetType) { return `${schoolId}::asset::${assetType}`; }
     function getPhotoUrl(key) {
       const rec = app.photoCache.get(key);
-      return rec ? rec.dataUrl : '';
+      return rec ? safeImgUrl(rec.dataUrl) : '';
     }
 
     async function setPhotoRecord(key, dataUrl) {
-      const updatedAt = Date.now();
-      if (dataUrl) {
-        const rec = { key, dataUrl, updatedAt };
+      if (_idbReadErr) { showToast('Saves locked due to startup storage error. Reload first.', 'error'); return; }
+      const updatedAt = serverNow();
+      const clean = dataUrl ? safeImgUrl(dataUrl) : '';
+      if (clean) {
+        const rec = { key, dataUrl: clean, updatedAt };
         app.photoCache.set(key, rec);
         await idbPut('photoStore', rec);
       } else {
@@ -2228,19 +2342,21 @@
 
     // ==================== PERSISTENCE ====================
     async function persistActiveSchoolData() {
+      if (_idbReadErr) { showToast('Saves locked due to startup storage error. Reload first.', 'error'); return; }
       const sch = getActiveSchool();
       if (!sch) return;
       await idbPut('schoolStudents', {
         schoolId: sch.id,
         activeClass: app.activeClass,
         classes: app.studentsByClass,
-        updatedAt: Date.now()
+        updatedAt: serverNow()
       });
       broadcastMutation();
       triggerAutoPushIfEnabled();
     }
     async function persistSchoolProfile(sch) {
-      sch.updatedAt = Date.now();
+      if (_idbReadErr) { showToast('Saves locked due to startup storage error. Reload first.', 'error'); return; }
+      sch.updatedAt = serverNow();
       await idbPut('schools', sch);
       broadcastMutation();
     }
@@ -2285,7 +2401,7 @@
 
     // ==================== DEMO SCHOOL CREATOR ====================
     function makeDemoAvatarSvg(initials, bgHex) {
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="375" viewBox="0 0 300 375">
+      const svg = `<svg id="demo-avatar" xmlns="http://www.w3.org/2000/svg" width="300" height="375" viewBox="0 0 300 375">
         <rect width="300" height="375" fill="${bgHex}"/>
         <circle cx="150" cy="135" r="56" fill="#f1c27d"/>
         <path d="M94 125 C94 82 206 82 206 125 C195 98 105 98 94 125 Z" fill="#1e293b"/>
@@ -2337,6 +2453,29 @@
     function isStudentIncomplete(st) {
       return !String(st.father || '').trim() || !String(st.mobile || '').trim() || !String(st.dob || '').trim();
     }
+    function buildDuplicateMaps(list) {
+      const rollCount = new Map(), srCount = new Map();
+      for (const st of list) {
+        const r = String(st.roll || '').trim().toUpperCase();
+        const s = String(st.sr || '').trim().toUpperCase();
+        if (r) rollCount.set(r, (rollCount.get(r) || 0) + 1);
+        if (s) srCount.set(s, (srCount.get(s) || 0) + 1);
+      }
+      return { rollCount, srCount };
+    }
+    function getStudentIssues(st, schId, dupMaps) {
+      const issues = [];
+      if (!getPhotoUrl(photoKeyStudent(schId, st.id))) issues.push('No Photo');
+      if (!String(st.father || '').trim()) issues.push('No Father');
+      const mob = String(st.mobile || '').replace(/\D/g, '');
+      if (mob && mob.length !== 10) issues.push('Bad Mobile');
+      else if (!mob) issues.push('No Mobile');
+      const r = String(st.roll || '').trim().toUpperCase();
+      const s = String(st.sr || '').trim().toUpperCase();
+      if (r && (dupMaps.rollCount.get(r) || 0) > 1) issues.push('Dup Roll');
+      if (s && (dupMaps.srCount.get(s) || 0) > 1) issues.push('Dup SR');
+      return issues;
+    }
 
     function renderAll() {
       const hasSchools = app.schools.length > 0 && !!getActiveSchool();
@@ -2370,18 +2509,22 @@
       const sch = getActiveSchool();
       const list = getActiveStudents();
       const total = list.length;
-      let ready = 0, noPhoto = 0, incomplete = 0;
+      const dupMaps = buildDuplicateMaps(list);
+      let ready = 0, noPhoto = 0, incomplete = 0, issueCount = 0;
       for (const st of list) {
         const hasPh = !!getPhotoUrl(photoKeyStudent(sch.id, st.id));
         if (!hasPh) noPhoto++;
         if (hasPh && st.name) ready++;
         if (isStudentIncomplete(st)) incomplete++;
+        if (getStudentIssues(st, sch.id, dupMaps).length > 0) issueCount++;
       }
 
       document.getElementById('statTotal').textContent = total;
       document.getElementById('statReady').textContent = ready;
       document.getElementById('statNoPhoto').textContent = noPhoto;
       document.getElementById('statIncomplete').textContent = incomplete;
+      const statIssuesEl = document.getElementById('statIssues');
+      if (statIssuesEl) statIssuesEl.textContent = issueCount;
       document.getElementById('badgeStudentCount').textContent = total;
       document.getElementById('badgeCardCount').textContent = ready;
 
@@ -2391,6 +2534,7 @@
         if (app.activeFilter === 'ready' && !(hasPh && st.name)) return false;
         if (app.activeFilter === 'no-photo' && hasPh) return false;
         if (app.activeFilter === 'incomplete' && !isStudentIncomplete(st)) return false;
+        if (app.activeFilter === 'issues' && getStudentIssues(st, sch.id, dupMaps).length === 0) return false;
         if (q) {
           const hay = `${st.roll} ${st.name} ${st.father} ${st.mother} ${st.sr} ${st.nic} ${st.mobile} ${st.address}`.toLowerCase();
           if (!hay.includes(q)) return false;
@@ -2408,11 +2552,10 @@
         const phUrl = getPhotoUrl(photoKeyStudent(sch.id, st.id));
         const hasPh = !!phUrl;
         const inc = isStudentIncomplete(st);
-        const statusBadge = !hasPh
-          ? `<span class="badge badge-bad">No Photo</span>`
-          : inc
-            ? `<span class="badge badge-warn">Missing Info</span>`
-            : `<span class="badge badge-ok">Ready</span>`;
+        const stIssues = getStudentIssues(st, sch.id, dupMaps);
+        const statusBadge = stIssues.length === 0
+          ? `<span class="badge badge-ok">Ready</span>`
+          : stIssues.slice(0, 2).map((iss) => `<span class="badge ${iss === 'No Photo' || iss.startsWith('Dup') || iss === 'Bad Mobile' ? 'badge-bad' : 'badge-warn'}" style="margin:1px;">${escHtml(iss)}</span>`).join('');
         const hi = app.highlightStudentId === st.id ? 'row-highlight' : '';
         return `<tr class="${hi}" data-st-id="${escHtml(st.id)}">
           <td>
@@ -3141,11 +3284,12 @@
     }
 
     async function handleJsonImport(file) {
+      await createSafetySnapshot('Pre-JSON-Import Auto Backup');
       try {
         const text = await file.text();
         const data = JSON.parse(text);
 
-        // CASE A: Direct Mayurakshi Result Sheet JSON Backup (auto-detect classStore)
+        // CASE A: Direct School Result Sheet JSON Backup (auto-detect classStore)
         if (data && data.classStore && typeof data.classStore === 'object') {
           let sch = getActiveSchool();
           if (!sch) {
@@ -3310,6 +3454,7 @@
       const payload = { version: APP_VERSION, exportedAt: new Date().toISOString(), school: sch, classes: app.studentsByClass, photos };
       const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
       downloadBlob(blob, `${sch.name.replace(/[^a-z0-9]+/gi, '_')}_IDCardStudio_Backup.json`);
+      try { localStorage.setItem('idcard_last_backup_ts', String(Date.now())); document.getElementById('backupReminderBanner')?.classList.remove('show'); } catch (e) {}
       closeModal('modalExport');
       showToast('Full school backup (.json) downloaded!', 'success');
     }
@@ -3956,6 +4101,7 @@
 
     async function deleteSchoolById(id) {
       if (!confirm('Delete this school and its class records permanently?')) return;
+      if (app.activeSchoolId === id) await createSafetySnapshot('Pre-Delete-School Auto Backup');
       app.schools = app.schools.filter((s) => s.id !== id);
       await idbDelete('schools', id);
       await idbDelete('schoolStudents', id);
@@ -3964,49 +4110,152 @@
       renderAll();
     }
 
-    // ==================== FIREBASE CLOUD SYNC (FIX #3: TIMESTAMP PHOTO SYNC + TEST CONNECTION) ====================
-    let _fbCachedToken = '', _fbTokenExp = 0;
-    async function getFbAuthToken() {
+    // ==================== FIREBASE CLOUD SYNC v6 (TOKEN-ONLY AUTH + AUTO-REFRESH + 401 RETRY + CLOUD SNAPSHOTS) ====================
+    function refreshFbAuthBadge() {
+      const badge = document.getElementById('fbAuthBadge');
+      const outBtn = document.getElementById('btnFbSignOut');
       const c = app.fbConfig || {};
-      if (c.apiKey && c.email && c.password) {
-        if (_fbCachedToken && Date.now() < _fbTokenExp) return _fbCachedToken;
-        const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(c.apiKey)}`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: c.email, password: c.password, returnSecureToken: true })
-        });
-        if (!r.ok) throw new Error('Firebase Email/Password sign-in failed');
-        const d = await r.json();
-        _fbCachedToken = d.idToken || '';
-        _fbTokenExp = Date.now() + (Number(d.expiresIn || 3000) - 120) * 1000;
-        return _fbCachedToken;
+      if (!badge) return;
+      if (c.refreshToken || c.idToken) {
+        badge.innerHTML = `✅ Signed in as <strong>${escHtml(c.email || 'Firebase User')}</strong> (auto-refresh token active — password not stored)`;
+        badge.style.color = 'var(--success)';
+        if (outBtn) outBtn.style.display = 'inline-flex';
+      } else if (c.authToken) {
+        badge.textContent = '🔑 Using Database Auth Secret Token';
+        badge.style.color = 'var(--primary)';
+        if (outBtn) outBtn.style.display = 'none';
+      } else {
+        badge.textContent = '🔐 Not signed in (token-only auth — password is never saved)';
+        badge.style.color = 'var(--text-muted)';
+        if (outBtn) outBtn.style.display = 'none';
       }
+    }
+
+    async function persistFbConfigSafe() {
+      const clean = {
+        dbUrl: (app.fbConfig.dbUrl || '').trim(),
+        authToken: (app.fbConfig.authToken || '').trim(),
+        apiKey: (app.fbConfig.apiKey || '').trim(),
+        email: (app.fbConfig.email || '').trim(),
+        idToken: app.fbConfig.idToken || '',
+        refreshToken: app.fbConfig.refreshToken || '',
+        tokenExp: app.fbConfig.tokenExp || 0,
+        autoPush: !!app.fbConfig.autoPush
+      };
+      // Strictly never store plaintext password
+      app.fbConfig = clean;
+      await idbPut('meta', { key: 'fbConfig', value: clean });
+      refreshFbAuthBadge();
+    }
+
+    async function signInFirebaseEmailPassword(apiKey, email, password) {
+      const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password, returnSecureToken: true })
+      });
+      syncClockFromResponse(r);
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d?.error?.message || 'Firebase Email/Password sign-in failed');
+      app.fbConfig.idToken = d.idToken || '';
+      app.fbConfig.refreshToken = d.refreshToken || '';
+      app.fbConfig.tokenExp = Date.now() + (Number(d.expiresIn || 3000) - 120) * 1000;
+      await persistFbConfigSafe();
+      const pwEl = document.getElementById('fbPassword');
+      if (pwEl) pwEl.value = '';
+      return app.fbConfig.idToken;
+    }
+
+    async function refreshFirebaseIdToken() {
+      const c = app.fbConfig || {};
+      if (!c.apiKey || !c.refreshToken) return '';
+      const r = await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(c.apiKey)}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(c.refreshToken)}`
+      });
+      syncClockFromResponse(r);
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        app.fbConfig.idToken = '';
+        app.fbConfig.tokenExp = 0;
+        await persistFbConfigSafe();
+        throw new Error('Session expired — please re-enter Firebase password to sign in again.');
+      }
+      app.fbConfig.idToken = d.id_token || '';
+      if (d.refresh_token) app.fbConfig.refreshToken = d.refresh_token;
+      app.fbConfig.tokenExp = Date.now() + (Number(d.expires_in || 3000) - 120) * 1000;
+      await persistFbConfigSafe();
+      return app.fbConfig.idToken;
+    }
+
+    async function getFbAuthToken(forceRefresh = false) {
+      const c = app.fbConfig || {};
+      const pwInput = (document.getElementById('fbPassword')?.value || '');
+      if (c.apiKey && c.email && pwInput) {
+        return await signInFirebaseEmailPassword(c.apiKey, c.email, pwInput);
+      }
+      if (c.apiKey && c.refreshToken) {
+        if (!forceRefresh && c.idToken && Date.now() < (c.tokenExp || 0)) return c.idToken;
+        return await refreshFirebaseIdToken();
+      }
+      if (c.idToken && Date.now() < (c.tokenExp || 0)) return c.idToken;
       return (c.authToken || '').trim();
     }
 
-    async function buildFbUrl(path) {
+    async function buildFbUrl(path, forceRefresh = false) {
       const base = (app.fbConfig.dbUrl || '').trim().replace(/\/+$/, '');
       if (!base) throw new Error('Enter Firebase Realtime Database URL first.');
-      const auth = await getFbAuthToken();
+      const auth = await getFbAuthToken(forceRefresh);
       return `${base}${path}.json${auth ? '?auth=' + encodeURIComponent(auth) : ''}`;
     }
 
+    async function fbFetch(path, opts = {}) {
+      let res = await fetch(await buildFbUrl(path, false), opts);
+      syncClockFromResponse(res);
+      if (res.status === 401 && app.fbConfig && app.fbConfig.refreshToken) {
+        res = await fetch(await buildFbUrl(path, true), opts);
+        syncClockFromResponse(res);
+      }
+      return res;
+    }
+
     async function saveFbConfig(silent = false) {
-      _fbCachedToken = ''; _fbTokenExp = 0;
+      const prev = app.fbConfig || {};
+      const newEmail = document.getElementById('fbEmail').value.trim();
+      const newKey = document.getElementById('fbApiKey').value.trim();
+      const typedPw = document.getElementById('fbPassword').value;
+      const credChanged = (newEmail !== (prev.email || '') || newKey !== (prev.apiKey || ''));
       app.fbConfig = {
         dbUrl: document.getElementById('fbDbUrl').value.trim(),
         authToken: document.getElementById('fbAuthToken').value.trim(),
-        apiKey: document.getElementById('fbApiKey').value.trim(),
-        email: document.getElementById('fbEmail').value.trim(),
-        password: document.getElementById('fbPassword').value,
+        apiKey: newKey,
+        email: newEmail,
+        idToken: credChanged ? '' : (prev.idToken || ''),
+        refreshToken: credChanged ? '' : (prev.refreshToken || ''),
+        tokenExp: credChanged ? 0 : (prev.tokenExp || 0),
         autoPush: document.getElementById('fbAutoPush').checked
       };
-      await idbPut('meta', { key: 'fbConfig', value: app.fbConfig });
-      if (!silent) showToast('Firebase config saved.', 'success');
+      if (newKey && newEmail && typedPw) {
+        await signInFirebaseEmailPassword(newKey, newEmail, typedPw);
+        if (!silent) showToast('Signed in! Auto-refresh token saved (password cleared).', 'success');
+      } else {
+        await persistFbConfigSafe();
+        if (!silent) showToast('Firebase config saved.', 'success');
+      }
+    }
+
+    async function signOutFirebase() {
+      app.fbConfig.idToken = '';
+      app.fbConfig.refreshToken = '';
+      app.fbConfig.tokenExp = 0;
+      const pwEl = document.getElementById('fbPassword');
+      if (pwEl) pwEl.value = '';
+      await persistFbConfigSafe();
+      showToast('Signed out from Firebase on this device.', 'info');
     }
 
     let _autoPushTimer = null;
     function triggerAutoPushIfEnabled() {
-      if (!app.fbConfig || !app.fbConfig.autoPush || !app.fbConfig.dbUrl) return;
+      if (_idbReadErr || !app.fbConfig || !app.fbConfig.autoPush || !app.fbConfig.dbUrl) return;
       clearTimeout(_autoPushTimer);
       _autoPushTimer = setTimeout(() => { pushSchoolToFirebase(true); }, 3500);
     }
@@ -4016,9 +4265,9 @@
       try {
         await saveFbConfig(true);
         status.textContent = 'Testing connection...';
-        const res = await fetch(await buildFbUrl('/schools/_ping'), { method: 'GET' });
+        const res = await fbFetch('/schools/_ping', { method: 'GET' });
         if (!res.ok) throw new Error(`HTTP ${res.status} (${res.statusText})`);
-        status.textContent = 'Connection verified! Firebase Realtime Database is reachable.';
+        status.textContent = 'Connection verified! Firebase Realtime Database is reachable.' + (_clockOffsetMs ? ` (Clock skew adjusted ${Math.round(_clockOffsetMs/60000)}m)` : '');
         showToast('Firebase connection OK!', 'success');
       } catch (e) {
         status.textContent = 'Connection failed: ' + e.message;
@@ -4027,6 +4276,7 @@
     }
 
     async function pushSchoolToFirebase(silent = false) {
+      if (_idbReadErr) { if (!silent) showToast('Cloud Push locked due to startup storage error.', 'error'); return; }
       const sch = getActiveSchool();
       const status = document.getElementById('fbSyncStatus');
       if (!sch) return;
@@ -4034,21 +4284,23 @@
         if (!silent) await saveFbConfig(true);
         status.textContent = 'Pushing profile & students...';
         const basePath = `/schools/${encodeURIComponent(sch.id)}`;
-        const now = Date.now();
-        await fetch(await buildFbUrl(basePath + '/profile'), {
+        const now = serverNow();
+        const r1 = await fbFetch(basePath + '/profile', {
           method: 'PUT', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ json: JSON.stringify(sch), updatedAt: now })
         });
-        await fetch(await buildFbUrl(basePath + '/students'), {
+        if (!r1.ok) throw new Error(`Profile push HTTP ${r1.status}`);
+        const r2 = await fbFetch(basePath + '/students', {
           method: 'PUT', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ json: JSON.stringify({ activeClass: app.activeClass, classes: app.studentsByClass }), updatedAt: now })
         });
+        if (!r2.ok) throw new Error(`Students push HTTP ${r2.status}`);
 
         // Timestamp-aware photo sync
         status.textContent = 'Checking cloud photo timestamps...';
         let remotePhotos = {};
         try {
-          const r = await fetch(await buildFbUrl(basePath + '/photos'));
+          const r = await fbFetch(basePath + '/photos');
           if (r.ok) {
             const raw = await r.json();
             if (raw && raw.json) remotePhotos = JSON.parse(raw.json) || {};
@@ -4059,17 +4311,20 @@
         let updatedPhotos = 0;
         for (const [k, rec] of app.photoCache.entries()) {
           if (!k.startsWith(prefix)) continue;
+          const cleanUrl = safeImgUrl(rec.dataUrl);
+          if (!cleanUrl) continue;
           const rem = remotePhotos[k];
           const remTs = (rem && typeof rem === 'object') ? (rem.updatedAt || 0) : 0;
           if (!rem || (rec.updatedAt || 0) > remTs) {
-            remotePhotos[k] = { dataUrl: rec.dataUrl, updatedAt: rec.updatedAt || now };
+            remotePhotos[k] = { dataUrl: cleanUrl, updatedAt: rec.updatedAt || now };
             updatedPhotos++;
           }
         }
-        await fetch(await buildFbUrl(basePath + '/photos'), {
+        const r3 = await fbFetch(basePath + '/photos', {
           method: 'PUT', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ json: JSON.stringify(remotePhotos), updatedAt: now })
         });
+        if (!r3.ok) throw new Error(`Photos push HTTP ${r3.status}`);
         status.textContent = `Push complete! Synced school profile, students, and ${updatedPhotos} new/updated photo(s).`;
         if (!silent) showToast(`Cloud Push complete (${updatedPhotos} updated photos)!`, 'success');
       } catch (e) {
@@ -4087,9 +4342,9 @@
         status.textContent = 'Pulling from Firebase...';
         const basePath = `/schools/${encodeURIComponent(sch.id)}`;
         const [pRes, sRes, phRes] = await Promise.all([
-          fetch(await buildFbUrl(basePath + '/profile')),
-          fetch(await buildFbUrl(basePath + '/students')),
-          fetch(await buildFbUrl(basePath + '/photos'))
+          fbFetch(basePath + '/profile'),
+          fbFetch(basePath + '/students'),
+          fbFetch(basePath + '/photos')
         ]);
         const pData = pRes.ok ? await pRes.json() : null;
         const sData = sRes.ok ? await sRes.json() : null;
@@ -4113,12 +4368,12 @@
         if (phData && phData.json) {
           const remPhotos = JSON.parse(phData.json) || {};
           for (const [k, val] of Object.entries(remPhotos)) {
-            const url = typeof val === 'string' ? val : val?.dataUrl;
+            const rawUrl = typeof val === 'string' ? val : val?.dataUrl;
+            const url = safeImgUrl(rawUrl);
             const remTs = typeof val === 'object' ? (val.updatedAt || 0) : 0;
             const loc = app.photoCache.get(k);
-            // FIX #3: Update local photo if missing OR if remote updatedAt is newer
             if (url && (!loc || remTs > (loc.updatedAt || 0))) {
-              const rec = { key: k, dataUrl: url, updatedAt: remTs || Date.now() };
+              const rec = { key: k, dataUrl: url, updatedAt: remTs || serverNow() };
               app.photoCache.set(k, rec);
               await idbPut('photoStore', rec);
               syncedPhotos++;
@@ -4132,6 +4387,104 @@
       } catch (e) {
         status.textContent = 'Pull failed: ' + e.message;
         showToast('Cloud Pull failed: ' + e.message, 'error');
+      }
+    }
+
+    // ==================== CLOUD SNAPSHOTS (LAST 2 IN FIREBASE) ====================
+    async function saveCloudSnapshot() {
+      const sch = getActiveSchool();
+      const status = document.getElementById('fbSyncStatus');
+      if (!sch) return;
+      try {
+        await saveFbConfig(true);
+        status.textContent = 'Saving Cloud Snapshot...';
+        const snapPath = `/schools/${encodeURIComponent(sch.id)}/snapshots`;
+        let existing = {};
+        try {
+          const r = await fbFetch(snapPath);
+          if (r.ok) existing = (await r.json()) || {};
+        } catch (e) {}
+        const id = 'cs_' + serverNow();
+        const totalStudents = Object.values(app.studentsByClass || {}).reduce((a, b) => a + (b ? b.length : 0), 0);
+        existing[id] = {
+          id,
+          createdAt: serverNow(),
+          version: APP_VERSION,
+          studentCount: totalStudents,
+          json: JSON.stringify({ school: sch, classes: app.studentsByClass, activeClass: app.activeClass })
+        };
+        // Keep only the latest 2 cloud snapshots
+        const sortedIds = Object.keys(existing).sort((a, b) => (existing[b].createdAt || 0) - (existing[a].createdAt || 0));
+        const trimmed = {};
+        for (const k of sortedIds.slice(0, 2)) trimmed[k] = existing[k];
+        const putRes = await fbFetch(snapPath, {
+          method: 'PUT', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(trimmed)
+        });
+        if (!putRes.ok) throw new Error(`HTTP ${putRes.status}`);
+        status.textContent = `Cloud Snapshot saved (${totalStudents} students). Keeping latest 2 snapshots.`;
+        showToast('Cloud Snapshot saved!', 'success');
+        renderCloudSnapshotsList();
+      } catch (e) {
+        status.textContent = 'Cloud Snapshot failed: ' + e.message;
+        showToast('Cloud Snapshot failed: ' + e.message, 'error');
+      }
+    }
+
+    async function renderCloudSnapshotsList() {
+      const el = document.getElementById('cloudSnapshotsList');
+      const sch = getActiveSchool();
+      if (!el || !sch) return;
+      el.textContent = 'Loading cloud snapshots...';
+      try {
+        const res = await fbFetch(`/schools/${encodeURIComponent(sch.id)}/snapshots`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = (await res.json()) || {};
+        const items = Object.values(data).filter(Boolean).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        if (!items.length) {
+          el.innerHTML = `<div style="color:var(--text-muted);">No cloud snapshots saved yet for this school.</div>`;
+          return;
+        }
+        el.innerHTML = items.map((sn) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 8px;border:1px solid var(--border);border-radius:8px;margin-bottom:5px;">
+            <div>
+              <div style="font-weight:700;">☁️ Cloud Backup (${Number(sn.studentCount || 0)} students)</div>
+              <div style="font-size:11px;color:var(--text-muted);">${new Date(sn.createdAt).toLocaleString()} · ${escHtml(sn.version || '')}</div>
+            </div>
+            <button class="btn btn-xs btn-warning" onclick="restoreCloudSnapshot('${escHtml(sn.id)}')">Restore</button>
+          </div>
+        `).join('');
+      } catch (e) {
+        el.innerHTML = `<div style="color:var(--danger);">Could not load cloud snapshots: ${escHtml(e.message)}</div>`;
+      }
+    }
+
+    async function restoreCloudSnapshot(snapId) {
+      const sch = getActiveSchool();
+      if (!sch) return;
+      if (!confirm('Restore this Cloud Snapshot? A local pre-restore safety snapshot will be saved first.')) return;
+      try {
+        const res = await fbFetch(`/schools/${encodeURIComponent(sch.id)}/snapshots/${encodeURIComponent(snapId)}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const sn = await res.json();
+        if (!sn || !sn.json) throw new Error('Snapshot payload missing.');
+        const parsed = JSON.parse(sn.json);
+        await createSafetySnapshot('Pre-Cloud-Snapshot-Restore Backup');
+        if (parsed.school) {
+          const idx = app.schools.findIndex((s) => s.id === sch.id);
+          if (idx >= 0) app.schools[idx] = parsed.school;
+          await persistSchoolProfile(parsed.school);
+        }
+        if (parsed.classes) {
+          app.studentsByClass = parsed.classes;
+          app.activeClass = parsed.activeClass || Object.keys(app.studentsByClass)[0];
+          await persistActiveSchoolData();
+        }
+        applyActiveSchoolTheme();
+        renderAll();
+        showToast('Cloud Snapshot restored!', 'success');
+      } catch (e) {
+        showToast('Cloud restore failed: ' + e.message, 'error');
       }
     }
 
@@ -4149,7 +4502,106 @@
         activeClass: app.activeClass
       };
       await idbPut('safetySnapshots', snap);
+      try {
+        const all = (await idbGetAll('safetySnapshots')).filter((x) => x.schoolId === sch.id).sort((a, b) => b.createdAt - a.createdAt);
+        for (const old of all.slice(8)) await idbDelete('safetySnapshots', old.id);
+      } catch (e) {}
       renderSnapshotsList();
+    }
+
+    // ==================== STORAGE QUOTA METER & 7-DAY BACKUP REMINDER ====================
+    async function refreshStorageQuota() {
+      const textEl = document.getElementById('storageQuotaText');
+      const barEl = document.getElementById('storageQuotaBar');
+      const badgeEl = document.getElementById('storagePersistBadge');
+      if (!textEl) return;
+      try {
+        if (navigator.storage && navigator.storage.persisted) {
+          const isP = await navigator.storage.persisted();
+          if (badgeEl) {
+            badgeEl.textContent = isP ? '🔒 Persistent Storage Active' : '⚠️ Standard Storage';
+            badgeEl.className = 'badge ' + (isP ? 'badge-ok' : 'badge-warn');
+          }
+        }
+        if (navigator.storage && navigator.storage.estimate) {
+          const est = await navigator.storage.estimate();
+          const usedMb = ((est.usage || 0) / (1024 * 1024)).toFixed(2);
+          const quotaMb = ((est.quota || 0) / (1024 * 1024)).toFixed(0);
+          const pct = est.quota ? Math.min(100, Math.max(1, Math.round((est.usage / est.quota) * 100))) : 0;
+          textEl.textContent = `Used: ${usedMb} MB of ${quotaMb} MB (${pct}%) · ${app.photoCache.size} cached photo(s)`;
+          if (barEl) {
+            barEl.style.width = pct + '%';
+            barEl.style.background = pct > 80 ? 'var(--danger)' : pct > 55 ? 'var(--warning)' : 'var(--primary)';
+          }
+        } else {
+          textEl.textContent = `${app.photoCache.size} cached photo(s) in IndexedDB.`;
+        }
+      } catch (e) {
+        textEl.textContent = 'Storage quota info unavailable on this browser.';
+      }
+    }
+
+    function checkBackupReminder() {
+      try {
+        const totalStudents = Object.values(app.studentsByClass || {}).reduce((a, b) => a + (b ? b.length : 0), 0);
+        if (totalStudents === 0) return;
+        const snoozeUntil = Number(localStorage.getItem('idcard_backup_snooze_until') || 0);
+        if (Date.now() < snoozeUntil) return;
+        const last = Number(localStorage.getItem('idcard_last_backup_ts') || 0);
+        const sevenDays = 7 * 24 * 60 * 60 * 1000;
+        if (!last) {
+          localStorage.setItem('idcard_last_backup_ts', String(Date.now()));
+          return;
+        }
+        if (Date.now() - last >= sevenDays) {
+          const days = Math.floor((Date.now() - last) / (24 * 60 * 60 * 1000));
+          const txt = document.getElementById('backupReminderText');
+          if (txt) txt.textContent = `💾 Last full JSON backup was ${days} days ago. Save a backup now to stay 100% safe.`;
+          document.getElementById('backupReminderBanner')?.classList.add('show');
+        }
+      } catch (e) {}
+    }
+
+    // ==================== AUTO ROLL NUMBER GENERATOR ====================
+    function updateAutoRollPreview() {
+      const list = getActiveStudents();
+      const mode = document.getElementById('autoRollMode').value;
+      const start = Math.max(1, parseInt(document.getElementById('autoRollStart').value || '1', 10));
+      const previewEl = document.getElementById('autoRollPreview');
+      if (!previewEl) return;
+      if (mode === 'alpha') {
+        previewEl.textContent = `Will sort ${list.length} student(s) in "${app.activeClass}" A–Z by name and assign Roll Numbers ${start} to ${start + Math.max(0, list.length - 1)}. (Undoable via Ctrl+Z)`;
+      } else {
+        const missing = list.filter((s) => !String(s.roll || '').trim()).length;
+        previewEl.textContent = `Found ${missing} student(s) with blank Roll Numbers in "${app.activeClass}". Existing Roll Numbers will be kept untouched.`;
+      }
+    }
+
+    async function applyAutoRollNumbers() {
+      const list = getActiveStudents();
+      if (!list.length) { showToast('No students in this class.', 'warn'); return; }
+      const mode = document.getElementById('autoRollMode').value;
+      const start = Math.max(1, parseInt(document.getElementById('autoRollStart').value || '1', 10));
+      pushUndo('Auto Roll Numbers');
+      if (mode === 'alpha') {
+        list.sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
+        list.forEach((st, idx) => { st.roll = String(start + idx); });
+      } else {
+        const used = new Set(list.map((s) => parseInt(s.roll, 10)).filter((n) => !isNaN(n)));
+        let next = start;
+        for (const st of list) {
+          if (!String(st.roll || '').trim()) {
+            while (used.has(next)) next++;
+            st.roll = String(next);
+            used.add(next);
+            next++;
+          }
+        }
+      }
+      await persistActiveSchoolData();
+      renderAll();
+      closeModal('modalAutoRoll');
+      showToast('Roll numbers updated!', 'success');
     }
 
     async function renderSnapshotsList() {
@@ -4257,6 +4709,12 @@
 
     async function attemptUnlockApp() {
       const errEl = document.getElementById('pinUnlockError');
+      try {
+        const savedLock = Number(localStorage.getItem('idcard_pin_lock_until') || 0);
+        if (savedLock > app.pinLockUntil) app.pinLockUntil = savedLock;
+        const savedFails = Number(localStorage.getItem('idcard_pin_fail') || 0);
+        if (savedFails > app.pinFailCount) app.pinFailCount = savedFails;
+      } catch (e) {}
       if (Date.now() < app.pinLockUntil) {
         errEl.textContent = `Too many attempts. Wait ${Math.ceil((app.pinLockUntil - Date.now()) / 1000)}s.`;
         return;
@@ -4266,15 +4724,22 @@
       const h = await pbkdf2Hex(val, app.pinMeta.salt);
       if (h === app.pinMeta.hash || h === app.pinMeta.recHash) {
         app.pinFailCount = 0;
+        app.pinLockUntil = 0;
+        try { localStorage.removeItem('idcard_pin_fail'); localStorage.removeItem('idcard_pin_lock_until'); } catch (e) {}
         app.lastActivityTs = Date.now();
         document.getElementById('pinLockScreen').classList.remove('open');
       } else {
         app.pinFailCount++;
         if (app.pinFailCount >= 5) {
-          app.pinLockUntil = Date.now() + 30000;
+          app.pinLockUntil = Date.now() + 60000;
           app.pinFailCount = 0;
-          errEl.textContent = '5 failed attempts. Locked for 30 seconds.';
+          try {
+            localStorage.setItem('idcard_pin_lock_until', String(app.pinLockUntil));
+            localStorage.setItem('idcard_pin_fail', '0');
+          } catch (e) {}
+          errEl.textContent = '5 failed attempts. Locked for 60 seconds.';
         } else {
+          try { localStorage.setItem('idcard_pin_fail', String(app.pinFailCount)); } catch (e) {}
           errEl.textContent = `Incorrect PIN (${5 - app.pinFailCount} tries left).`;
         }
       }
@@ -4407,18 +4872,44 @@
         document.getElementById('btnLargeText').classList.add('active');
       }
 
-      // Load IndexedDB state
-      const [schools, photos, activeRec, pinRec, fbRec] = await Promise.all([
-        idbGetAll('schools'),
-        idbGetAll('photoStore'),
-        idbGet('meta', 'activeSchoolId'),
-        idbGet('meta', 'pinMeta'),
-        idbGet('meta', 'fbConfig')
-      ]);
+      // Request Persistent Storage on mobile/desktop to prevent browser eviction
+      try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+
+      // Load IndexedDB state with Startup Read-Error Guard
+      let schools = [], photos = [], activeRec = null, pinRec = null, fbRec = null;
+      try {
+        [schools, photos, activeRec, pinRec, fbRec] = await Promise.all([
+          idbGetAll('schools'),
+          idbGetAll('photoStore'),
+          idbGet('meta', 'activeSchoolId'),
+          idbGet('meta', 'pinMeta'),
+          idbGet('meta', 'fbConfig')
+        ]);
+      } catch (e) {
+        _idbReadErr = true;
+        document.getElementById('idbErrorBanner')?.classList.add('show');
+        showToast('Storage read failed — saves locked for safety. Reload to retry.', 'error');
+        return;
+      }
       app.schools = schools || [];
-      for (const p of (photos || [])) app.photoCache.set(p.key, p);
+      for (const p of (photos || [])) {
+        const clean = safeImgUrl(p.dataUrl);
+        if (clean) app.photoCache.set(p.key, { key: p.key, dataUrl: clean, updatedAt: p.updatedAt || 0 });
+      }
       app.pinMeta = pinRec ? pinRec.value : null;
-      app.fbConfig = Object.assign({ dbUrl: '', authToken: '', apiKey: '', email: '', password: '', autoPush: false }, fbRec ? fbRec.value : {});
+      const rawFb = fbRec ? (fbRec.value || {}) : {};
+      app.fbConfig = {
+        dbUrl: rawFb.dbUrl || '',
+        authToken: rawFb.authToken || '',
+        apiKey: rawFb.apiKey || '',
+        email: rawFb.email || '',
+        idToken: rawFb.idToken || '',
+        refreshToken: rawFb.refreshToken || '',
+        tokenExp: rawFb.tokenExp || 0,
+        autoPush: !!rawFb.autoPush
+      };
+      // Scrub legacy v5 plaintext password if present
+      if (rawFb.password) { persistFbConfigSafe().catch(() => {}); }
 
       if (app.schools.length) {
         const targetId = (activeRec && app.schools.some((s) => s.id === activeRec.value)) ? activeRec.value : app.schools[0].id;
@@ -4428,9 +4919,24 @@
       }
 
       refreshPinSettingsUi();
+      refreshFbAuthBadge();
+      checkBackupReminder();
       if (app.pinMeta) lockAppScreen();
       initCropperDrag();
       initServiceWorker();
+
+      // Mobile emergency flush on background/close
+      const _emergencyFlush = () => {
+        if (_autoPushTimer) {
+          clearTimeout(_autoPushTimer);
+          _autoPushTimer = null;
+          pushSchoolToFirebase(true);
+        }
+      };
+      window.addEventListener('pagehide', _emergencyFlush);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') _emergencyFlush();
+      });
 
       // Auto-lock activity tracker
       ['click', 'keydown', 'touchstart'].forEach((ev) => window.addEventListener(ev, () => { app.lastActivityTs = Date.now(); }, { passive: true }));
@@ -4509,13 +5015,15 @@
       document.getElementById('fbAuthToken').value = app.fbConfig.authToken || '';
       document.getElementById('fbApiKey').value = app.fbConfig.apiKey || '';
       document.getElementById('fbEmail').value = app.fbConfig.email || '';
-      document.getElementById('fbPassword').value = app.fbConfig.password || '';
+      document.getElementById('fbPassword').value = '';
       document.getElementById('fbAutoPush').checked = !!app.fbConfig.autoPush;
+      refreshFbAuthBadge();
       openModal('modalCloudSync');
     });
     document.getElementById('btnSettings').addEventListener('click', () => {
       renderSnapshotsList();
       refreshPinSettingsUi();
+      refreshStorageQuota();
       openModal('modalSettings');
     });
 
@@ -4655,10 +5163,36 @@
     });
 
     // Cloud Sync Modal
-    document.getElementById('btnSaveFbConfig').addEventListener('click', () => saveFbConfig(false));
+    document.getElementById('btnSaveFbConfig').addEventListener('click', () => saveFbConfig(false).catch((e) => showToast(e.message, 'error')));
     document.getElementById('btnTestFbConnection').addEventListener('click', testFbConnection);
-    document.getElementById('btnFbPush').addEventListener('click', pushSchoolToFirebase);
+    document.getElementById('btnFbPush').addEventListener('click', () => pushSchoolToFirebase(false));
     document.getElementById('btnFbPull').addEventListener('click', pullSchoolFromFirebase);
+    document.getElementById('btnFbSignOut').addEventListener('click', signOutFirebase);
+    document.getElementById('btnSaveCloudSnap').addEventListener('click', saveCloudSnapshot);
+    document.getElementById('btnLoadCloudSnaps').addEventListener('click', renderCloudSnapshotsList);
+    document.getElementById('btnToggleFbSecrets').addEventListener('click', (e) => {
+      const ids = ['fbApiKey', 'fbAuthToken', 'fbPassword'];
+      const showing = document.getElementById('fbApiKey').type === 'text';
+      ids.forEach((id) => { const el = document.getElementById(id); if (el) el.type = showing ? 'password' : 'text'; });
+      e.currentTarget.textContent = showing ? '👁️ Show Keys' : '🙈 Hide Keys';
+    });
+
+    // Auto Roll Number Generator Modal
+    document.getElementById('btnAutoRollModal').addEventListener('click', () => {
+      updateAutoRollPreview();
+      openModal('modalAutoRoll');
+    });
+    document.getElementById('autoRollMode').addEventListener('change', updateAutoRollPreview);
+    document.getElementById('autoRollStart').addEventListener('input', updateAutoRollPreview);
+    document.getElementById('btnApplyAutoRoll').addEventListener('click', applyAutoRollNumbers);
+
+    // 7-Day Backup Reminder Banner Actions
+    document.getElementById('btnBannerBackupNow').addEventListener('click', exportFullSchoolJson);
+    document.getElementById('btnBannerSnooze3d').addEventListener('click', () => {
+      try { localStorage.setItem('idcard_backup_snooze_until', String(Date.now() + 3 * 24 * 60 * 60 * 1000)); } catch (e) {}
+      document.getElementById('backupReminderBanner').classList.remove('show');
+      showToast('Backup reminder snoozed for 3 days.', 'info');
+    });
 
     // Settings, PIN & Snapshots
     document.getElementById('btnCheckUpdateLive').addEventListener('click', () => checkLiveAppUpdate(false));
@@ -4698,6 +5232,7 @@
     window.loadSchoolData = loadSchoolData;
     window.deleteSchoolById = deleteSchoolById;
     window.restoreSnapshot = restoreSnapshot;
+    window.restoreCloudSnapshot = restoreCloudSnapshot;
     window.jumpToStudent = jumpToStudent;
     window.closeModal = closeModal;
     window.__IDCARD_STUDIO__ = { app, __QR, PureZip, autoDetectPhotoFraming, handleJsonImport, exportContactsVCF };

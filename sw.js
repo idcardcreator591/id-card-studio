@@ -1,9 +1,10 @@
-// Multi-School ID Card Studio Pro — Offline-First Service Worker (2026.12.13-v5)
+// Multi-School ID Card Studio Pro — Offline-First Service Worker (2026.12.13-v6)
 // Independent GitHub Pages & Firebase ready (zero hardcoded school branding)
-const APP_VERSION = '2026.12.13-v5';
+const APP_VERSION = '2026.12.13-v6';
 const CACHE_PREFIX = 'idcard-studio-pwa-';
 const CACHE_NAME = `${CACHE_PREFIX}${APP_VERSION}`;
 const LIB_CACHE = 'idcard-studio-libs-v1';
+const NAV_TIMEOUT_MS = 3500;
 
 const APP_SHELL = [
   './',
@@ -14,8 +15,9 @@ const APP_SHELL = [
 ];
 
 const CDN_HOSTS = [
-  'unpkg.com',
+  'cdn.sheetjs.com',
   'cdn.jsdelivr.net',
+  'unpkg.com',
   'cdnjs.cloudflare.com',
   'fonts.googleapis.com',
   'fonts.gstatic.com'
@@ -28,8 +30,22 @@ const BYPASS_HOSTS = [
   'securetoken.googleapis.com'
 ];
 
+function getScopePath() {
+  try {
+    return new URL(self.registration.scope).pathname.replace(/\/+$/, '') || '';
+  } catch {
+    return '';
+  }
+}
+
 function isVersionCheck(req, urlObj) {
-  return req.mode !== 'navigate' && (req.cache === 'no-store' || urlObj.searchParams.has('_vcheck') || urlObj.searchParams.has('_ver'));
+  return (
+    req.mode !== 'navigate' &&
+    (req.cache === 'no-store' ||
+      urlObj.searchParams.has('_vcheck') ||
+      urlObj.searchParams.has('vcheck') ||
+      urlObj.searchParams.has('_ver'))
+  );
 }
 
 async function fetchWithTimeout(req, ms = 6000) {
@@ -43,8 +59,8 @@ async function fetchWithTimeout(req, ms = 6000) {
 }
 
 self.addEventListener('install', (event) => {
-  // Do NOT call self.skipWaiting() here so the page can safely show the "Reload Now" update banner
-  // without interrupting unsaved modal edits. Activation happens when the user clicks Reload Now.
+  // Do NOT auto-skipWaiting so unsaved modal edits are never interrupted;
+  // page activates on user click via SKIP_WAITING message.
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
       Promise.allSettled(
@@ -58,13 +74,15 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME)
-          .map((k) => caches.delete(k))
+    caches.keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME)
+            .map((k) => caches.delete(k))
+        )
       )
-    ).then(() => self.clients.claim())
+      .then(() => self.clients.claim())
   );
 });
 
@@ -95,7 +113,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // CDN libraries & fonts: cache-first with verifiable CORS response caching
+  // Persistent LIB_CACHE for CDN libraries & Google Fonts (survives app version bumps)
   if (CDN_HOSTS.some((h) => url.hostname === h || url.hostname.endsWith('.' + h))) {
     event.respondWith(
       caches.open(LIB_CACHE).then(async (cache) => {
@@ -115,15 +133,19 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Same-origin app shell: stale-while-revalidate for instant offline boot
+  // Same-origin app shell: instant cache-first + background revalidate with scoped GitHub Pages path support
   if (url.origin === self.location.origin) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {
-        const isNav = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
+        const scope = getScopePath();
+        const relPath = scope && url.pathname.startsWith(scope)
+          ? url.pathname.slice(scope.length)
+          : url.pathname;
+        const isNav = req.mode === 'navigate' || relPath === '' || relPath === '/' || relPath === '/index.html';
         const cacheKey = isNav ? './index.html' : req;
         const cached = (await cache.match(cacheKey)) || (await cache.match(req));
 
-        const networkPromise = fetchWithTimeout(req, 5000)
+        const networkPromise = fetchWithTimeout(req, isNav ? NAV_TIMEOUT_MS : 5000)
           .then((res) => {
             if (res && res.ok) {
               cache.put(cacheKey, res.clone()).catch(() => {});
