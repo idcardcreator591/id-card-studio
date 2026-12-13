@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1e3a8a" id="metaThemeColor" />
-  <meta name="app-version" content="2026.12.13-v15.2" />
+  <meta name="app-version" content="2026.12.13-v15.3" />
   <meta name="description" content="ID Card Studio Pro — Offline-First Multi-School CR80 ID Card Maker PWA with 19 Templates, Smart Face-Fit, Duplex A4 PDF & Batch PNG ZIP Export." />
   <title>ID Card Studio Pro</title>
   <link rel="manifest" href="./manifest.json?v=13" />
@@ -1662,7 +1662,7 @@
           <div class="brand-title" id="headerAppTitle">ID Card Studio Pro</div>
           <div class="brand-sub">
             <span id="headerSchoolSub">Multi-School Edition</span>
-            <span class="version-pill v8-pill">v15.2 Studio</span>
+            <span class="version-pill v8-pill">v15.3 Studio</span>
           </div>
         </div>
       </div>
@@ -1794,7 +1794,7 @@
           <div class="toolbar-group studio-actions">
             <button class="btn btn-primary act-btn" id="btnAddStudent">
               <span class="act-ico"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
-              <span>Add Student</span>
+              <span id="btnAddStudentLbl">Add Student</span>
             </button>
             <button class="btn btn-soft act-btn" id="btnOcrScan" title="Scan Admission Register Photo or PDF via Offline OCR">
               <span class="act-ico ico-pill-cyan"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg></span>
@@ -1832,11 +1832,11 @@
             <thead>
               <tr>
                 <th style="width:48px;">Photo</th>
-                <th>Roll</th>
-                <th>Student Name</th>
-                <th>Father / Mother</th>
+                <th id="thRoll">Roll</th>
+                <th id="thName">Student Name</th>
+                <th id="thParents">Father / Mother</th>
                 <th>DOB / Blood</th>
-                <th>SR / NIC</th>
+                <th id="thSrNic">SR / NIC</th>
                 <th>Mobile</th>
                 <th>Status</th>
                 <th style="text-align:right;">Actions</th>
@@ -1912,12 +1912,12 @@
           <div class="side-section">
             <div class="side-title"><span>Visible Fields</span></div>
             <div class="toggle-grid" id="fieldToggles">
-              <label class="chk-pill"><input type="checkbox" data-field="showFather" checked /> Father</label>
-              <label class="chk-pill"><input type="checkbox" data-field="showMother" /> Mother</label>
+              <label class="chk-pill"><input type="checkbox" data-field="showFather" checked /> <span id="lblChkFather">Father</span></label>
+              <label class="chk-pill"><input type="checkbox" data-field="showMother" /> <span id="lblChkMother">Mother</span></label>
               <label class="chk-pill"><input type="checkbox" data-field="showDob" checked /> DOB</label>
               <label class="chk-pill"><input type="checkbox" data-field="showBlood" checked /> Blood Grp</label>
-              <label class="chk-pill"><input type="checkbox" data-field="showSr" checked /> SR No</label>
-              <label class="chk-pill"><input type="checkbox" data-field="showNic" /> NIC / PEN</label>
+              <label class="chk-pill"><input type="checkbox" data-field="showSr" checked /> <span id="lblChkSr">SR No</span></label>
+              <label class="chk-pill"><input type="checkbox" data-field="showNic" /> <span id="lblChkNic">NIC / PEN</span></label>
               <label class="chk-pill"><input type="checkbox" data-field="showMobile" checked /> Mobile</label>
               <label class="chk-pill"><input type="checkbox" data-field="showAddress" checked /> Address</label>
               <label class="chk-pill"><input type="checkbox" data-field="showQr" checked /> Offline QR</label>
@@ -2073,14 +2073,14 @@
         </div>
         <input type="hidden" id="stFormId" />
         <div class="form-grid">
-          <div class="field"><label>Roll No *</label><input type="text" id="stRoll" class="input" placeholder="e.g. 01" /></div>
-          <div class="field"><label>Student Name *</label><input type="text" id="stName" class="input" placeholder="FULL NAME" /></div>
-          <div class="field"><label>Father's Name</label><input type="text" id="stFather" class="input" placeholder="FATHER NAME" /></div>
-          <div class="field"><label>Mother's Name</label><input type="text" id="stMother" class="input" placeholder="MOTHER NAME" /></div>
-          <div class="field"><label>Date of Birth</label><input type="text" id="stDob" class="input" placeholder="DD/MM/YYYY" /></div>
-          <div class="field"><label>Blood Group</label><input type="text" id="stBlood" class="input" placeholder="e.g. B+" /></div>
-          <div class="field"><label>SR / Admission No</label><input type="text" id="stSr" class="input" placeholder="e.g. 1024" /></div>
-          <div class="field"><label>NIC / PEN / APAAR</label><input type="text" id="stNic" class="input" placeholder="Optional ID" /></div>
+          <div class="field"><label id="lblStRoll">Roll No *</label><input type="text" id="stRoll" class="input" placeholder="e.g. 01" /></div>
+          <div class="field"><label id="lblStName">Student Name *</label><input type="text" id="stName" class="input" placeholder="FULL NAME" /></div>
+          <div class="field"><label id="lblStFather">Father's Name</label><input type="text" id="stFather" class="input" placeholder="FATHER NAME" /></div>
+          <div class="field"><label id="lblStMother">Mother's Name</label><input type="text" id="stMother" class="input" placeholder="MOTHER NAME" /></div>
+          <div class="field"><label id="lblStDob">Date of Birth</label><input type="text" id="stDob" class="input" placeholder="DD/MM/YYYY" /></div>
+          <div class="field"><label id="lblStBlood">Blood Group</label><input type="text" id="stBlood" class="input" placeholder="e.g. B+" /></div>
+          <div class="field"><label id="lblStSr">SR / Admission No</label><input type="text" id="stSr" class="input" placeholder="e.g. 1024" /></div>
+          <div class="field"><label id="lblStNic">NIC / PEN / APAAR</label><input type="text" id="stNic" class="input" placeholder="Optional ID" /></div>
           <div class="field"><label>Mobile Number</label><input type="tel" id="stMobile" class="input" placeholder="10-digit mobile" /></div>
           <div class="field"><label>Emergency Contact</label><input type="tel" id="stEmergency" class="input" placeholder="Optional" /></div>
           <div class="field" style="grid-column:1 / -1;"><label>Address</label><input type="text" id="stAddress" class="input" placeholder="VILLAGE / CITY, DISTRICT" /></div>
@@ -2345,7 +2345,7 @@
         <div class="card" style="margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
-              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.13-v15.2</span></div>
+              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.13-v15.3</span></div>
               <div style="font-size:12px;color:var(--text-muted);">Check GitHub Pages / server for newer version without losing offline data.</div>
             </div>
             <button class="btn btn-soft btn-sm" id="btnCheckUpdateLive">Check for Updates</button>
@@ -2720,7 +2720,7 @@
   <script>
     'use strict';
 
-    const APP_VERSION = '2026.12.13-v15.2';
+    const APP_VERSION = '2026.12.13-v15.3';
     const IDB_NAME = 'MultiSchoolIDCardDB';
     const IDB_VERSION = 1;
     const PHOTO_JPEG_QUALITY = 0.88;
@@ -3412,6 +3412,40 @@
       return /staff|teacher|faculty/i.test(String(app.activeClass || ''));
     }
 
+    function syncStaffModeUi() {
+      const staff = isStaffCardMode(getIdSettings());
+      const setTxt = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+      const setPh = (id, t) => { const el = document.getElementById(id); if (el) el.placeholder = t; };
+
+      // Tab 1 button & table headers
+      setTxt('btnAddStudentLbl', staff ? 'Add Staff' : 'Add Student');
+      setTxt('thRoll', staff ? 'Emp ID' : 'Roll');
+      setTxt('thName', staff ? 'Staff Name' : 'Student Name');
+      setTxt('thParents', staff ? 'Designation / Dept' : 'Father / Mother');
+      setTxt('thSrNic', staff ? 'Joining / Emp Code' : 'SR / NIC');
+
+      // Tab 2 design field toggle labels
+      setTxt('lblChkFather', staff ? 'Designation' : 'Father');
+      setTxt('lblChkMother', staff ? 'Department' : 'Mother');
+      setTxt('lblChkSr', staff ? 'Joining Date' : 'SR No');
+      setTxt('lblChkNic', staff ? 'Emp Code' : 'NIC / PEN');
+
+      // Add/Edit modal labels & placeholders
+      setTxt('lblStRoll', staff ? 'Emp ID *' : 'Roll No *');
+      setPh('stRoll', staff ? 'e.g. EMP-01' : 'e.g. 01');
+      setTxt('lblStName', staff ? 'Staff / Teacher Name *' : 'Student Name *');
+      setPh('stName', staff ? 'STAFF FULL NAME' : 'FULL NAME');
+      setTxt('lblStFather', staff ? 'Designation *' : "Father's Name");
+      setPh('stFather', staff ? 'e.g. Principal, PGT Maths, Teacher' : 'FATHER NAME');
+      setTxt('lblStMother', staff ? 'Department / Subject' : "Mother's Name");
+      setPh('stMother', staff ? 'e.g. Science, Primary, Admin' : 'MOTHER NAME');
+      setTxt('lblStSr', staff ? 'Joining Date' : 'SR / Admission No');
+      setPh('stSr', staff ? 'DD/MM/YYYY' : 'e.g. 1024');
+      setTxt('lblStNic', staff ? 'Staff / Emp Code' : 'NIC / PEN / APAAR');
+      setPh('stNic', staff ? 'e.g. STF-102' : 'Optional ID');
+      setTxt('btnSaveStudent', staff ? 'Save Staff' : 'Save Student');
+    }
+
     const app = {
       schools: [],
       activeSchoolId: null,
@@ -3720,6 +3754,7 @@
       renderStudentsTab();
       renderIdCardsSidebar();
       renderIdCardsGrid();
+      syncStaffModeUi();
       syncPrintTabControls();
       if (app.activeTab === 'print') renderPrintA4Preview();
       requestAnimationFrame(syncStudioTabSlider);
@@ -3805,15 +3840,15 @@
           </td>
           <td>
             <div>${escHtml(st.father || '-')}</div>
-            ${st.mother ? `<div style="font-size:11px;color:var(--text-muted);">M: ${escHtml(st.mother)}</div>` : ''}
+            ${st.mother ? `<div style="font-size:11px;color:var(--text-muted);">${isStaffCardMode(getIdSettings()) ? 'Dept:' : 'M:'} ${escHtml(st.mother)}</div>` : ''}
           </td>
           <td>
             <div>${escHtml(st.dob || '-')}</div>
             ${st.blood ? `<span class="badge badge-info">${escHtml(st.blood)}</span>` : ''}
           </td>
           <td>
-            <div>SR: ${escHtml(st.sr || '-')}</div>
-            ${st.nic ? `<div style="font-size:11px;color:var(--text-muted);">NIC: ${escHtml(st.nic)}</div>` : ''}
+            <div>${isStaffCardMode(getIdSettings()) ? 'Join:' : 'SR:'} ${escHtml(st.sr || '-')}</div>
+            ${st.nic ? `<div style="font-size:11px;color:var(--text-muted);">${isStaffCardMode(getIdSettings()) ? 'Code:' : 'NIC:'} ${escHtml(st.nic)}</div>` : ''}
           </td>
           <td style="white-space:nowrap;">${escHtml(st.mobile || '-')}${formatTelHref(st.mobile) ? `<a class="call-chip" href="${formatTelHref(st.mobile)}" title="Call Parent">Call</a>` : ''}</td>
           <td>${statusBadge}</td>
@@ -4378,7 +4413,11 @@
       const sch = getActiveSchool();
       if (!sch) return;
       const st = stId ? getActiveStudents().find((s) => s.id === stId) : null;
-      document.getElementById('modalStudentTitle').textContent = st ? 'Edit Student' : 'Add Student';
+      syncStaffModeUi();
+      const _isStaffModal = isStaffCardMode(getIdSettings());
+      document.getElementById('modalStudentTitle').textContent = st
+        ? (_isStaffModal ? 'Edit Staff / Teacher' : 'Edit Student')
+        : (_isStaffModal ? 'Add Staff / Teacher' : 'Add Student');
       document.getElementById('stFormId').value = st ? st.id : '';
       document.getElementById('stRoll').value = st ? (st.roll || '') : String(getActiveStudents().length + 1).padStart(2, '0');
       document.getElementById('stName').value = st ? (st.name || '') : '';
