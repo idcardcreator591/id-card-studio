@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1e3a8a" id="metaThemeColor" />
-  <meta name="app-version" content="2026.12.13-v15.1" />
+  <meta name="app-version" content="2026.12.13-v15.2" />
   <meta name="description" content="ID Card Studio Pro — Offline-First Multi-School CR80 ID Card Maker PWA with 19 Templates, Smart Face-Fit, Duplex A4 PDF & Batch PNG ZIP Export." />
   <title>ID Card Studio Pro</title>
   <link rel="manifest" href="./manifest.json?v=13" />
@@ -1662,7 +1662,7 @@
           <div class="brand-title" id="headerAppTitle">ID Card Studio Pro</div>
           <div class="brand-sub">
             <span id="headerSchoolSub">Multi-School Edition</span>
-            <span class="version-pill v8-pill">v15.1 Studio</span>
+            <span class="version-pill v8-pill">v15.2 Studio</span>
           </div>
         </div>
       </div>
@@ -1679,6 +1679,7 @@
         </button>
         <button class="hdr-btn" id="btnDarkMode" title="Toggle Dark / Light Mode">◐</button>
         <button class="hdr-btn" id="btnLargeText" title="Toggle Large Text (A+)">A+</button>
+        <button class="hdr-btn" id="btnHeaderLock" style="display:none;" title="Lock / Logout App (Require PIN)">🔒 <span class="btn-lbl">Lock</span></button>
         <button class="hdr-btn" id="btnInstallPwa" style="display:none;" title="Install App">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           <span class="btn-lbl">Install</span>
@@ -2344,7 +2345,7 @@
         <div class="card" style="margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
-              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.13-v15.1</span></div>
+              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.13-v15.2</span></div>
               <div style="font-size:12px;color:var(--text-muted);">Check GitHub Pages / server for newer version without losing offline data.</div>
             </div>
             <button class="btn btn-soft btn-sm" id="btnCheckUpdateLive">Check for Updates</button>
@@ -2357,7 +2358,7 @@
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             <input type="password" id="newPinInput" class="input" style="max-width:160px;" maxlength="8" placeholder="4-8 digit PIN" />
             <button class="btn btn-primary btn-sm" id="btnSetPin">Enable / Update PIN</button>
-            <button class="btn btn-sm" id="btnLockNow" style="display:none;">Lock Now</button>
+            <button class="btn btn-sm" id="btnLockNow" style="display:none;">🔒 Lock / Logout Now</button>
             <button class="btn btn-danger btn-sm" id="btnRemovePin" style="display:none;">Disable PIN</button>
           </div>
           <div id="pinRecoveryBox" style="display:none;margin-top:8px;padding:8px 10px;background:#fef9c3;border:1px solid #f59e0b;border-radius:8px;font-size:12px;font-weight:700;"></div>
@@ -2719,7 +2720,7 @@
   <script>
     'use strict';
 
-    const APP_VERSION = '2026.12.13-v15.1';
+    const APP_VERSION = '2026.12.13-v15.2';
     const IDB_NAME = 'MultiSchoolIDCardDB';
     const IDB_VERSION = 1;
     const PHOTO_JPEG_QUALITY = 0.88;
@@ -6448,28 +6449,63 @@
       const box = document.getElementById('pinRecoveryBox');
       box.style.display = 'block';
       box.textContent = `Save your 12-char Recovery Code safely: ${recCode}`;
+      _markPinSessionActive(true);
       refreshPinSettingsUi();
-      showToast('App PIN Lock enabled!', 'success');
+      showToast('App PIN Lock enabled! Stays unlocked on refresh until Lock/Logout or 30m idle.', 'success');
     }
 
     async function disablePin() {
       if (!confirm('Disable App PIN Lock?')) return;
       app.pinMeta = null;
       await idbDelete('meta', 'pinMeta');
+      _clearPinSession();
       document.getElementById('pinRecoveryBox').style.display = 'none';
       refreshPinSettingsUi();
       showToast('PIN Lock disabled.', 'info');
     }
 
+    let _lastPinPersistTs = 0;
+    function _markPinSessionActive(force = false) {
+      const now = Date.now();
+      app.lastActivityTs = now;
+      if (!force && (now - _lastPinPersistTs < 10000)) return;
+      _lastPinPersistTs = now;
+      try {
+        localStorage.setItem('idcard_pin_unlocked', '1');
+        localStorage.setItem('idcard_pin_last_active', String(now));
+      } catch (e) {}
+    }
+
+    function _clearPinSession() {
+      try {
+        localStorage.setItem('idcard_pin_unlocked', '0');
+        localStorage.removeItem('idcard_pin_last_active');
+      } catch (e) {}
+    }
+
+    function _isPinSessionValid() {
+      try {
+        if (localStorage.getItem('idcard_pin_unlocked') !== '1') return false;
+        const last = Number(localStorage.getItem('idcard_pin_last_active') || 0);
+        if (!last) return false;
+        return (Date.now() - last) < AUTO_LOCK_MS;
+      } catch (e) {
+        return false;
+      }
+    }
+
     function refreshPinSettingsUi() {
       const enabled = !!app.pinMeta;
-      document.getElementById('pinSettingsStatus').textContent = enabled ? 'PIN Lock is ACTIVE (30-min auto-lock enabled).' : 'PIN Lock is currently disabled.';
+      document.getElementById('pinSettingsStatus').textContent = enabled ? 'PIN Lock is ACTIVE (stays unlocked on refresh; locks on Logout or 30-min idle).' : 'PIN Lock is currently disabled.';
       document.getElementById('btnLockNow').style.display = enabled ? 'inline-flex' : 'none';
       document.getElementById('btnRemovePin').style.display = enabled ? 'inline-flex' : 'none';
+      const hdrLock = document.getElementById('btnHeaderLock');
+      if (hdrLock) hdrLock.style.display = enabled ? 'inline-flex' : 'none';
     }
 
     function lockAppScreen() {
       if (!app.pinMeta) return;
+      _clearPinSession();
       document.getElementById('unlockPinInput').value = '';
       document.getElementById('pinUnlockError').textContent = '';
       document.getElementById('pinLockScreen').classList.add('open');
@@ -6494,7 +6530,7 @@
         app.pinFailCount = 0;
         app.pinLockUntil = 0;
         try { localStorage.removeItem('idcard_pin_fail'); localStorage.removeItem('idcard_pin_lock_until'); } catch (e) {}
-        app.lastActivityTs = Date.now();
+        _markPinSessionActive(true);
         document.getElementById('pinLockScreen').classList.remove('open');
       } else {
         app.pinFailCount++;
@@ -6707,12 +6743,24 @@
       refreshPinSettingsUi();
       refreshFbAuthBadge();
       checkBackupReminder();
-      if (app.pinMeta) lockAppScreen();
+      if (app.pinMeta) {
+        if (_isPinSessionValid()) {
+          _markPinSessionActive(true);
+        } else {
+          lockAppScreen();
+        }
+      }
       initCropperDrag();
       initServiceWorker();
 
-      // Mobile emergency flush on background/close
+      // Mobile emergency flush on background/close + persist last activity timestamp
       const _emergencyFlush = () => {
+        if (app.pinMeta && !document.getElementById('pinLockScreen').classList.contains('open')) {
+          try {
+            localStorage.setItem('idcard_pin_unlocked', '1');
+            localStorage.setItem('idcard_pin_last_active', String(app.lastActivityTs || Date.now()));
+          } catch (e) {}
+        }
         if (_autoPushTimer) {
           clearTimeout(_autoPushTimer);
           _autoPushTimer = null;
@@ -6721,11 +6769,19 @@
       };
       window.addEventListener('pagehide', _emergencyFlush);
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'hidden') _emergencyFlush();
+        if (document.visibilityState === 'hidden') {
+          _emergencyFlush();
+        } else if (document.visibilityState === 'visible' && app.pinMeta) {
+          if (!_isPinSessionValid()) lockAppScreen();
+        }
       });
 
-      // Auto-lock activity tracker
-      ['click', 'keydown', 'touchstart'].forEach((ev) => window.addEventListener(ev, () => { app.lastActivityTs = Date.now(); }, { passive: true }));
+      // Auto-lock activity tracker (30-min inactivity auto-logout)
+      ['click', 'keydown', 'touchstart', 'input'].forEach((ev) => window.addEventListener(ev, () => {
+        if (!document.getElementById('pinLockScreen').classList.contains('open')) {
+          _markPinSessionActive(false);
+        }
+      }, { passive: true }));
       setInterval(() => {
         if (app.pinMeta && !document.getElementById('pinLockScreen').classList.contains('open')) {
           if (Date.now() - app.lastActivityTs >= AUTO_LOCK_MS) lockAppScreen();
@@ -6993,6 +7049,7 @@
     document.getElementById('btnSetPin').addEventListener('click', enableOrUpdatePin);
     document.getElementById('btnRemovePin').addEventListener('click', disablePin);
     document.getElementById('btnLockNow').addEventListener('click', () => { closeModal('modalSettings'); lockAppScreen(); });
+    document.getElementById('btnHeaderLock')?.addEventListener('click', () => { lockAppScreen(); });
     document.getElementById('btnUnlockApp').addEventListener('click', attemptUnlockApp);
     document.getElementById('unlockPinInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') attemptUnlockApp(); });
     document.getElementById('btnCreateSnapshot').addEventListener('click', async () => {
