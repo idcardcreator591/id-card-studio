@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1e3a8a" id="metaThemeColor" />
-  <meta name="app-version" content="2026.12.13-v15" />
+  <meta name="app-version" content="2026.12.13-v15.1" />
   <meta name="description" content="ID Card Studio Pro — Offline-First Multi-School CR80 ID Card Maker PWA with 19 Templates, Smart Face-Fit, Duplex A4 PDF & Batch PNG ZIP Export." />
   <title>ID Card Studio Pro</title>
   <link rel="manifest" href="./manifest.json?v=13" />
@@ -1347,12 +1347,29 @@
     /* ==================== v10 PRINT STUDIO & LIVE A4 SHEET PREVIEW ==================== */
     .print-workspace {
       display: grid;
-      grid-template-columns: 320px 1fr;
+      grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
       gap: 16px;
       align-items: start;
+      width: 100%;
+      max-width: 100%;
+    }
+    .print-workspace > * {
+      min-width: 0;
+      max-width: 100%;
+    }
+    .print-workspace .side-section,
+    .print-workspace .field {
+      min-width: 0;
+      max-width: 100%;
+    }
+    .print-workspace .btn {
+      max-width: 100%;
+      white-space: normal;
+      text-align: center;
+      line-height: 1.25;
     }
     @media (max-width: 960px) {
-      .print-workspace { grid-template-columns: 1fr; }
+      .print-workspace { grid-template-columns: minmax(0, 1fr); }
     }
     .a4-preview-toolbar {
       display: flex;
@@ -1366,31 +1383,44 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       box-shadow: var(--shadow);
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
     }
     .a4-stage-outer {
       display: flex;
       justify-content: center;
-      overflow-x: auto;
-      padding: 14px 8px 20px;
+      align-items: flex-start;
+      overflow: hidden;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+      padding: 12px 8px 18px;
       background: rgba(15, 23, 42, 0.05);
       border: 1px dashed var(--border);
       border-radius: 16px;
     }
     body.dark-mode .a4-stage-outer { background: rgba(2, 6, 23, 0.45); }
-    .a4-sheet-paper {
+    .a4-sheet-scaler {
       position: relative;
+      width: 560px;
+      max-width: 100%;
+      height: 792px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border-radius: 4px;
+      box-shadow: 0 18px 46px rgba(15, 23, 42, 0.24), 0 0 0 1px rgba(15, 23, 42, 0.08);
+      background: #ffffff;
+    }
+    .a4-sheet-paper {
+      position: absolute;
+      top: 0;
+      left: 0;
       width: 560px;
       height: 792px;
       background: #ffffff;
-      box-shadow: 0 18px 46px rgba(15, 23, 42, 0.24), 0 0 0 1px rgba(15, 23, 42, 0.08);
-      border-radius: 4px;
+      transform-origin: top left;
       overflow: hidden;
-      flex-shrink: 0;
-    }
-    @media (max-width: 640px) {
-      .a4-sheet-paper {
-        transform-origin: top center;
-      }
     }
     .a4-card-mount {
       position: absolute;
@@ -1632,7 +1662,7 @@
           <div class="brand-title" id="headerAppTitle">ID Card Studio Pro</div>
           <div class="brand-sub">
             <span id="headerSchoolSub">Multi-School Edition</span>
-            <span class="version-pill v8-pill">v15 Studio</span>
+            <span class="version-pill v8-pill">v15.1 Studio</span>
           </div>
         </div>
       </div>
@@ -2006,7 +2036,9 @@
             </div>
           </div>
           <div class="a4-stage-outer" id="printA4PreviewOuter">
-            <div class="a4-sheet-paper" id="printA4SheetPaper"></div>
+            <div class="a4-sheet-scaler" id="printA4SheetScaler">
+              <div class="a4-sheet-paper" id="printA4SheetPaper"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -2312,7 +2344,7 @@
         <div class="card" style="margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
-              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.13-v15</span></div>
+              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.13-v15.1</span></div>
               <div style="font-size:12px;color:var(--text-muted);">Check GitHub Pages / server for newer version without losing offline data.</div>
             </div>
             <button class="btn btn-soft btn-sm" id="btnCheckUpdateLive">Check for Updates</button>
@@ -2687,7 +2719,7 @@
   <script>
     'use strict';
 
-    const APP_VERSION = '2026.12.13-v15';
+    const APP_VERSION = '2026.12.13-v15.1';
     const IDB_NAME = 'MultiSchoolIDCardDB';
     const IDB_VERSION = 1;
     const PHOTO_JPEG_QUALITY = 0.88;
@@ -7741,6 +7773,7 @@
       if (!targets.length) {
         sheet.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#64748b;font-weight:700;font-size:14px;padding:24px;text-align:center;">No cards match the current print scope in ${escHtml(app.activeClass)}.</div>`;
         fitPrintA4SheetScale();
+        requestAnimationFrame(fitPrintA4SheetScale);
         return;
       }
 
@@ -7769,22 +7802,21 @@
       }
       sheet.innerHTML = out;
       fitPrintA4SheetScale();
+      requestAnimationFrame(fitPrintA4SheetScale);
     }
 
     function fitPrintA4SheetScale() {
       const outer = document.getElementById('printA4PreviewOuter');
+      const scaler = document.getElementById('printA4SheetScaler');
       const sheet = document.getElementById('printA4SheetPaper');
-      if (!outer || !sheet) return;
-      const availW = outer.clientWidth - 20;
-      if (availW > 0 && availW < 560) {
-        const fitScale = Math.max(0.42, Math.min(1, availW / 560));
-        sheet.style.transformOrigin = 'top center';
-        sheet.style.transform = `scale(${fitScale.toFixed(4)})`;
-        sheet.style.marginBottom = `-${Math.round(792 * (1 - fitScale))}px`;
-      } else {
-        sheet.style.transform = '';
-        sheet.style.marginBottom = '';
-      }
+      if (!outer || !scaler || !sheet) return;
+      const vwCap = Math.max(240, (window.innerWidth || 390) - 36);
+      const rawW = outer.clientWidth > 0 ? Math.min(outer.clientWidth - 16, vwCap) : vwCap;
+      const fitScale = Math.max(0.35, Math.min(1, rawW / 560));
+      scaler.style.width = `${Math.round(560 * fitScale)}px`;
+      scaler.style.height = `${Math.round(792 * fitScale)}px`;
+      sheet.style.transformOrigin = 'top left';
+      sheet.style.transform = `scale(${fitScale.toFixed(4)})`;
     }
     window.addEventListener('resize', () => {
       if (app.activeTab === 'print') fitPrintA4SheetScale();
