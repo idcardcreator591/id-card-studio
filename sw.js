@@ -1,6 +1,6 @@
-// Multi-School ID Card Studio Pro — Offline-First Service Worker
+// Multi-School ID Card Studio Pro — Offline-First Service Worker (2026.12.13-v5)
 // Independent GitHub Pages & Firebase ready (zero hardcoded school branding)
-const APP_VERSION = '2026.12.13-v2';
+const APP_VERSION = '2026.12.13-v5';
 const CACHE_PREFIX = 'idcard-studio-pwa-';
 const CACHE_NAME = `${CACHE_PREFIX}${APP_VERSION}`;
 const LIB_CACHE = 'idcard-studio-libs-v1';
@@ -28,21 +28,23 @@ const BYPASS_HOSTS = [
   'securetoken.googleapis.com'
 ];
 
-function isVersionCheck(urlObj) {
-  return urlObj.searchParams.has('_vcheck');
+function isVersionCheck(req, urlObj) {
+  return req.mode !== 'navigate' && (req.cache === 'no-store' || urlObj.searchParams.has('_vcheck') || urlObj.searchParams.has('_ver'));
 }
 
 async function fetchWithTimeout(req, ms = 6000) {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), ms);
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), ms) : null;
   try {
-    return await fetch(req, { signal: ctrl.signal });
+    return await fetch(req, ctrl ? { signal: ctrl.signal } : undefined);
   } finally {
-    clearTimeout(timer);
+    if (timer) clearTimeout(timer);
   }
 }
 
 self.addEventListener('install', (event) => {
+  // Do NOT call self.skipWaiting() here so the page can safely show the "Reload Now" update banner
+  // without interrupting unsaved modal edits. Activation happens when the user clicks Reload Now.
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
       Promise.allSettled(
@@ -52,7 +54,6 @@ self.addEventListener('install', (event) => {
       )
     )
   );
-  self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
@@ -90,11 +91,11 @@ self.addEventListener('fetch', (event) => {
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
   // Always bypass Firebase & live version checks
-  if (isVersionCheck(url) || BYPASS_HOSTS.some((h) => url.hostname.endsWith(h))) {
+  if (isVersionCheck(req, url) || BYPASS_HOSTS.some((h) => url.hostname.endsWith(h))) {
     return;
   }
 
-  // CDN libraries & fonts: cache-first with background refresh
+  // CDN libraries & fonts: cache-first with verifiable CORS response caching
   if (CDN_HOSTS.some((h) => url.hostname === h || url.hostname.endsWith('.' + h))) {
     event.respondWith(
       caches.open(LIB_CACHE).then(async (cache) => {
@@ -138,10 +139,10 @@ self.addEventListener('fetch', (event) => {
         const net = await networkPromise;
         if (net) return net;
         const fallback = await cache.match('./index.html');
-        return fallback || new Response('Offline — please reconnect once to load the app.', {
-          status: 503,
-          headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-        });
+        return fallback || new Response(
+          '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline - ID Card Studio Pro</title><body style="font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#f1f5f9;text-align:center;padding:24px"><div style="max-width:340px;background:#fff;padding:24px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.08)"><h2>Offline Mode</h2><p style="color:#475569;font-size:14px">Reconnect once to load ID Card Studio Pro, then it works 100% offline.</p><button onclick="location.reload()" style="background:#1e3a8a;color:#fff;border:0;padding:10px 18px;border-radius:9px;font-weight:700;cursor:pointer">Retry</button></div></body>',
+          { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+        );
       })
     );
   }
