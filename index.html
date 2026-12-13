@@ -1,0 +1,3904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="description" content="Offline-first Multi-School Business ID Card Maker PWA with CR80 templates, photo crop studio, QR codes, A4 duplex PDF, and Firebase Cloud Sync." />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'" />
+  <title>ID Card Studio Pro — Multi-School ID Card Maker</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" integrity="sha384-ieG+IKD0d/ZPXyCBTMVAbqsQdns8QGJR/e26WMw7M4fkaI/rHcS/YIoi+ah9WGge" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #1e3a8a;
+      --primary-light: #2563eb;
+      --accent: #f59e0b;
+      --success: #059669;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.14);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; font-family: var(--font); background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
+    button, input, select, textarea { font-family: inherit; font-size: inherit; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+
+    /* Top App Header */
+    .app-header {
+      position: sticky; top: 0; z-index: 40;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 10px 14px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.22);
+    }
+    .header-inner {
+      max-width: 1360px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      flex-wrap: nowrap;
+    }
+    .brand-group { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+      background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .school-switcher-wrap { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; max-width: 380px; }
+    .school-select {
+      width: 100%; min-width: 0; height: 36px;
+      background: rgba(255,255,255,0.14); color: #fff;
+      border: 1px solid rgba(255,255,255,0.28); border-radius: 9px;
+      padding: 0 10px; font-weight: 600; font-size: 13.5px;
+      outline: none; text-overflow: ellipsis;
+    }
+    .school-select option { background: #0f172a; color: #fff; }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .hdr-btn {
+      height: 36px; padding: 0 11px; border-radius: 9px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.11); color: #fff;
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12.5px; font-weight: 600; white-space: nowrap;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .hdr-btn:hover { background: rgba(255,255,255,0.22); }
+    .hdr-btn:active { transform: scale(0.97); }
+    .hdr-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; flex-shrink: 0; }
+    .sync-dot.ok { background: #10b981; box-shadow: 0 0 6px #10b981; }
+    .sync-dot.busy { background: #f59e0b; animation: pulse 1s infinite; }
+    .sync-dot.err { background: #ef4444; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+    /* Update Banner */
+    .update-banner {
+      background: #059669; color: #fff; padding: 8px 14px;
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+      font-size: 13px; font-weight: 600;
+    }
+    .update-banner button {
+      background: #fff; color: #065f46; border: none; border-radius: 6px;
+      padding: 4px 10px; font-weight: 700; font-size: 12px;
+    }
+
+    /* Main 2-Tab Navigation */
+    .tabs-bar {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      position: sticky; top: 56px; z-index: 30;
+    }
+    .tabs-inner {
+      max-width: 1360px; margin: 0 auto; padding: 0 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .tab-group { display: flex; gap: 4px; }
+    .tab-btn {
+      position: relative; background: transparent; border: none;
+      padding: 13px 18px; font-size: 14px; font-weight: 700; color: var(--muted);
+      display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+      transition: color 0.15s;
+    }
+    .tab-btn svg { width: 17px; height: 17px; }
+    .tab-btn.active { color: var(--primary); }
+    .tab-btn.active::after {
+      content: ""; position: absolute; left: 10px; right: 10px; bottom: 0;
+      height: 3px; border-radius: 3px 3px 0 0; background: var(--primary);
+    }
+    .tab-badge {
+      background: #e2e8f0; color: #334155; font-size: 11px; font-weight: 700;
+      padding: 2px 7px; border-radius: 999px;
+    }
+    .tab-btn.active .tab-badge { background: #dbeafe; color: #1e40af; }
+    .school-meta-pill {
+      font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 8px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* Main Container */
+    .main-wrap { max-width: 1360px; margin: 0 auto; padding: 14px; }
+
+    /* Onboarding Empty State */
+    .onboarding-card {
+      max-width: 680px; margin: 32px auto; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 18px; padding: 28px;
+      box-shadow: var(--shadow-lg); text-align: center;
+    }
+    .onboarding-icon {
+      width: 64px; height: 64px; border-radius: 18px; margin: 0 auto 14px;
+      background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .onboarding-card h1 { font-size: 22px; margin-bottom: 8px; }
+    .onboarding-card p { color: var(--muted); font-size: 14px; line-height: 1.55; margin-bottom: 20px; }
+    .onboarding-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+
+    /* Buttons */
+    .btn {
+      height: 36px; padding: 0 13px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 13px; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      white-space: nowrap; transition: all 0.15s;
+    }
+    .btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+    .btn:hover { background: var(--surface-2); border-color: #cbd5e1; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-light); border-color: var(--primary-light); }
+    .btn-success { background: var(--success); color: #fff; border-color: var(--success); }
+    .btn-success:hover { background: #047857; }
+    .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-warning { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .btn-warning:hover { background: #fde68a; }
+    .btn-sm { height: 31px; padding: 0 10px; font-size: 12px; border-radius: 8px; }
+    .btn-icon { width: 32px; height: 32px; padding: 0; }
+
+    /* Cards / Panels */
+    .panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow);
+      padding: 14px; margin-bottom: 14px;
+    }
+    .toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .input, .select, .textarea {
+      height: 36px; border: 1px solid var(--border); border-radius: 9px;
+      padding: 0 10px; background: var(--surface); color: var(--text); font-size: 13.5px;
+      outline: none; transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    .textarea { height: auto; padding: 8px 10px; resize: vertical; }
+    .search-box { position: relative; min-width: 210px; flex: 1; max-width: 300px; }
+    .search-box input { width: 100%; padding-left: 34px; }
+    .search-box svg {
+      position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+      width: 15px; height: 15px; color: var(--muted); pointer-events: none;
+    }
+
+    /* Missing Detail Alert Strip */
+    .alert-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: #fffbeb; border: 1px solid #fde68a; color: #92400e;
+      border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: 13px;
+    }
+    .alert-strip-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Students Table */
+    .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--surface); }
+    .data-table th {
+      background: #f8fafc; color: #334155; font-weight: 700; text-align: left;
+      padding: 10px 10px; border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    .data-table td {
+      padding: 8px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: middle;
+    }
+    .data-table tr:hover td { background: #f8fafc; }
+    .stu-thumb {
+      width: 38px; height: 46px; border-radius: 6px; object-fit: cover;
+      border: 1px solid var(--border); background: #e2e8f0; cursor: pointer;
+      display: block;
+    }
+    .stu-thumb-empty {
+      width: 38px; height: 46px; border-radius: 6px;
+      border: 1.5px dashed #cbd5e1; background: #f8fafc; color: #94a3b8;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    }
+    .pill-blue { background: #dbeafe; color: #1e40af; }
+    .pill-red { background: #fee2e2; color: #b91c1c; }
+    .pill-amber { background: #fef3c7; color: #92400e; }
+    .pill-green { background: #dcfce7; color: #166534; }
+
+    /* ID Cards Workspace Layout */
+    .cards-layout { display: grid; grid-template-columns: 330px 1fr; gap: 14px; align-items: start; }
+    .cards-sidebar { position: sticky; top: 116px; max-height: calc(100vh - 130px); overflow-y: auto; }
+    .control-section { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .control-section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .control-label { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
+
+    .tpl-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .tpl-chip {
+      border: 1.5px solid var(--border); border-radius: 9px; padding: 7px 8px;
+      background: var(--surface); text-align: left; font-size: 11.5px; font-weight: 700;
+      display: flex; flex-direction: column; gap: 2px; transition: all 0.15s;
+    }
+    .tpl-chip span.sub { font-size: 10px; font-weight: 500; color: var(--muted); }
+    .tpl-chip.active { border-color: var(--primary); background: #eff6ff; color: var(--primary); }
+
+    .toggle-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .chk-pill {
+      display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600;
+      padding: 5px 8px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer;
+      background: var(--surface-2); user-select: none;
+    }
+    .chk-pill input { accent-color: var(--primary); }
+
+    .seg-control {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+      background: #f1f5f9; padding: 3px; border-radius: 9px;
+    }
+    .seg-btn {
+      border: none; background: transparent; padding: 6px 8px; border-radius: 7px;
+      font-size: 12px; font-weight: 700; color: var(--muted);
+    }
+    .seg-btn.active { background: #fff; color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
+    /* Cards Preview Grid */
+    .cards-preview-grid {
+      display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; align-items: flex-start;
+      padding: 8px 0;
+    }
+    .card-item-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .card-item-box.selected { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(37,99,235,0.22); }
+    .card-item-top {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12px; font-weight: 700;
+    }
+    .card-pair { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
+    .card-item-actions { width: 100%; display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+
+    /* ============================================================
+       CR80 EXACT-PROPORTION ID CARD ENGINE
+       CR80 Landscape: 85.6 x 54 mm  -> 342px x 216px (4 px/mm)
+       CR80 Portrait : 54 x 85.6 mm  -> 216px x 342px (4 px/mm)
+       ============================================================ */
+    .id-card {
+      position: relative; overflow: hidden; background: #ffffff;
+      color: #0f172a; border-radius: 10px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.14);
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      flex-shrink: 0; user-select: none;
+      --c1: #1e3a8a;
+      --c2: #f59e0b;
+      --c1-soft: rgba(30, 58, 138, 0.08);
+    }
+    .id-card.portrait { width: 216px; height: 342px; }
+    .id-card.landscape { width: 342px; height: 216px; }
+    .id-card * { box-sizing: border-box; }
+
+    .id-watermark {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      pointer-events: none; z-index: 1; opacity: 0.07;
+    }
+    .id-watermark img { max-width: 58%; max-height: 58%; object-fit: contain; filter: grayscale(20%); }
+
+    .id-layer { position: relative; z-index: 2; width: 100%; height: 100%; display: flex; flex-direction: column; }
+
+    /* Common Card Micro-Components */
+    .id-logo {
+      width: 30px; height: 30px; border-radius: 6px; object-fit: contain;
+      background: #fff; padding: 2px; flex-shrink: 0;
+    }
+    .id-logo-placeholder {
+      width: 30px; height: 30px; border-radius: 6px; background: rgba(255,255,255,0.2);
+      color: #fff; font-weight: 800; font-size: 13px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .id-sch-name { font-weight: 800; font-size: 10.5px; line-height: 1.15; letter-spacing: 0.02em; text-transform: uppercase; }
+    .id-sch-sub { font-size: 7.2px; opacity: 0.92; line-height: 1.2; }
+    .id-photo-box {
+      overflow: hidden; background: #e2e8f0; border: 2px solid var(--c1);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .id-photo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .id-photo-empty { font-size: 9px; color: #64748b; font-weight: 700; text-align: center; padding: 4px; }
+    .id-stu-name { font-weight: 800; font-size: 11.5px; color: var(--c1); text-transform: uppercase; line-height: 1.18; }
+    .id-class-pill {
+      display: inline-block; background: var(--c2); color: #0f172a;
+      font-weight: 800; font-size: 8.2px; padding: 2px 8px; border-radius: 999px;
+      letter-spacing: 0.03em; text-transform: uppercase;
+    }
+    .id-fields { width: 100%; font-size: 7.8px; line-height: 1.32; }
+    .id-row { display: flex; gap: 4px; margin-bottom: 1.5px; }
+    .id-lbl { font-weight: 700; color: #475569; min-width: 44px; flex-shrink: 0; }
+    .id-val { font-weight: 600; color: #0f172a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .id-val.wrap { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .id-sign-wrap { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+    .id-sign-img { max-height: 20px; max-width: 68px; object-fit: contain; mix-blend-mode: multiply; }
+    .id-sign-lbl { font-size: 6.6px; font-weight: 700; color: #475569; border-top: 1px solid #94a3b8; padding-top: 1px; margin-top: 1px; }
+    .id-qr-box {
+      background: #fff; padding: 2px; border: 1px solid #cbd5e1; border-radius: 4px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .id-qr-box svg { display: block; width: 100%; height: 100%; }
+    .id-footer-bar {
+      background: var(--c1); color: #fff; font-size: 7px; font-weight: 600;
+      padding: 4px 8px; text-align: center; line-height: 1.25;
+    }
+
+    /* Portrait Template Variations (P1–P7) */
+    .tpl-P1 .p-head { background: var(--c1); color: #fff; padding: 8px 8px 14px; text-align: center; border-bottom-left-radius: 50% 14px; border-bottom-right-radius: 50% 14px; position: relative; }
+    .tpl-P1 .p-head-row { display: flex; align-items: center; gap: 6px; justify-content: center; }
+    .tpl-P1 .p-body { flex: 1; padding: 4px 10px 4px; display: flex; flex-direction: column; align-items: center; }
+    .tpl-P1 .id-photo-box { width: 72px; height: 86px; border-radius: 8px; margin-top: -10px; background: #fff; border: 2.5px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
+
+    .tpl-P2 .p-head { background: linear-gradient(135deg, var(--c1) 0%, #0f172a 100%); color: #fff; padding: 9px 10px 18px; clip-path: polygon(0 0, 100% 0, 100% 78%, 0 100%); }
+    .tpl-P2 .p-body { flex: 1; padding: 0 10px 4px; display: flex; flex-direction: column; align-items: center; }
+    .tpl-P2 .id-photo-box { width: 76px; height: 76px; border-radius: 50%; margin-top: -20px; border: 3px solid var(--c2); background: #fff; box-shadow: 0 3px 10px rgba(0,0,0,0.18); }
+
+    .tpl-P3 { border: 2px solid var(--c1); }
+    .tpl-P3 .p-head { background: #0f172a; color: #fff; padding: 8px; border-bottom: 3px solid var(--c2); }
+    .tpl-P3 .p-body { flex: 1; padding: 6px 10px 4px; display: flex; flex-direction: column; align-items: center; }
+    .tpl-P3 .id-photo-box { width: 70px; height: 84px; border-radius: 4px; border: 2px solid var(--c2); }
+
+    .tpl-P4 .p-accent-left { position: absolute; left: 0; top: 0; bottom: 0; width: 8px; background: linear-gradient(180deg, var(--c1), var(--c2)); z-index: 3; }
+    .tpl-P4 .p-head { background: #fff; color: var(--c1); padding: 8px 8px 6px 14px; border-bottom: 1.5px solid #e2e8f0; }
+    .tpl-P4 .id-sch-sub { color: #475569; }
+    .tpl-P4 .p-body { flex: 1; padding: 6px 10px 4px 14px; display: flex; flex-direction: column; align-items: center; }
+    .tpl-P4 .id-photo-box { width: 72px; height: 84px; border-radius: 10px; border: 2px solid var(--c1); }
+
+    .tpl-P5 .p-head { background: linear-gradient(135deg, var(--c1), var(--c2)); color: #fff; padding: 10px 8px 22px; text-align: center; }
+    .tpl-P5 .p-body { flex: 1; padding: 0 10px 4px; display: flex; flex-direction: column; align-items: center; }
+    .tpl-P5 .id-photo-box { width: 74px; height: 86px; border-radius: 12px; margin-top: -18px; border: 3px solid #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+
+    .tpl-P6 .p-head { background: var(--c1); color: #fff; padding: 8px 8px 16px; position: relative; }
+    .tpl-P6 .p-head::after { content: ""; position: absolute; right: 0; bottom: 0; width: 46%; height: 10px; background: var(--c2); clip-path: polygon(16% 0, 100% 0, 100% 100%, 0 100%); }
+    .tpl-P6 .p-body { flex: 1; padding: 6px 10px 4px; display: flex; flex-direction: column; align-items: center; }
+    .tpl-P6 .id-photo-box { width: 70px; height: 84px; border-radius: 6px; border: 2px solid var(--c1); }
+
+    .tpl-P7 .p-slot { width: 34px; height: 6px; border-radius: 99px; background: #e2e8f0; border: 1px solid #cbd5e1; margin: 5px auto 3px; }
+    .tpl-P7 .p-head { background: var(--c1); color: #fff; padding: 6px 8px; text-align: center; }
+    .tpl-P7 .p-body { flex: 1; padding: 6px 10px 4px; display: flex; flex-direction: column; align-items: center; }
+    .tpl-P7 .id-photo-box { width: 70px; height: 82px; border-radius: 50%; border: 2.5px solid var(--c1); }
+
+    /* Landscape Template Variations (L1–L7) */
+    .tpl-L1 .l-head { background: var(--c1); color: #fff; padding: 7px 10px; display: flex; align-items: center; gap: 8px; border-bottom: 3px solid var(--c2); }
+    .tpl-L1 .l-body { flex: 1; padding: 8px 10px 4px; display: flex; gap: 10px; align-items: flex-start; }
+    .tpl-L1 .id-photo-box { width: 74px; height: 90px; border-radius: 7px; border: 2px solid var(--c1); }
+
+    .tpl-L2 .l-head { background: linear-gradient(90deg, var(--c1), #0f172a); color: #fff; padding: 7px 10px 10px; display: flex; align-items: center; gap: 8px; border-bottom-left-radius: 30% 10px; border-bottom-right-radius: 30% 10px; }
+    .tpl-L2 .l-body { flex: 1; padding: 7px 10px 4px; display: flex; gap: 10px; align-items: flex-start; }
+    .tpl-L2 .id-photo-box { width: 74px; height: 88px; border-radius: 10px; border: 2.5px solid var(--c2); }
+
+    .tpl-L3 .l-split { display: flex; width: 100%; height: 100%; }
+    .tpl-L3 .l-side { width: 108px; background: var(--c1); color: #fff; padding: 8px 6px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; }
+    .tpl-L3 .l-main { flex: 1; padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between; }
+    .tpl-L3 .id-photo-box { width: 70px; height: 82px; border-radius: 8px; border: 2.5px solid var(--c2); }
+
+    .tpl-L4 { background: #0f172a; color: #f8fafc; }
+    .tpl-L4 .l-head { background: linear-gradient(90deg, var(--c1), #1e293b); color: #fff; padding: 7px 10px; display: flex; align-items: center; gap: 8px; border-bottom: 2px solid var(--c2); }
+    .tpl-L4 .l-body { flex: 1; padding: 8px 10px 4px; display: flex; gap: 10px; }
+    .tpl-L4 .id-stu-name { color: var(--c2); }
+    .tpl-L4 .id-lbl { color: #94a3b8; }
+    .tpl-L4 .id-val { color: #f8fafc; }
+    .tpl-L4 .id-sign-lbl { color: #cbd5e1; }
+    .tpl-L4 .id-sign-img { mix-blend-mode: normal; background: rgba(255,255,255,0.92); border-radius: 3px; padding: 1px 3px; }
+    .tpl-L4 .id-photo-box { width: 74px; height: 90px; border-radius: 8px; border: 2px solid var(--c2); }
+
+    .tpl-L5 .l-head { background: #fff; color: var(--c1); padding: 7px 10px; display: flex; align-items: center; gap: 8px; border-bottom: 2px solid var(--c1); }
+    .tpl-L5 .id-sch-sub { color: #475569; }
+    .tpl-L5 .l-body { flex: 1; padding: 8px 10px 4px; display: flex; gap: 10px; }
+    .tpl-L5 .id-photo-box { width: 74px; height: 90px; border-radius: 6px; border: 1.5px solid #cbd5e1; }
+
+    .tpl-L6 .l-head { background: linear-gradient(120deg, var(--c1) 68%, var(--c2) 68%); color: #fff; padding: 7px 10px; display: flex; align-items: center; gap: 8px; }
+    .tpl-L6 .l-body { flex: 1; padding: 8px 10px 4px; display: flex; gap: 10px; }
+    .tpl-L6 .id-photo-box { width: 76px; height: 76px; border-radius: 50%; border: 2.5px solid var(--c1); }
+
+    .tpl-L7 { border: 3px double var(--c1); }
+    .tpl-L7 .l-head { background: var(--c1); color: #fff; padding: 6px 10px; display: flex; align-items: center; gap: 8px; }
+    .tpl-L7 .l-body { flex: 1; padding: 7px 10px 4px; display: flex; gap: 10px; }
+    .tpl-L7 .id-photo-box { width: 72px; height: 86px; border-radius: 4px; border: 2px solid var(--c1); }
+
+    /* Back Side Styling */
+    .id-back-head { background: var(--c1); color: #fff; padding: 7px 10px; font-weight: 800; font-size: 9.5px; letter-spacing: 0.04em; text-transform: uppercase; text-align: center; border-bottom: 2.5px solid var(--c2); }
+    .id-back-body { flex: 1; padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between; font-size: 7.8px; line-height: 1.35; }
+    .id-back-rules { list-style: disc; padding-left: 13px; color: #334155; font-size: 7.4px; line-height: 1.38; }
+    .id-back-rules li { margin-bottom: 2px; }
+    .id-back-emerg { background: #fef2f2; border: 1px solid #fecaca; border-radius: 6px; padding: 5px 7px; color: #991b1b; font-size: 7.6px; }
+    .id-back-bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; margin-top: 4px; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(15, 23, 42, 0.58); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal {
+      background: var(--surface); border-radius: 16px; width: 100%; max-width: 680px;
+      max-height: 92vh; display: flex; flex-direction: column;
+      box-shadow: var(--shadow-lg); overflow: hidden;
+    }
+    .modal.modal-lg { max-width: 860px; }
+    .modal.modal-sm { max-width: 440px; }
+    .modal-head {
+      padding: 14px 18px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .modal-head h3 { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .modal-body { padding: 16px 18px; overflow-y: auto; flex: 1; }
+    .modal-foot {
+      padding: 12px 18px; border-top: 1px solid var(--border); background: var(--surface-2);
+      display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap;
+    }
+
+    /* Form Grid */
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .form-field { display: flex; flex-direction: column; gap: 4px; }
+    .form-field.full { grid-column: 1 / -1; }
+    .form-field label { font-size: 12px; font-weight: 700; color: #334155; }
+    .form-hint { font-size: 11px; color: var(--muted); }
+
+    /* Theme Swatches */
+    .swatch-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 4px; }
+    .swatch-btn {
+      width: 30px; height: 30px; border-radius: 8px; border: 2px solid #fff;
+      box-shadow: 0 0 0 1px #cbd5e1; position: relative; overflow: hidden;
+    }
+
+    /* Cropper Stage */
+    .crop-stage-wrap {
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+    }
+    .crop-canvas-box {
+      position: relative; width: 260px; height: 325px; border-radius: 12px;
+      overflow: hidden; background: #0f172a; border: 2px solid var(--primary);
+      touch-action: none; cursor: grab;
+    }
+    .crop-canvas-box:active { cursor: grabbing; }
+    .crop-canvas-box canvas { width: 100%; height: 100%; display: block; }
+    .crop-guide {
+      position: absolute; inset: 14px; border: 1.5px dashed rgba(255,255,255,0.55);
+      border-radius: 8px; pointer-events: none;
+    }
+
+    /* Toast Notification */
+    .toast-wrap {
+      position: fixed; bottom: 18px; right: 18px; z-index: 200;
+      display: flex; flex-direction: column; gap: 8px; max-width: 360px;
+    }
+    .toast {
+      background: #0f172a; color: #fff; padding: 11px 14px; border-radius: 10px;
+      font-size: 13px; font-weight: 600; box-shadow: var(--shadow-lg);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      animation: slideUp 0.2s ease-out;
+    }
+    .toast.success { background: #065f46; }
+    .toast.error { background: #991b1b; }
+    .toast.warning { background: #92400e; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Offscreen Print / Export Stage */
+    #exportRenderStage {
+      position: fixed; left: -99999px; top: 0; z-index: -1; pointer-events: none;
+      background: #ffffff;
+    }
+
+    /* Responsive Mobile Rules (390px+) */
+    @media (max-width: 960px) {
+      .cards-layout { grid-template-columns: 1fr; }
+      .cards-sidebar { position: static; max-height: none; }
+    }
+    @media (max-width: 640px) {
+      .app-header { padding: 8px 10px; }
+      .hdr-btn span.lbl { display: none; }
+      .hdr-btn { padding: 0 9px; height: 34px; }
+      .school-select { height: 34px; font-size: 12.5px; }
+      .tabs-bar { top: 50px; }
+      .tab-btn { padding: 11px 12px; font-size: 13px; }
+      .school-meta-pill { display: none; }
+      .form-grid { grid-template-columns: 1fr; }
+      .main-wrap { padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- PWA Live Update Banner -->
+  <div id="updateBanner" class="update-banner hidden">
+    <span>New version available! Reload to apply latest updates safely.</span>
+    <button id="btnApplyUpdate" type="button">Reload Now</button>
+  </div>
+
+  <!-- Top App Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-icon" title="ID Card Studio Pro" style="padding:0;overflow:hidden;border:none;background:transparent;">
+          <img src="./icon-192.png" alt="ID Card Creation" style="width:36px;height:36px;border-radius:10px;display:block;object-fit:cover;" />
+        </div>
+        <div class="school-switcher-wrap">
+          <select id="schoolSwitcher" class="school-select" aria-label="Switch Active School">
+            <option value="">No School Selected</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btnOpenSchoolMgr" class="hdr-btn" type="button" title="Manage Schools">
+          <i data-lucide="building-2"></i><span class="lbl">Schools</span>
+        </button>
+        <button id="btnOpenCloudSync" class="hdr-btn" type="button" title="Firebase Cloud Sync">
+          <span id="syncStatusDot" class="sync-dot"></span>
+          <i data-lucide="cloud"></i><span class="lbl">Sync</span>
+        </button>
+        <button id="btnOpenBackup" class="hdr-btn" type="button" title="Backup & Local Rollback">
+          <i data-lucide="history"></i><span class="lbl">Backup</span>
+        </button>
+        <button id="btnOpenSecurity" class="hdr-btn" type="button" title="PIN & 30-Min Auto-Lock">
+          <i data-lucide="shield-check"></i><span class="lbl">Lock</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Exactly 2 Main Tabs -->
+  <nav id="mainTabsBar" class="tabs-bar hidden" aria-label="Main Sections">
+    <div class="tabs-inner">
+      <div class="tab-group" role="tablist">
+        <button id="tabBtnStudents" class="tab-btn active" type="button" role="tab" aria-selected="true">
+          <i data-lucide="users"></i>
+          <span>Students Details</span>
+          <span id="badgeStudentCount" class="tab-badge">0</span>
+        </button>
+        <button id="tabBtnCards" class="tab-btn" type="button" role="tab" aria-selected="false">
+          <i data-lucide="credit-card"></i>
+          <span>ID Cards</span>
+          <span id="badgeCardCount" class="tab-badge">0</span>
+        </button>
+      </div>
+      <div id="activeSchoolMeta" class="school-meta-pill"></div>
+    </div>
+  </nav>
+
+  <!-- Main Workspace -->
+  <main class="main-wrap">
+    <!-- Onboarding Empty State (Zero hardcoded school) -->
+    <section id="onboardingView" class="onboarding-card hidden">
+      <div class="onboarding-icon">
+        <i data-lucide="id-card" style="width:32px;height:32px;"></i>
+      </div>
+      <h1>Multi-School ID Card Studio Pro</h1>
+      <p>
+        Create an independent profile for any school in under 2 minutes — with its own logo, header, principal signature, watermark, color theme, isolated student database, 14 CR80 templates, QR codes, and print-ready A4 duplex PDFs.
+      </p>
+      <div class="onboarding-actions">
+        <button id="btnCreateFirstSchool" class="btn btn-primary" type="button">
+          <i data-lucide="plus-circle"></i> Create First School Profile
+        </button>
+        <button id="btnLoadDemoSchool" class="btn" type="button">
+          <i data-lucide="sparkles"></i> Try Sample School Demo
+        </button>
+        <button id="btnOnboardingRestore" class="btn" type="button">
+          <i data-lucide="upload"></i> Restore Backup JSON
+        </button>
+      </div>
+    </section>
+
+    <!-- TAB 1: STUDENTS DETAILS -->
+    <section id="viewStudents" class="hidden">
+      <!-- Missing-Detail Alert Strip -->
+      <div id="missingAlertStrip" class="alert-strip hidden">
+        <div class="alert-strip-left">
+          <i data-lucide="alert-triangle" style="width:17px;height:17px;flex-shrink:0;"></i>
+          <span id="missingAlertText">Some students have missing details.</span>
+        </div>
+        <button id="btnViewMissingAlerts" class="btn btn-warning btn-sm" type="button">Review &amp; Fix</button>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="panel">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <select id="stuClassFilter" class="select" aria-label="Filter by Class" style="min-width:130px;"></select>
+            <div class="search-box">
+              <i data-lucide="search"></i>
+              <input id="stuSearchInput" class="input" type="search" placeholder="Search name, roll, SR, mobile..." />
+            </div>
+            <label class="chk-pill" title="Show only students with missing photo/details">
+              <input id="stuMissingOnlyChk" type="checkbox" />
+              <span>Missing Only</span>
+            </label>
+          </div>
+
+          <div class="toolbar-group">
+            <button id="btnAddStudent" class="btn btn-primary" type="button">
+              <i data-lucide="user-plus"></i> Add Student
+            </button>
+            <button id="btnOpenBulkPhoto" class="btn" type="button" title="Bulk match photos by Roll/SR/NIC/Name">
+              <i data-lucide="images"></i> Bulk Photos
+            </button>
+            <button id="btnImportExcelCsv" class="btn" type="button" title="Import Excel (.xlsx), CSV, or JSON">
+              <i data-lucide="file-up"></i> Import
+            </button>
+            <button id="btnExportExcel" class="btn" type="button" title="Export styled Excel (.xlsx)">
+              <i data-lucide="file-spreadsheet"></i> Excel
+            </button>
+            <button id="btnExportCsv" class="btn" type="button" title="Export UTF-8 BOM CSV">
+              <i data-lucide="download"></i> CSV
+            </button>
+          </div>
+        </div>
+        <input id="hiddenImportFile" type="file" accept=".xlsx,.xls,.csv,.json" class="hidden" />
+      </div>
+
+      <!-- Students Table -->
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width:48px;">Photo</th>
+              <th>Roll / SR</th>
+              <th>Student Name</th>
+              <th>Class</th>
+              <th>Father / Mother</th>
+              <th>DOB &amp; Blood</th>
+              <th>Mobile</th>
+              <th>Status</th>
+              <th style="width:120px;text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="studentsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 2: ID CARDS -->
+    <section id="viewCards" class="hidden">
+      <div class="cards-layout">
+        <!-- Left Controls Sidebar -->
+        <aside class="panel cards-sidebar">
+          <!-- Filter & Selection -->
+          <div class="control-section">
+            <div class="control-label">
+              <span>Class &amp; Selection</span>
+              <span id="selectedCountBadge" class="pill pill-blue">0 selected</span>
+            </div>
+            <div style="display:flex;gap:6px;margin-bottom:8px;">
+              <select id="cardClassFilter" class="select" style="flex:1;"></select>
+              <button id="btnSelectAllCards" class="btn btn-sm" type="button">All</button>
+              <button id="btnSelectNoneCards" class="btn btn-sm" type="button">None</button>
+            </div>
+            <input id="cardSearchInput" class="input" type="search" placeholder="Filter cards by name/roll..." style="width:100%;" />
+          </div>
+
+          <!-- Orientation & Side Toggle -->
+          <div class="control-section">
+            <div class="control-label"><span>Card Side Preview</span></div>
+            <div class="seg-control" id="sideToggleGroup">
+              <button type="button" class="seg-btn active" data-side="front">Front</button>
+              <button type="button" class="seg-btn" data-side="back">Back</button>
+              <button type="button" class="seg-btn" data-side="both">Front + Back</button>
+            </div>
+          </div>
+
+          <!-- 14 CR80 Templates -->
+          <div class="control-section">
+            <div class="control-label">
+              <span>CR80 Templates (85.6 × 54 mm)</span>
+              <span id="tplOrientTag" class="pill pill-blue">Portrait</span>
+            </div>
+            <div class="seg-control" style="grid-template-columns:1fr 1fr;margin-bottom:8px;" id="orientToggleGroup">
+              <button type="button" class="seg-btn active" data-orient="portrait">Portrait (7)</button>
+              <button type="button" class="seg-btn" data-orient="landscape">Landscape (7)</button>
+            </div>
+            <div id="templatePickerGrid" class="tpl-grid"></div>
+          </div>
+
+          <!-- Visible Fields & Features -->
+          <div class="control-section">
+            <div class="control-label"><span>Card Elements</span></div>
+            <div class="toggle-grid">
+              <label class="chk-pill"><input type="checkbox" id="optShowQr" checked /><span>QR Code</span></label>
+              <label class="chk-pill"><input type="checkbox" id="optShowSign" checked /><span>Principal Sign</span></label>
+              <label class="chk-pill"><input type="checkbox" id="optShowWatermark" checked /><span>Watermark</span></label>
+              <label class="chk-pill"><input type="checkbox" id="optShowFather" checked /><span>Father Name</span></label>
+              <label class="chk-pill"><input type="checkbox" id="optShowMother" /><span>Mother Name</span></label>
+              <label class="chk-pill"><input type="checkbox" id="optShowDob" checked /><span>DOB</span></label>
+              <label class="chk-pill"><input type="checkbox" id="optShowMobile" checked /><span>Mobile</span></label>
+              <label class="chk-pill"><input type="checkbox" id="optShowBlood" checked /><span>Blood Grp</span></label>
+              <label class="chk-pill"><input type="checkbox" id="optShowSr" checked /><span>SR / ID No.</span></label>
+              <label class="chk-pill"><input type="checkbox" id="optShowAddress" checked /><span>Address</span></label>
+            </div>
+          </div>
+
+          <!-- A4 Print-Ready PDF Settings -->
+          <div class="control-section">
+            <div class="control-label"><span>A4 Print PDF &amp; Duplex</span></div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <select id="pdfPrintMode" class="select">
+                <option value="duplex">Front + Back (Duplex Auto-Mirror)</option>
+                <option value="front">Front Side Only</option>
+                <option value="back">Back Side Only</option>
+              </select>
+              <label class="chk-pill">
+                <input type="checkbox" id="pdfCropMarks" checked />
+                <span>Cutting / Crop Marks (CR80 Exact)</span>
+              </label>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                <div class="form-field">
+                  <label style="font-size:11px;">Back Offset X (mm)</label>
+                  <input id="pdfDuplexOffsetX" class="input" type="number" step="0.5" min="-10" max="10" value="0" style="height:31px;" />
+                </div>
+                <div class="form-field">
+                  <label style="font-size:11px;">Back Offset Y (mm)</label>
+                  <input id="pdfDuplexOffsetY" class="input" type="number" step="0.5" min="-10" max="10" value="0" style="height:31px;" />
+                </div>
+              </div>
+              <button id="btnExportA4Pdf" class="btn btn-primary" type="button" style="width:100%;">
+                <i data-lucide="printer"></i> Export A4 Print PDF
+              </button>
+              <div class="form-hint" id="a4GridInfoHint">Portrait CR80: 3 × 3 = 9 cards / A4 sheet</div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right Live Preview Area -->
+        <div>
+          <div id="cardsPreviewGrid" class="cards-preview-grid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- 1. Multi-School Profile Manager Modal -->
+  <div id="modalSchoolManager" class="modal-backdrop hidden">
+    <div class="modal modal-lg">
+      <div class="modal-head">
+        <h3><i data-lucide="building-2"></i> Multi-School Profile Manager</h3>
+        <button class="btn btn-icon" type="button" data-close="modalSchoolManager"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <div id="schoolListSection">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap;">
+            <p class="form-hint">Each school has its own isolated database, logo, header, signature, watermark, theme &amp; cloud path.</p>
+            <button id="btnNewSchoolForm" class="btn btn-primary btn-sm" type="button">
+              <i data-lucide="plus"></i> Add New School
+            </button>
+          </div>
+          <div id="schoolsListContainer" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+
+        <form id="schoolProfileForm" class="hidden" autocomplete="off">
+          <input type="hidden" id="schEditId" />
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <strong id="schFormTitle" style="font-size:15px;">Create School Profile</strong>
+            <button id="btnBackToSchoolList" class="btn btn-sm" type="button">Back to List</button>
+          </div>
+          <div class="form-grid">
+            <div class="form-field full">
+              <label>School / Institute Name *</label>
+              <input id="schName" class="input" required placeholder="e.g. SUNRISE PUBLIC SCHOOL" />
+            </div>
+            <div class="form-field">
+              <label>Tagline / Affiliation (Optional)</label>
+              <input id="schTagline" class="input" placeholder="e.g. Affiliated to CBSE / RBSE" />
+            </div>
+            <div class="form-field">
+              <label>Academic Session *</label>
+              <input id="schSession" class="input" required placeholder="e.g. 2026-27" />
+            </div>
+            <div class="form-field full">
+              <label>School Address *</label>
+              <input id="schAddress" class="input" required placeholder="Full address for ID card header/footer" />
+            </div>
+            <div class="form-field">
+              <label>Office Phone / Helpline *</label>
+              <input id="schPhone" class="input" required placeholder="e.g. 9876543210" />
+            </div>
+            <div class="form-field">
+              <label>Valid Upto (Optional)</label>
+              <input id="schValidUpto" class="input" placeholder="e.g. 31/03/2027" />
+            </div>
+
+            <!-- Theme Colors -->
+            <div class="form-field">
+              <label>Primary Theme Color</label>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <input id="schColorPrimary" type="color" value="#1e3a8a" style="width:44px;height:36px;border:1px solid var(--border);border-radius:8px;padding:2px;" />
+                <input id="schColorAccent" type="color" value="#f59e0b" style="width:44px;height:36px;border:1px solid var(--border);border-radius:8px;padding:2px;" title="Secondary Accent Color" />
+                <span class="form-hint">Primary &amp; Accent</span>
+              </div>
+              <div id="themeSwatchRow" class="swatch-row"></div>
+            </div>
+            <div class="form-field">
+              <label>Classes (comma-separated)</label>
+              <input id="schClasses" class="input" value="Nursery, LKG, UKG, 1st, 2nd, 3rd, 4th, 5th, 6th, 7th, 8th, 9th, 10th, 11th, 12th" />
+            </div>
+
+            <!-- Brand Assets -->
+            <div class="form-field">
+              <label>School Logo (PNG/JPG)</label>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <img id="prevSchLogo" alt="" style="width:38px;height:38px;object-fit:contain;border:1px solid var(--border);border-radius:8px;background:#f8fafc;" />
+                <input id="fileSchLogo" type="file" accept="image/*" class="input" style="padding:5px;flex:1;" />
+                <button type="button" class="btn btn-sm btn-icon" id="btnClearLogo" title="Remove"><i data-lucide="trash-2"></i></button>
+              </div>
+            </div>
+            <div class="form-field">
+              <label>Principal Signature (PNG/JPG)</label>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <img id="prevSchSign" alt="" style="width:54px;height:38px;object-fit:contain;border:1px solid var(--border);border-radius:8px;background:#f8fafc;" />
+                <input id="fileSchSign" type="file" accept="image/*" class="input" style="padding:5px;flex:1;" />
+                <button type="button" class="btn btn-sm btn-icon" id="btnClearSign" title="Remove"><i data-lucide="trash-2"></i></button>
+              </div>
+            </div>
+            <div class="form-field">
+              <label>Header Banner Image (Optional)</label>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <img id="prevSchHeader" alt="" style="width:54px;height:38px;object-fit:cover;border:1px solid var(--border);border-radius:8px;background:#f8fafc;" />
+                <input id="fileSchHeader" type="file" accept="image/*" class="input" style="padding:5px;flex:1;" />
+                <button type="button" class="btn btn-sm btn-icon" id="btnClearHeader" title="Remove"><i data-lucide="trash-2"></i></button>
+              </div>
+            </div>
+            <div class="form-field">
+              <label>Watermark Image (Optional; defaults to Logo)</label>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <img id="prevSchWatermark" alt="" style="width:38px;height:38px;object-fit:contain;border:1px solid var(--border);border-radius:8px;background:#f8fafc;" />
+                <input id="fileSchWatermark" type="file" accept="image/*" class="input" style="padding:5px;flex:1;" />
+                <button type="button" class="btn btn-sm btn-icon" id="btnClearWatermark" title="Remove"><i data-lucide="trash-2"></i></button>
+              </div>
+            </div>
+
+            <!-- Back Side Instructions -->
+            <div class="form-field full">
+              <label>Back Side Instructions (1 rule per line)</label>
+              <textarea id="schBackRules" class="textarea" rows="3">This card is the property of the school and is non-transferable.
+Students must wear this ID card daily inside the campus.
+Loss of card must be reported immediately to the school office.
+If found, please return to the school address or call the helpline.</textarea>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+            <button id="btnCancelSchoolForm" class="btn" type="button">Cancel</button>
+            <button type="submit" class="btn btn-primary"><i data-lucide="save"></i> Save School Profile</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Add / Edit Student Modal -->
+  <div id="modalStudentForm" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="studentFormTitle"><i data-lucide="user-plus"></i> Add Student</h3>
+        <button class="btn btn-icon" type="button" data-close="modalStudentForm"><i data-lucide="x"></i></button>
+      </div>
+      <form id="studentForm" autocomplete="off">
+        <div class="modal-body">
+          <input type="hidden" id="stuEditId" />
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;padding:10px;background:var(--surface-2);border-radius:10px;border:1px solid var(--border);">
+            <img id="stuFormPhotoPreview" alt="" style="width:66px;height:82px;object-fit:cover;border-radius:8px;border:1.5px solid var(--border);background:#e2e8f0;" />
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <strong style="font-size:13px;">Student Photograph (High-Res 0.92 JPEG)</strong>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button id="btnTriggerStuPhoto" class="btn btn-primary btn-sm" type="button"><i data-lucide="camera"></i> Upload &amp; Crop</button>
+                <button id="btnEditExistingPhoto" class="btn btn-sm hidden" type="button"><i data-lucide="crop"></i> Adjust Crop</button>
+                <button id="btnRemoveStuPhoto" class="btn btn-sm" type="button"><i data-lucide="trash-2"></i> Remove</button>
+              </div>
+              <input id="stuPhotoFileInput" type="file" accept="image/*" class="hidden" />
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-field full">
+              <label>Student Name * (Auto-CAPS)</label>
+              <input id="fStuName" class="input" required placeholder="FULL STUDENT NAME" />
+            </div>
+            <div class="form-field">
+              <label>Class *</label>
+              <select id="fStuClass" class="select" required></select>
+            </div>
+            <div class="form-field">
+              <label>Section</label>
+              <input id="fStuSection" class="input" placeholder="e.g. A" />
+            </div>
+            <div class="form-field">
+              <label>Roll No.</label>
+              <input id="fStuRoll" class="input" placeholder="e.g. 101" />
+            </div>
+            <div class="form-field">
+              <label>SR / Admission No.</label>
+              <input id="fStuSr" class="input" placeholder="e.g. SR-2026-01" />
+            </div>
+            <div class="form-field">
+              <label>NIC / PEN / ID No.</label>
+              <input id="fStuNic" class="input" placeholder="Optional ID" />
+            </div>
+            <div class="form-field">
+              <label>Date of Birth (DD/MM/YYYY)</label>
+              <input id="fStuDob" class="input" placeholder="DD/MM/YYYY" />
+            </div>
+            <div class="form-field">
+              <label>Father's Name</label>
+              <input id="fStuFather" class="input" placeholder="FATHER NAME" />
+            </div>
+            <div class="form-field">
+              <label>Mother's Name</label>
+              <input id="fStuMother" class="input" placeholder="MOTHER NAME" />
+            </div>
+            <div class="form-field">
+              <label>Mobile Number (10-digit)</label>
+              <input id="fStuMobile" class="input" type="tel" maxlength="15" placeholder="10-digit mobile" />
+            </div>
+            <div class="form-field">
+              <label>Blood Group</label>
+              <select id="fStuBlood" class="select">
+                <option value="">-- Select --</option>
+                <option>A+</option><option>A-</option>
+                <option>B+</option><option>B-</option>
+                <option>O+</option><option>O-</option>
+                <option>AB+</option><option>AB-</option>
+              </select>
+            </div>
+            <div class="form-field full">
+              <label>Residential Address</label>
+              <input id="fStuAddress" class="input" placeholder="VILLAGE / STREET, CITY" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn" type="button" data-close="modalStudentForm">Cancel</button>
+          <button class="btn btn-primary" type="submit"><i data-lucide="save"></i> Save Student</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Interactive Photo Crop / Zoom / Rotate Modal -->
+  <div id="modalPhotoCrop" class="modal-backdrop hidden">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <h3><i data-lucide="crop"></i> Photo Crop &amp; Adjust</h3>
+        <button class="btn btn-icon" type="button" data-close="modalPhotoCrop"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="crop-stage-wrap">
+          <div id="cropCanvasBox" class="crop-canvas-box" title="Drag image to reposition">
+            <canvas id="cropCanvas" width="320" height="400"></canvas>
+            <div class="crop-guide"></div>
+          </div>
+          <div style="width:100%;display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <label style="font-size:12px;font-weight:700;min-width:54px;">Zoom</label>
+              <input id="cropZoomRange" type="range" min="1" max="3" step="0.02" value="1" style="flex:1;" />
+              <span id="cropZoomVal" style="font-size:12px;min-width:36px;text-align:right;">1.0x</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <label style="font-size:12px;font-weight:700;min-width:54px;">Rotate</label>
+              <input id="cropRotateRange" type="range" min="-180" max="180" step="1" value="0" style="flex:1;" />
+              <span id="cropRotateVal" style="font-size:12px;min-width:36px;text-align:right;">0°</span>
+            </div>
+            <div style="display:flex;justify-content:center;gap:6px;">
+              <button id="btnCropRotL" class="btn btn-sm" type="button"><i data-lucide="rotate-ccw"></i> -90°</button>
+              <button id="btnCropRotR" class="btn btn-sm" type="button"><i data-lucide="rotate-cw"></i> +90°</button>
+              <button id="btnCropReset" class="btn btn-sm" type="button">Reset</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" type="button" data-close="modalPhotoCrop">Cancel</button>
+        <button id="btnApplyCrop" class="btn btn-primary" type="button"><i data-lucide="check"></i> Apply High-Res Crop</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Bulk Photo Matching Modal -->
+  <div id="modalBulkPhoto" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3><i data-lucide="images"></i> Bulk Photo Matching</h3>
+        <button class="btn btn-icon" type="button" data-close="modalBulkPhoto"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <p class="form-hint" style="margin-bottom:10px;">
+          Select multiple student photos (e.g. <code>101.jpg</code>, <code>SR-2026-01.png</code>, or <code>RAHUL SHARMA.jpg</code>). Photos are saved at high resolution (0.92 JPEG) in the isolated Photo Store.
+        </p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <select id="bulkMatchBy" class="select">
+            <option value="auto">Auto-Match (Roll → SR → NIC → Name)</option>
+            <option value="roll">Match Filename by Roll No.</option>
+            <option value="sr">Match Filename by SR No.</option>
+            <option value="nic">Match Filename by NIC / ID</option>
+            <option value="name">Match Filename by Student Name</option>
+          </select>
+          <input id="bulkPhotoInput" type="file" accept="image/*" multiple class="input" style="padding:5px;flex:1;" />
+        </div>
+        <div id="bulkPhotoPreviewList" style="max-height:280px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;padding:10px;font-size:12.5px;color:var(--muted);">
+          Choose photo files to preview matches...
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" type="button" data-close="modalBulkPhoto">Cancel</button>
+        <button id="btnApplyBulkPhotos" class="btn btn-primary" type="button" disabled><i data-lucide="check-circle"></i> Apply Matched Photos</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Missing Details & Duplicate Alert Modal -->
+  <div id="modalMissingAlerts" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3><i data-lucide="alert-triangle"></i> Missing Details &amp; Duplicate Check</h3>
+        <button class="btn btn-icon" type="button" data-close="modalMissingAlerts"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <div id="missingAlertSummary" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;"></div>
+        <div id="missingAlertList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-primary" type="button" data-close="modalMissingAlerts">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Firebase Cloud Sync Modal -->
+  <div id="modalCloudSync" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3><i data-lucide="cloud"></i> Firebase Cloud Sync (schools/&lt;schoolId&gt;)</h3>
+        <button class="btn btn-icon" type="button" data-close="modalCloudSync"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <p class="form-hint" style="margin-bottom:12px;">
+          Connect your own Firebase Realtime Database project. Data is stored under <code>schools/&lt;schoolId&gt;</code> with JSON serialization and <code>updatedAt</code> merge protection.
+        </p>
+        <div class="form-grid">
+          <div class="form-field full">
+            <label>Firebase Realtime Database URL *</label>
+            <input id="fbDbUrl" class="input" placeholder="https://your-project-default-rtdb.firebaseio.com" />
+          </div>
+          <div class="form-field">
+            <label>Auth Secret / Database Token (Optional)</label>
+            <input id="fbAuthToken" class="input" type="password" placeholder="Optional ?auth= token" />
+          </div>
+          <div class="form-field">
+            <label>Firebase Web API Key (Optional Email Auth)</label>
+            <input id="fbApiKey" class="input" type="password" placeholder="AIza..." />
+          </div>
+          <div class="form-field">
+            <label>Auth Email (if using Web API Key)</label>
+            <input id="fbEmail" class="input" type="email" placeholder="admin@example.com" />
+          </div>
+          <div class="form-field">
+            <label>Auth Password (if using Web API Key)</label>
+            <input id="fbPassword" class="input" type="password" placeholder="••••••••" />
+          </div>
+          <div class="form-field full" style="flex-direction:row;gap:14px;flex-wrap:wrap;">
+            <label class="chk-pill"><input id="fbSyncPhotos" type="checkbox" checked /><span>Include High-Res Photos in Sync</span></label>
+            <label class="chk-pill"><input id="fbAutoSync" type="checkbox" /><span>Auto-Push on Save</span></label>
+          </div>
+        </div>
+        <div id="fbSyncLog" style="margin-top:12px;padding:10px;border-radius:9px;background:var(--surface-2);border:1px solid var(--border);font-size:12px;color:var(--muted);">
+          Not configured yet. Save settings and test Push/Pull.
+        </div>
+      </div>
+      <div class="modal-foot" style="justify-content:space-between;">
+        <button id="btnSaveFbConfig" class="btn" type="button"><i data-lucide="save"></i> Save Config</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btnFbPull" class="btn" type="button"><i data-lucide="cloud-download"></i> Pull &amp; Merge</button>
+          <button id="btnFbPush" class="btn btn-primary" type="button"><i data-lucide="cloud-upload"></i> Push Active School</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. Backup & Local Safety Rollback Modal -->
+  <div id="modalBackupRollback" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3><i data-lucide="history"></i> Backup, Restore &amp; Safety Rollback</h3>
+        <button class="btn btn-icon" type="button" data-close="modalBackupRollback"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;">
+          <button id="btnBackupSchoolJson" class="btn btn-primary btn-sm" type="button"><i data-lucide="download"></i> Export Active School JSON</button>
+          <button id="btnBackupAllJson" class="btn btn-sm" type="button"><i data-lucide="archive"></i> Export All Schools JSON</button>
+          <button id="btnRestoreJson" class="btn btn-sm" type="button"><i data-lucide="upload"></i> Restore JSON Backup</button>
+          <input id="hiddenRestoreJsonFile" type="file" accept=".json" class="hidden" />
+        </div>
+
+        <div class="control-label">
+          <span>Local Safety Rollback Snapshots (Auto-saved before risky actions)</span>
+          <button id="btnCreateManualSnap" class="btn btn-sm" type="button">+ Snapshot Now</button>
+        </div>
+        <div id="snapshotsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" type="button" data-close="modalBackupRollback">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. PIN & 30-Min Auto-Lock Settings Modal -->
+  <div id="modalSecurity" class="modal-backdrop hidden">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <h3><i data-lucide="shield-check"></i> App Lock &amp; 30-Min Auto-Lock</h3>
+        <button class="btn btn-icon" type="button" data-close="modalSecurity"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <p class="form-hint" style="margin-bottom:12px;">
+          Protect client school records with a local PBKDF2-SHA256 PIN. Automatically locks after 30 minutes of inactivity.
+        </p>
+        <div id="secStatusBox" style="padding:10px;border-radius:9px;background:var(--surface-2);border:1px solid var(--border);font-size:13px;margin-bottom:12px;"></div>
+        <div class="form-field" style="margin-bottom:10px;">
+          <label>New PIN (4–8 digits)</label>
+          <input id="secNewPin" class="input" type="password" inputmode="numeric" maxlength="8" placeholder="Enter 4–8 digit PIN" />
+        </div>
+        <div class="form-field" style="margin-bottom:12px;">
+          <label>Confirm PIN</label>
+          <input id="secConfirmPin" class="input" type="password" inputmode="numeric" maxlength="8" placeholder="Re-enter PIN" />
+        </div>
+        <div id="secRecoveryBox" class="hidden" style="padding:10px;border-radius:9px;background:#fef3c7;color:#92400e;font-size:12px;margin-bottom:10px;"></div>
+      </div>
+      <div class="modal-foot" style="justify-content:space-between;">
+        <button id="btnLockNow" class="btn btn-warning btn-sm hidden" type="button"><i data-lucide="lock"></i> Lock Now</button>
+        <div style="display:flex;gap:8px;">
+          <button id="btnDisablePin" class="btn btn-danger btn-sm hidden" type="button">Disable PIN</button>
+          <button id="btnSavePin" class="btn btn-primary btn-sm" type="button">Enable / Update PIN</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. Full-Screen Lock Overlay -->
+  <div id="modalLockScreen" class="modal-backdrop hidden" style="z-index:300;background:rgba(15,23,42,0.94);">
+    <div class="modal modal-sm" style="text-align:center;">
+      <div class="modal-body" style="padding:26px 22px;">
+        <div class="onboarding-icon" style="width:54px;height:54px;margin-bottom:12px;">
+          <i data-lucide="lock" style="width:26px;height:26px;"></i>
+        </div>
+        <h3 style="margin-bottom:6px;">App Locked</h3>
+        <p class="form-hint" style="margin-bottom:14px;">Enter your PIN to unlock ID Card Studio Pro.</p>
+        <input id="unlockPinInput" class="input" type="password" inputmode="numeric" maxlength="8" placeholder="Enter PIN" style="width:100%;text-align:center;font-size:18px;letter-spacing:0.25em;margin-bottom:10px;" />
+        <div id="unlockErrorMsg" style="color:var(--danger);font-size:12px;min-height:18px;margin-bottom:8px;"></div>
+        <button id="btnUnlockSubmit" class="btn btn-primary" type="button" style="width:100%;">Unlock</button>
+        <button id="btnToggleRecovery" class="btn btn-sm" type="button" style="margin-top:10px;border:none;color:var(--muted);">Forgot PIN? Use Recovery Code</button>
+        <div id="recoveryInputWrap" class="hidden" style="margin-top:10px;">
+          <input id="unlockRecoveryInput" class="input" placeholder="XXXX-XXXX-XXXX" style="width:100%;text-align:center;margin-bottom:8px;" />
+          <button id="btnUnlockRecovery" class="btn btn-warning btn-sm" type="button" style="width:100%;">Reset PIN with Recovery Code</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10. Ready-to-Share PNG / WhatsApp Modal (0ms Android Chrome Tap Fallback) -->
+  <div id="modalReadyToShare" class="modal-backdrop hidden">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <h3><i data-lucide="share-2"></i> ID Card Ready to Share</h3>
+        <button class="btn btn-icon" type="button" data-close="modalReadyToShare"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <img id="sharePreviewImg" alt="Generated ID Card" style="max-width:100%;max-height:360px;border-radius:10px;border:1px solid var(--border);box-shadow:var(--shadow);margin-bottom:12px;" />
+        <p id="shareMetaCaption" class="form-hint"></p>
+      </div>
+      <div class="modal-foot" style="justify-content:center;">
+        <button id="btnTapWhatsAppShare" class="btn btn-success" type="button"><i data-lucide="send"></i> Share to WhatsApp</button>
+        <button id="btnTapDownloadPng" class="btn btn-primary" type="button"><i data-lucide="download"></i> Download PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 11. Progress Overlay -->
+  <div id="modalProgress" class="modal-backdrop hidden" style="z-index:250;">
+    <div class="modal modal-sm" style="text-align:center;">
+      <div class="modal-body" style="padding:24px;">
+        <h3 id="progressTitle" style="margin-bottom:8px;">Working...</h3>
+        <p id="progressSub" class="form-hint" style="margin-bottom:12px;">Please wait</p>
+        <div style="height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden;">
+          <div id="progressBar" style="height:100%;width:0%;background:var(--primary);transition:width 0.18s;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Offscreen Render Stage & Toast Container -->
+  <div id="exportRenderStage" aria-hidden="true"></div>
+  <div id="toastWrap" class="toast-wrap" aria-live="polite"></div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    // =========================================================================
+    // 1. CONSTANTS & STATE
+    // =========================================================================
+    const APP_VERSION = '2026.12.13-v2';
+    const IDB_NAME = 'MultiSchoolIDCardDB';
+    const IDB_VERSION = 1;
+    const AUTO_LOCK_MS = 30 * 60 * 1000; // 30 minutes
+    const PHOTO_JPEG_QUALITY = 0.92;     // >= 0.90 high-res guarantee
+    const MAX_SNAPS_PER_SCHOOL = 5;
+
+    const THEME_PRESETS = [
+      { name: 'Royal Navy', c1: '#1e3a8a', c2: '#f59e0b' },
+      { name: 'Emerald Forest', c1: '#065f46', c2: '#fbbf24' },
+      { name: 'Crimson Maroon', c1: '#881337', c2: '#f59e0b' },
+      { name: 'Deep Teal', c1: '#0f766e', c2: '#38bdf8' },
+      { name: 'Slate Charcoal', c1: '#1e293b', c2: '#ef4444' },
+      { name: 'Royal Purple', c1: '#4c1d95', c2: '#f472b6' },
+      { name: 'Ocean Blue', c1: '#0369a1', c2: '#22c55e' },
+      { name: 'Amber Bronze', c1: '#92400e', c2: '#fcd34d' }
+    ];
+
+    const TEMPLATES = [
+      // 7 Portrait CR80 (54 x 85.6 mm)
+      { id: 'P1', orient: 'portrait', name: 'Classic Academy', sub: 'Curved crest header' },
+      { id: 'P2', orient: 'portrait', name: 'Modern Wave', sub: 'Diagonal circle photo' },
+      { id: 'P3', orient: 'portrait', name: 'Executive Crest', sub: 'Dark band + border' },
+      { id: 'P4', orient: 'portrait', name: 'Minimal Clean', sub: 'Left gradient stripe' },
+      { id: 'P5', orient: 'portrait', name: 'Gradient Ribbon', sub: 'Floating photo card' },
+      { id: 'P6', orient: 'portrait', name: 'Geometric Split', sub: 'Dual-tone polygon' },
+      { id: 'P7', orient: 'portrait', name: 'Badge Pro', sub: 'Lanyard slot style' },
+      // 7 Landscape CR80 (85.6 x 54 mm)
+      { id: 'L1', orient: 'landscape', name: 'Corporate Classic', sub: 'Header + left photo' },
+      { id: 'L2', orient: 'landscape', name: 'Wave Horizon', sub: 'Curved navy header' },
+      { id: 'L3', orient: 'landscape', name: 'Split Sidebar', sub: 'Colored left sidebar' },
+      { id: 'L4', orient: 'landscape', name: 'Executive Dark', sub: 'Dark slate luxury' },
+      { id: 'L5', orient: 'landscape', name: 'Minimal Studio', sub: 'Clean white hairline' },
+      { id: 'L6', orient: 'landscape', name: 'Diagonal Ribbon', sub: 'Angled sash + circle' },
+      { id: 'L7', orient: 'landscape', name: 'Classic Border', sub: 'Double frame border' }
+    ];
+
+    const DEFAULT_CLASSES = ['Nursery', 'LKG', 'UKG', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th', '11th', '12th'];
+
+    const state = {
+      db: null,
+      schools: [],          // Array of school profiles
+      activeSchoolId: null,
+      students: [],         // Students for activeSchoolId ONLY (strict isolation)
+      photoCache: new Map(),// key -> dataURL (for active school assets & student photos)
+      activeTab: 'students',
+      selectedIds: new Set(),
+      cardSide: 'front',    // 'front' | 'back' | 'both'
+      cardOrient: 'portrait',
+      cardTemplate: 'P1',
+      cardOpts: {
+        qr: true, sign: true, watermark: true, father: true, mother: false,
+        dob: true, mobile: true, blood: true, sr: true, address: true
+      },
+      fbConfig: { dbUrl: '', authToken: '', apiKey: '', email: '', password: '', syncPhotos: true, autoSync: false },
+      pinMeta: null,        // { saltHex, hashHex, recoveryHashHex, enabled }
+      lastActivity: Date.now(),
+      isLocked: false,
+      pinFailCount: 0,
+      pinLockUntil: 0,
+      lastDeletedStudent: null,
+      pendingShareBlob: null,
+      pendingShareFilename: 'id-card.png',
+      pendingSchoolAssets: {}, // temp edits inside school modal
+      pendingStudentPhoto: null,
+      cropCtx: { img: null, zoom: 1, rotate: 0, panX: 0, panY: 0, dragging: false, startX: 0, startY: 0, onApply: null },
+      bulkMatches: []
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function escHtml(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function uid(prefix = 'id') {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+    }
+
+    function toCaps(v) {
+      return String(v || '').trim().replace(/\s+/g, ' ').toUpperCase();
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        try { window.lucide.createIcons(); } catch {}
+      }
+    }
+
+    function showToast(msg, type = 'info', actionText = null, actionCb = null) {
+      const wrap = $('toastWrap');
+      const div = document.createElement('div');
+      div.className = `toast ${type}`;
+      const span = document.createElement('span');
+      span.textContent = msg;
+      div.appendChild(span);
+      if (actionText && actionCb) {
+        const b = document.createElement('button');
+        b.className = 'btn btn-sm';
+        b.style.cssText = 'height:26px;padding:0 8px;background:#fff;color:#0f172a;border:none;';
+        b.textContent = actionText;
+        b.onclick = () => { actionCb(); div.remove(); };
+        div.appendChild(b);
+      }
+      wrap.appendChild(div);
+      setTimeout(() => { if (div.parentNode) div.remove(); }, actionText ? 7000 : 3800);
+    }
+
+    function openModal(id) {
+      const el = $(id);
+      if (el) el.classList.remove('hidden');
+      refreshIcons();
+    }
+    function closeModal(id) {
+      const el = $(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    function showProgress(title, sub, pct) {
+      $('progressTitle').textContent = title;
+      $('progressSub').textContent = sub;
+      $('progressBar').style.width = `${Math.max(0, Math.min(100, pct))}%`;
+      $('modalProgress').classList.remove('hidden');
+    }
+    function hideProgress() {
+      $('modalProgress').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 2. PURE-JS OFFLINE QR CODE GENERATOR (Byte Mode, Version 1–6, ECC-L)
+    //    Zero external APIs; produces scannable inline SVG
+    // =========================================================================
+    const QR = (() => {
+      const EXP = new Uint8Array(512);
+      const LOG = new Uint8Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        EXP[i] = x; LOG[x] = i;
+        x <<= 1; if (x & 0x100) x ^= 0x11d;
+      }
+      for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+      function gfMul(a, b) { return (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]]; }
+      function rsPoly(ecCount) {
+        let p = [1];
+        for (let i = 0; i < ecCount; i++) {
+          const next = new Array(p.length + 1).fill(0);
+          for (let j = 0; j < p.length; j++) {
+            next[j] ^= p[j];
+            next[j + 1] ^= gfMul(p[j], EXP[i]);
+          }
+          p = next;
+        }
+        return p;
+      }
+      function rsEncode(data, ecCount) {
+        const gen = rsPoly(ecCount);
+        const res = new Uint8Array(data.length + ecCount);
+        res.set(data);
+        for (let i = 0; i < data.length; i++) {
+          const factor = res[i];
+          if (factor !== 0) {
+            for (let j = 0; j < gen.length; j++) res[i + j] ^= gfMul(gen[j], factor);
+          }
+        }
+        return res.slice(data.length);
+      }
+
+      // Version table (ECC-L): [version, size, totalDataBytes, ecBytesPerBlock, blocks, alignPositions]
+      const VER = [
+        [1, 21, 19, 7, 1, []],
+        [2, 25, 34, 10, 1, [6, 18]],
+        [3, 29, 55, 15, 1, [6, 22]],
+        [4, 33, 80, 20, 1, [6, 26]],
+        [5, 37, 108, 26, 1, [6, 30]],
+        [6, 41, 136, 18, 2, [6, 34]]
+      ];
+
+      function makeMatrix(text) {
+        const bytes = Array.from(new TextEncoder().encode(String(text || 'ID'))).slice(0, 130);
+        const vInfo = VER.find((v) => bytes.length + 3 <= v[2]) || VER[VER.length - 1];
+        const [, size, dataCap, ecPerBlock, numBlocks, align] = vInfo;
+        const maxPayload = dataCap - 3;
+        const payload = bytes.slice(0, maxPayload);
+
+        // Bit stream: Mode 0100 (Byte) + 8-bit length + bytes + terminator + pad
+        const bits = [];
+        const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+        pushBits(0b0100, 4);
+        pushBits(payload.length, 8);
+        for (const b of payload) pushBits(b, 8);
+        pushBits(0, Math.min(4, dataCap * 8 - bits.length));
+        while (bits.length % 8 !== 0) bits.push(0);
+        const dataBytes = [];
+        for (let i = 0; i < bits.length; i += 8) {
+          let v = 0; for (let j = 0; j < 8; j++) v = (v << 1) | bits[i + j];
+          dataBytes.push(v);
+        }
+        let padToggle = 0;
+        while (dataBytes.length < dataCap) { dataBytes.push(padToggle ? 0x11 : 0xec); padToggle ^= 1; }
+
+        // Split into blocks & interleave
+        const blockSize = Math.floor(dataCap / numBlocks);
+        const dataBlocks = [], ecBlocks = [];
+        for (let b = 0; b < numBlocks; b++) {
+          const slice = dataBytes.slice(b * blockSize, (b + 1) * blockSize);
+          dataBlocks.push(slice);
+          ecBlocks.push(Array.from(rsEncode(slice, ecPerBlock)));
+        }
+        const codewords = [];
+        for (let i = 0; i < blockSize; i++) for (let b = 0; b < numBlocks; b++) codewords.push(dataBlocks[b][i]);
+        for (let i = 0; i < ecPerBlock; i++) for (let b = 0; b < numBlocks; b++) codewords.push(ecBlocks[b][i]);
+
+        // Matrix & reserved map
+        const mat = Array.from({ length: size }, () => new Uint8Array(size));
+        const res = Array.from({ length: size }, () => new Uint8Array(size));
+        const setMod = (r, c, val, isRes = true) => {
+          if (r < 0 || c < 0 || r >= size || c >= size) return;
+          mat[r][c] = val ? 1 : 0;
+          if (isRes) res[r][c] = 1;
+        };
+
+        // Finder patterns + separators
+        const drawFinder = (r0, c0) => {
+          for (let r = -1; r <= 7; r++) {
+            for (let c = -1; c <= 7; c++) {
+              const inBox = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+              const dark = inBox && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+              setMod(r0 + r, c0 + c, dark, true);
+            }
+          }
+        };
+        drawFinder(0, 0);
+        drawFinder(0, size - 7);
+        drawFinder(size - 7, 0);
+
+        // Alignment patterns
+        for (const r0 of align) {
+          for (const c0 of align) {
+            if (res[r0][c0]) continue;
+            for (let r = -2; r <= 2; r++) {
+              for (let c = -2; c <= 2; c++) {
+                const dark = Math.max(Math.abs(r), Math.abs(c)) !== 1;
+                setMod(r0 + r, c0 + c, dark, true);
+              }
+            }
+          }
+        }
+
+        // Timing patterns
+        for (let i = 8; i < size - 8; i++) {
+          setMod(6, i, i % 2 === 0, true);
+          setMod(i, 6, i % 2 === 0, true);
+        }
+
+        // Dark module & reserve format info areas
+        setMod(size - 8, 8, 1, true);
+        for (let i = 0; i < 9; i++) {
+          if (i !== 6) { res[8][i] = 1; res[i][8] = 1; }
+        }
+        for (let i = 0; i < 8; i++) {
+          res[8][size - 1 - i] = 1;
+          res[size - 1 - i][8] = 1;
+        }
+
+        // Place data bits (zigzag) + Mask 0: (r + c) % 2 === 0
+        let bitIdx = 0;
+        const totalBits = codewords.length * 8;
+        let dir = -1;
+        for (let col = size - 1; col > 0; col -= 2) {
+          if (col === 6) col--;
+          for (let row = (dir === -1 ? size - 1 : 0); dir === -1 ? row >= 0 : row < size; row += dir) {
+            for (let k = 0; k < 2; k++) {
+              const c = col - k;
+              if (res[row][c]) continue;
+              let bit = 0;
+              if (bitIdx < totalBits) {
+                bit = (codewords[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1;
+                bitIdx++;
+              }
+              if ((row + c) % 2 === 0) bit ^= 1;
+              mat[row][c] = bit;
+            }
+          }
+          dir = -dir;
+        }
+
+        // Format info for ECC-L (01) + Mask 0 (000) => 111011111000100 (0x77c4)
+        const fmt = 0b111011111000100;
+        for (let i = 0; i < 6; i++) setMod(8, i, (fmt >> (14 - i)) & 1, false);
+        setMod(8, 7, (fmt >> 8) & 1, false);
+        setMod(8, 8, (fmt >> 7) & 1, false);
+        setMod(7, 8, (fmt >> 6) & 1, false);
+        for (let i = 0; i < 6; i++) setMod(5 - i, 8, (fmt >> (5 - i)) & 1, false);
+        for (let i = 0; i < 7; i++) setMod(size - 1 - i, 8, (fmt >> (14 - i)) & 1, false);
+        for (let i = 0; i < 8; i++) setMod(8, size - 8 + i, (fmt >> (7 - i)) & 1, false);
+
+        return mat;
+      }
+
+      function toSvg(text, darkColor = '#0f172a') {
+        const m = makeMatrix(text);
+        const n = m.length;
+        const quiet = 2;
+        const vb = n + quiet * 2;
+        let d = '';
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (m[r][c]) d += `M${c + quiet},${r + quiet}h1v1h-1z`;
+          }
+        }
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vb} ${vb}" shape-rendering="crispEdges"><rect width="${vb}" height="${vb}" fill="#fff"/><path d="${d}" fill="${darkColor}"/></svg>`;
+      }
+
+      return { makeMatrix, toSvg };
+    })();
+
+    // =========================================================================
+    // 3. SCHOOL-ISOLATED INDEXEDDB + HIGH-RES PHOTO STORE + SAFETY ROLLBACK
+    // =========================================================================
+    function openIdb() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta', { keyPath: 'key' });
+          if (!db.objectStoreNames.contains('schools')) db.createObjectStore('schools', { keyPath: 'id' });
+          if (!db.objectStoreNames.contains('schoolStudents')) db.createObjectStore('schoolStudents', { keyPath: 'schoolId' });
+          if (!db.objectStoreNames.contains('photoStore')) db.createObjectStore('photoStore', { keyPath: 'key' });
+          if (!db.objectStoreNames.contains('safetySnapshots')) {
+            const s = db.createObjectStore('safetySnapshots', { keyPath: 'id' });
+            s.createIndex('schoolId', 'schoolId', { unique: false });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function idbGet(store, key) {
+      return new Promise((resolve, reject) => {
+        const tx = state.db.transaction(store, 'readonly');
+        const req = tx.objectStore(store).get(key);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function idbPut(store, value) {
+      return new Promise((resolve, reject) => {
+        const tx = state.db.transaction(store, 'readwrite');
+        tx.objectStore(store).put(value);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function idbDelete(store, key) {
+      return new Promise((resolve, reject) => {
+        const tx = state.db.transaction(store, 'readwrite');
+        tx.objectStore(store).delete(key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function idbGetAll(store) {
+      return new Promise((resolve, reject) => {
+        const tx = state.db.transaction(store, 'readonly');
+        const req = tx.objectStore(store).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function photoKeyStudent(schoolId, studentId) { return `${schoolId}::student::${studentId}`; }
+    function photoKeyAsset(schoolId, assetType) { return `${schoolId}::asset::${assetType}`; }
+
+    async function loadSchoolPhotosIntoCache(schoolId) {
+      state.photoCache.clear();
+      const prefix = `${schoolId}::`;
+      const all = await idbGetAll('photoStore');
+      for (const rec of all) {
+        if (rec.key && rec.key.startsWith(prefix)) {
+          state.photoCache.set(rec.key, rec.dataUrl);
+        }
+      }
+    }
+
+    async function savePhotoRecord(key, dataUrl) {
+      if (!dataUrl) {
+        await idbDelete('photoStore', key);
+        state.photoCache.delete(key);
+      } else {
+        await idbPut('photoStore', { key, dataUrl, updatedAt: Date.now() });
+        state.photoCache.set(key, dataUrl);
+      }
+    }
+
+    async function deleteAllSchoolPhotos(schoolId) {
+      const prefix = `${schoolId}::`;
+      const all = await idbGetAll('photoStore');
+      const tx = state.db.transaction('photoStore', 'readwrite');
+      const os = tx.objectStore('photoStore');
+      for (const rec of all) {
+        if (rec.key && rec.key.startsWith(prefix)) os.delete(rec.key);
+      }
+      return new Promise((resolve, reject) => {
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    // Lean student save (never embeds base64 photos in schoolStudents store)
+    async function persistActiveStudents() {
+      if (!state.activeSchoolId) return;
+      const lean = state.students.map((s) => {
+        const copy = { ...s };
+        delete copy.photo;
+        return copy;
+      });
+      await idbPut('schoolStudents', {
+        schoolId: state.activeSchoolId,
+        students: lean,
+        updatedAt: Date.now()
+      });
+      if (state.fbConfig && state.fbConfig.autoSync && state.fbConfig.dbUrl) {
+        scheduleAutoCloudPush();
+      }
+    }
+
+    // Rolling 5 Local Safety Rollback Snapshots per school
+    async function saveAutoSafetySnapshot(reason = 'Auto Snapshot') {
+      if (!state.activeSchoolId) return;
+      const sch = getActiveSchool();
+      if (!sch) return;
+      const snap = {
+        id: uid('snap'),
+        schoolId: state.activeSchoolId,
+        reason,
+        createdAt: Date.now(),
+        studentCount: state.students.length,
+        school: JSON.parse(JSON.stringify(sch)),
+        students: JSON.parse(JSON.stringify(state.students))
+      };
+      await idbPut('safetySnapshots', snap);
+
+      // Trim to rolling MAX_SNAPS_PER_SCHOOL
+      const all = await idbGetAll('safetySnapshots');
+      const mine = all.filter((x) => x.schoolId === state.activeSchoolId).sort((a, b) => b.createdAt - a.createdAt);
+      for (let i = MAX_SNAPS_PER_SCHOOL; i < mine.length; i++) {
+        await idbDelete('safetySnapshots', mine[i].id);
+      }
+    }
+
+    // =========================================================================
+    // 4. PBKDF2-SHA256 PIN LOCK + 30-MINUTE AUTO-LOCK
+    // =========================================================================
+    function bytesToHex(buf) {
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+    function hexToBytes(hex) {
+      const out = new Uint8Array(hex.length / 2);
+      for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+      return out;
+    }
+
+    async function pbkdf2Hash(secret, saltHex) {
+      const enc = new TextEncoder();
+      const keyMat = await crypto.subtle.importKey('raw', enc.encode(secret), 'PBKDF2', false, ['deriveBits']);
+      const bits = await crypto.subtle.deriveBits(
+        { name: 'PBKDF2', salt: hexToBytes(saltHex), iterations: 100000, hash: 'SHA-256' },
+        keyMat, 256
+      );
+      return bytesToHex(bits);
+    }
+
+    function generateRecoveryCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const rnd = new Uint8Array(12);
+      crypto.getRandomValues(rnd);
+      let s = '';
+      for (let i = 0; i < 12; i++) {
+        if (i > 0 && i % 4 === 0) s += '-';
+        s += chars[rnd[i] % chars.length];
+      }
+      return s;
+    }
+
+    function lockAppNow() {
+      if (!state.pinMeta || !state.pinMeta.enabled) return;
+      state.isLocked = true;
+      $('unlockPinInput').value = '';
+      $('unlockErrorMsg').textContent = '';
+      $('recoveryInputWrap').classList.add('hidden');
+      openModal('modalLockScreen');
+      setTimeout(() => $('unlockPinInput').focus(), 80);
+    }
+
+    function recordActivity() {
+      state.lastActivity = Date.now();
+    }
+
+    function startAutoLockWatcher() {
+      ['click', 'keydown', 'touchstart', 'mousemove'].forEach((ev) => {
+        window.addEventListener(ev, recordActivity, { passive: true });
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && state.pinMeta && state.pinMeta.enabled && !state.isLocked) {
+          if (Date.now() - state.lastActivity >= AUTO_LOCK_MS) lockAppNow();
+        }
+      });
+      setInterval(() => {
+        if (state.pinMeta && state.pinMeta.enabled && !state.isLocked) {
+          if (Date.now() - state.lastActivity >= AUTO_LOCK_MS) lockAppNow();
+        }
+      }, 30000);
+    }
+
+    function renderSecurityModal() {
+      const enabled = !!(state.pinMeta && state.pinMeta.enabled);
+      $('secStatusBox').innerHTML = enabled
+        ? `<strong style="color:var(--success);">PIN Lock Active</strong> — Auto-locks after 30 minutes of inactivity.`
+        : `<strong style="color:var(--muted);">PIN Lock Disabled</strong> — Set a 4–8 digit PIN to protect school data.`;
+      $('btnLockNow').classList.toggle('hidden', !enabled);
+      $('btnDisablePin').classList.toggle('hidden', !enabled);
+      $('secNewPin').value = '';
+      $('secConfirmPin').value = '';
+      $('secRecoveryBox').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 5. LAZY-LOAD EXTERNAL CDN LIBRARIES (xlsx-js-style, html2canvas, jsPDF)
+    // =========================================================================
+    const loadedScripts = new Map();
+    function loadScriptOnce(url) {
+      if (loadedScripts.has(url)) return loadedScripts.get(url);
+      const p = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = url;
+        s.crossOrigin = 'anonymous';
+        s.onload = () => resolve(true);
+        s.onerror = () => { loadedScripts.delete(url); reject(new Error('Failed to load ' + url)); };
+        document.head.appendChild(s);
+      });
+      loadedScripts.set(url, p);
+      return p;
+    }
+
+    async function ensureXlsx() {
+      if (window.XLSX) return true;
+      await loadScriptOnce('https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js');
+      return !!window.XLSX;
+    }
+    async function ensureHtml2Canvas() {
+      if (window.html2canvas) return true;
+      await loadScriptOnce('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js');
+      return !!window.html2canvas;
+    }
+    async function ensureJsPdf() {
+      if (window.jspdf && window.jspdf.jsPDF) return true;
+      await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+      return !!(window.jspdf && window.jspdf.jsPDF);
+    }
+
+    // High-res image compression helper (>= 0.90 quality)
+    function compressImageFile(file, maxDim = 900, preserveAlpha = false) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('File read failed'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Invalid image'));
+          img.onload = () => {
+            let w = img.naturalWidth, h = img.naturalHeight;
+            if (w > maxDim || h > maxDim) {
+              const scale = maxDim / Math.max(w, h);
+              w = Math.round(w * scale);
+              h = Math.round(h * scale);
+            }
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            const ctx = c.getContext('2d');
+            if (!preserveAlpha) {
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, w, h);
+            }
+            ctx.drawImage(img, 0, 0, w, h);
+            const mime = preserveAlpha ? 'image/png' : 'image/jpeg';
+            const dataUrl = preserveAlpha ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', PHOTO_JPEG_QUALITY);
+            c.width = 0; c.height = 0;
+            resolve(dataUrl);
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // =========================================================================
+    // 6. MULTI-SCHOOL PROFILE MANAGER
+    // =========================================================================
+    function getActiveSchool() {
+      return state.schools.find((s) => s.id === state.activeSchoolId) || null;
+    }
+
+    function applyActiveSchoolTheme() {
+      const sch = getActiveSchool();
+      const c1 = (sch && sch.colorPrimary) || '#1e3a8a';
+      const c2 = (sch && sch.colorAccent) || '#f59e0b';
+      document.documentElement.style.setProperty('--primary', c1);
+      document.documentElement.style.setProperty('--accent', c2);
+    }
+
+    async function switchSchool(schoolId) {
+      state.activeSchoolId = schoolId || null;
+      await idbPut('meta', { key: 'activeSchoolId', value: state.activeSchoolId });
+      state.selectedIds.clear();
+      if (state.activeSchoolId) {
+        const rec = await idbGet('schoolStudents', state.activeSchoolId);
+        state.students = (rec && Array.isArray(rec.students)) ? rec.students : [];
+        await loadSchoolPhotosIntoCache(state.activeSchoolId);
+        const sch = getActiveSchool();
+        if (sch && sch.defaultTemplate) {
+          state.cardTemplate = sch.defaultTemplate;
+          const t = TEMPLATES.find((x) => x.id === state.cardTemplate);
+          if (t) state.cardOrient = t.orient;
+        }
+      } else {
+        state.students = [];
+        state.photoCache.clear();
+      }
+      applyActiveSchoolTheme();
+      renderAppShell();
+    }
+
+    function renderSchoolSwitcher() {
+      const sel = $('schoolSwitcher');
+      if (!state.schools.length) {
+        sel.innerHTML = '<option value="">+ Create Your First School</option>';
+        return;
+      }
+      sel.innerHTML = state.schools.map((s) =>
+        `<option value="${escHtml(s.id)}" ${s.id === state.activeSchoolId ? 'selected' : ''}>${escHtml(s.name)} (${escHtml(s.session || '')})</option>`
+      ).join('');
+    }
+
+    function renderAppShell() {
+      renderSchoolSwitcher();
+      const sch = getActiveSchool();
+      const hasSchool = !!sch;
+      $('onboardingView').classList.toggle('hidden', hasSchool);
+      $('mainTabsBar').classList.toggle('hidden', !hasSchool);
+      if (!hasSchool) {
+        $('viewStudents').classList.add('hidden');
+        $('viewCards').classList.add('hidden');
+        refreshIcons();
+        return;
+      }
+      $('activeSchoolMeta').textContent = `${sch.session || ''} • ${sch.phone || ''}`;
+      $('badgeStudentCount').textContent = state.students.length;
+      $('badgeCardCount').textContent = state.students.length;
+
+      populateClassDropdowns();
+      setActiveTab(state.activeTab);
+    }
+
+    function setActiveTab(tab) {
+      state.activeTab = tab;
+      const isStu = tab === 'students';
+      $('tabBtnStudents').classList.toggle('active', isStu);
+      $('tabBtnStudents').setAttribute('aria-selected', String(isStu));
+      $('tabBtnCards').classList.toggle('active', !isStu);
+      $('tabBtnCards').setAttribute('aria-selected', String(!isStu));
+      $('viewStudents').classList.toggle('hidden', !isStu);
+      $('viewCards').classList.toggle('hidden', isStu);
+      if (isStu) renderStudentsTable();
+      else renderCardsWorkspace();
+      refreshIcons();
+    }
+
+    function populateClassDropdowns() {
+      const sch = getActiveSchool();
+      const classes = (sch && Array.isArray(sch.classes) && sch.classes.length) ? sch.classes : DEFAULT_CLASSES;
+      const extra = Array.from(new Set(state.students.map((s) => s.className).filter(Boolean)));
+      const merged = Array.from(new Set([...classes, ...extra]));
+
+      const prevStu = $('stuClassFilter').value;
+      const prevCard = $('cardClassFilter').value;
+      const opts = `<option value="ALL">All Classes (${state.students.length})</option>` +
+        merged.map((c) => {
+          const cnt = state.students.filter((s) => s.className === c).length;
+          return `<option value="${escHtml(c)}">${escHtml(c)} (${cnt})</option>`;
+        }).join('');
+      $('stuClassFilter').innerHTML = opts;
+      $('cardClassFilter').innerHTML = opts;
+      if (prevStu && Array.from($('stuClassFilter').options).some((o) => o.value === prevStu)) $('stuClassFilter').value = prevStu;
+      if (prevCard && Array.from($('cardClassFilter').options).some((o) => o.value === prevCard)) $('cardClassFilter').value = prevCard;
+
+      $('fStuClass').innerHTML = merged.map((c) => `<option value="${escHtml(c)}">${escHtml(c)}</option>`).join('');
+    }
+
+    function renderSchoolsManagerList() {
+      const box = $('schoolsListContainer');
+      if (!state.schools.length) {
+        box.innerHTML = `<div style="padding:24px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:10px;">No schools added yet. Click <b>Add New School</b> to set up your first order.</div>`;
+        return;
+      }
+      box.innerHTML = state.schools.map((s) => {
+        const isActive = s.id === state.activeSchoolId;
+        return `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border:1.5px solid ${isActive ? 'var(--primary)' : 'var(--border)'};border-radius:11px;background:${isActive ? '#eff6ff' : '#fff'};flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+              <div style="width:14px;height:36px;border-radius:4px;background:linear-gradient(180deg,${escHtml(s.colorPrimary || '#1e3a8a')},${escHtml(s.colorAccent || '#f59e0b')});flex-shrink:0;"></div>
+              <div style="min-width:0;">
+                <div style="font-weight:800;font-size:13.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <span>${escHtml(s.name)}</span>
+                  ${isActive ? '<span class="pill pill-green">Active</span>' : ''}
+                </div>
+                <div style="font-size:11.5px;color:var(--muted);">${escHtml(s.session || '')} • ${escHtml(s.phone || '')} • ${escHtml(s.address || '')}</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              ${!isActive ? `<button type="button" class="btn btn-primary btn-sm" data-sch-act="switch" data-id="${escHtml(s.id)}">Switch</button>` : ''}
+              <button type="button" class="btn btn-sm" data-sch-act="edit" data-id="${escHtml(s.id)}"><i data-lucide="pencil"></i> Edit</button>
+              <button type="button" class="btn btn-sm" data-sch-act="dup" data-id="${escHtml(s.id)}" title="Duplicate Settings"><i data-lucide="copy"></i></button>
+              <button type="button" class="btn btn-danger btn-sm" data-sch-act="del" data-id="${escHtml(s.id)}" title="Delete School"><i data-lucide="trash-2"></i></button>
+            </div>
+          </div>`;
+      }).join('');
+      refreshIcons();
+    }
+
+    async function openSchoolForm(schoolId = null) {
+      $('schoolListSection').classList.add('hidden');
+      $('schoolProfileForm').classList.remove('hidden');
+      state.pendingSchoolAssets = { logo: undefined, sign: undefined, header: undefined, watermark: undefined };
+
+      // Render theme swatches
+      $('themeSwatchRow').innerHTML = THEME_PRESETS.map((p) =>
+        `<button type="button" class="swatch-btn" title="${escHtml(p.name)}" data-c1="${p.c1}" data-c2="${p.c2}" style="background:linear-gradient(135deg,${p.c1} 55%,${p.c2} 55%);"></button>`
+      ).join('');
+
+      const existing = schoolId ? state.schools.find((s) => s.id === schoolId) : null;
+      $('schFormTitle').textContent = existing ? 'Edit School Profile' : 'Create New School Profile';
+      $('schEditId').value = existing ? existing.id : '';
+      $('schName').value = existing ? existing.name : '';
+      $('schTagline').value = existing ? (existing.tagline || '') : '';
+      $('schSession').value = existing ? (existing.session || '2026-27') : '2026-27';
+      $('schAddress').value = existing ? (existing.address || '') : '';
+      $('schPhone').value = existing ? (existing.phone || '') : '';
+      $('schValidUpto').value = existing ? (existing.validUpto || '') : '31/03/2027';
+      $('schColorPrimary').value = existing ? (existing.colorPrimary || '#1e3a8a') : '#1e3a8a';
+      $('schColorAccent').value = existing ? (existing.colorAccent || '#f59e0b') : '#f59e0b';
+      $('schClasses').value = existing && existing.classes ? existing.classes.join(', ') : DEFAULT_CLASSES.join(', ');
+      $('schBackRules').value = existing && existing.backRules ? existing.backRules :
+        'This card is the property of the school and is non-transferable.\nStudents must wear this ID card daily inside the campus.\nLoss of card must be reported immediately to the school office.\nIf found, please return to the school address or call the helpline.';
+
+      ['fileSchLogo', 'fileSchSign', 'fileSchHeader', 'fileSchWatermark'].forEach((id) => { $(id).value = ''; });
+      const loadPrev = async (type, imgId) => {
+        if (!existing) { $(imgId).src = ''; return; }
+        const rec = await idbGet('photoStore', photoKeyAsset(existing.id, type));
+        $(imgId).src = rec ? rec.dataUrl : '';
+      };
+      await Promise.all([
+        loadPrev('logo', 'prevSchLogo'),
+        loadPrev('sign', 'prevSchSign'),
+        loadPrev('header', 'prevSchHeader'),
+        loadPrev('watermark', 'prevSchWatermark')
+      ]);
+      refreshIcons();
+    }
+
+    async function saveSchoolProfileFromForm(e) {
+      e.preventDefault();
+      const editId = $('schEditId').value.trim();
+      const isNew = !editId;
+      const id = editId || uid('sch');
+      const classes = $('schClasses').value.split(',').map((x) => x.trim()).filter(Boolean);
+      const existing = state.schools.find((s) => s.id === id);
+
+      const profile = {
+        id,
+        name: toCaps($('schName').value),
+        tagline: $('schTagline').value.trim(),
+        session: $('schSession').value.trim(),
+        address: toCaps($('schAddress').value),
+        phone: $('schPhone').value.trim(),
+        validUpto: $('schValidUpto').value.trim(),
+        colorPrimary: $('schColorPrimary').value || '#1e3a8a',
+        colorAccent: $('schColorAccent').value || '#f59e0b',
+        classes: classes.length ? classes : [...DEFAULT_CLASSES],
+        backRules: $('schBackRules').value.trim(),
+        defaultTemplate: (existing && existing.defaultTemplate) || state.cardTemplate || 'P1',
+        updatedAt: Date.now()
+      };
+
+      await idbPut('schools', profile);
+      for (const type of ['logo', 'sign', 'header', 'watermark']) {
+        if (state.pendingSchoolAssets[type] !== undefined) {
+          await savePhotoRecord(photoKeyAsset(id, type), state.pendingSchoolAssets[type]);
+        }
+      }
+
+      if (isNew) {
+        await idbPut('schoolStudents', { schoolId: id, students: [], updatedAt: Date.now() });
+        state.schools.push(profile);
+      } else {
+        const idx = state.schools.findIndex((s) => s.id === id);
+        if (idx >= 0) state.schools[idx] = profile;
+      }
+
+      $('schoolProfileForm').classList.add('hidden');
+      $('schoolListSection').classList.remove('hidden');
+      await switchSchool(id);
+      renderSchoolsManagerList();
+      closeModal('modalSchoolManager');
+      showToast(isNew ? `School "${profile.name}" created!` : 'School profile updated!', 'success');
+    }
+
+    async function createDemoSchool() {
+      const id = uid('sch');
+      const profile = {
+        id,
+        name: 'SUNRISE PUBLIC ACADEMY',
+        tagline: 'Affiliated Senior Secondary School',
+        session: '2026-27',
+        address: 'MAIN ROAD, SECTOR 4, MODEL TOWN',
+        phone: '98290-00112',
+        validUpto: '31/03/2027',
+        colorPrimary: '#1e3a8a',
+        colorAccent: '#f59e0b',
+        classes: [...DEFAULT_CLASSES],
+        backRules: 'This card is the property of the school and is non-transferable.\nStudents must wear this ID card daily inside the campus.\nLoss of card must be reported immediately to the school office.\nIf found, please return to the school address or call the helpline.',
+        defaultTemplate: 'P1',
+        updatedAt: Date.now()
+      };
+      const demoStudents = [
+        { id: uid('stu'), roll: '101', sr: 'SR-2601', nic: 'PEN1001', name: 'AARAV SHARMA', father: 'RAJESH SHARMA', mother: 'SUNITA SHARMA', dob: '14/08/2014', mobile: '9829112233', bloodGroup: 'B+', className: '6th', section: 'A', address: 'SHASTRI NAGAR, WARD 4', updatedAt: Date.now() },
+        { id: uid('stu'), roll: '102', sr: 'SR-2602', nic: 'PEN1002', name: 'ANANYA VERMA', father: 'VIKRAM VERMA', mother: 'MEENA VERMA', dob: '22/11/2014', mobile: '9829445566', bloodGroup: 'O+', className: '6th', section: 'A', address: 'CIVIL LINES, HOUSE 18', updatedAt: Date.now() },
+        { id: uid('stu'), roll: '103', sr: 'SR-2603', nic: 'PEN1003', name: 'DEVANSH PATEL', father: 'MAHESH PATEL', mother: 'KAVITA PATEL', dob: '05/03/2015', mobile: '9829778899', bloodGroup: 'A+', className: '6th', section: 'A', address: 'GANDHI CHOWK, LANE 2', updatedAt: Date.now() }
+      ];
+      await idbPut('schools', profile);
+      await idbPut('schoolStudents', { schoolId: id, students: demoStudents, updatedAt: Date.now() });
+      state.schools.push(profile);
+      await switchSchool(id);
+      showToast('Sample school loaded! You can edit or add your real schools anytime.', 'success');
+    }
+
+    // =========================================================================
+    // 7. MISSING-DETAIL & DUPLICATE ENGINE
+    // =========================================================================
+    function analyzeStudentIssues() {
+      const issues = [];
+      const rollMap = new Map();
+      const srMap = new Map();
+      for (const s of state.students) {
+        if (s.roll) {
+          const k = `${s.className || ''}::${s.roll}`.toUpperCase();
+          rollMap.set(k, (rollMap.get(k) || 0) + 1);
+        }
+        if (s.sr) {
+          const k = s.sr.toUpperCase();
+          srMap.set(k, (srMap.get(k) || 0) + 1);
+        }
+      }
+      const counts = { photo: 0, mobile: 0, dob: 0, father: 0, sr: 0, dup: 0 };
+      for (const s of state.students) {
+        const flags = [];
+        const hasPhoto = state.photoCache.has(photoKeyStudent(state.activeSchoolId, s.id));
+        if (!hasPhoto) { flags.push('No Photo'); counts.photo++; }
+        if (!s.mobile || s.mobile.replace(/\D/g, '').length < 10) { flags.push('Mobile'); counts.mobile++; }
+        if (!s.dob) { flags.push('DOB'); counts.dob++; }
+        if (!s.father) { flags.push('Father'); counts.father++; }
+        if (!s.sr) { flags.push('SR No.'); counts.sr++; }
+        if (s.roll && rollMap.get(`${s.className || ''}::${s.roll}`.toUpperCase()) > 1) { flags.push('Dup Roll'); counts.dup++; }
+        if (s.sr && srMap.get(s.sr.toUpperCase()) > 1) { flags.push('Dup SR'); counts.dup++; }
+        if (flags.length) issues.push({ student: s, flags });
+      }
+      return { issues, counts };
+    }
+
+    // =========================================================================
+    // 8. TAB 1: STUDENTS DETAILS CRUD + PHOTO CROP STUDIO + BULK PHOTO MATCH
+    // =========================================================================
+    function getFilteredStudents(classFilterId, searchInputId, missingOnly = false) {
+      const cls = $(classFilterId).value || 'ALL';
+      const q = ($(searchInputId).value || '').trim().toLowerCase();
+      const issueIds = missingOnly ? new Set(analyzeStudentIssues().issues.map((x) => x.student.id)) : null;
+
+      return state.students.filter((s) => {
+        if (cls !== 'ALL' && s.className !== cls) return false;
+        if (missingOnly && !issueIds.has(s.id)) return false;
+        if (!q) return true;
+        const hay = `${s.name} ${s.roll} ${s.sr} ${s.nic} ${s.father} ${s.mother} ${s.mobile} ${s.className}`.toLowerCase();
+        return hay.includes(q);
+      });
+    }
+
+    function renderStudentsTable() {
+      const { issues, counts } = analyzeStudentIssues();
+      const strip = $('missingAlertStrip');
+      if (issues.length > 0) {
+        strip.classList.remove('hidden');
+        const parts = [];
+        if (counts.photo) parts.push(`${counts.photo} missing photo`);
+        if (counts.mobile) parts.push(`${counts.mobile} mobile`);
+        if (counts.dob) parts.push(`${counts.dob} DOB`);
+        if (counts.sr) parts.push(`${counts.sr} SR`);
+        if (counts.dup) parts.push(`${counts.dup} duplicate roll/SR`);
+        $('missingAlertText').textContent = `${issues.length} student(s) need attention: ${parts.join(', ')}.`;
+      } else {
+        strip.classList.add('hidden');
+      }
+
+      const list = getFilteredStudents('stuClassFilter', 'stuSearchInput', $('stuMissingOnlyChk').checked);
+      const tbody = $('studentsTableBody');
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:28px;color:var(--muted);">No students found. Click <b>Add Student</b> or <b>Import</b> Excel/CSV to begin.</td></tr>`;
+        return;
+      }
+
+      const issueMap = new Map(issues.map((x) => [x.student.id, x.flags]));
+      tbody.innerHTML = list.map((s) => {
+        const photoUrl = state.photoCache.get(photoKeyStudent(state.activeSchoolId, s.id));
+        const flags = issueMap.get(s.id) || [];
+        return `
+          <tr>
+            <td>
+              ${photoUrl
+                ? `<img src="${photoUrl}" class="stu-thumb" data-stu-act="photo" data-id="${escHtml(s.id)}" title="Click to upload/crop photo" />`
+                : `<div class="stu-thumb-empty" data-stu-act="photo" data-id="${escHtml(s.id)}" title="Add photo"><i data-lucide="camera" style="width:15px;height:15px;"></i></div>`}
+            </td>
+            <td>
+              <div style="font-weight:700;">${escHtml(s.roll || '—')}</div>
+              <div style="font-size:11px;color:var(--muted);">${escHtml(s.sr || '')}</div>
+            </td>
+            <td>
+              <div style="font-weight:700;">${escHtml(s.name)}</div>
+              <div style="font-size:11px;color:var(--muted);">${escHtml(s.address || '')}</div>
+            </td>
+            <td><span class="pill pill-blue">${escHtml(s.className || '—')}${s.section ? '-' + escHtml(s.section) : ''}</span></td>
+            <td>
+              <div>${escHtml(s.father || '—')}</div>
+              <div style="font-size:11px;color:var(--muted);">${escHtml(s.mother || '')}</div>
+            </td>
+            <td>
+              <div>${escHtml(s.dob || '—')}</div>
+              ${s.bloodGroup ? `<span class="pill pill-red">${escHtml(s.bloodGroup)}</span>` : ''}
+            </td>
+            <td>${escHtml(s.mobile || '—')}</td>
+            <td>
+              ${flags.length
+                ? `<span class="pill pill-amber" title="${escHtml(flags.join(', '))}">${flags.length} missing</span>`
+                : `<span class="pill pill-green">Ready</span>`}
+            </td>
+            <td style="text-align:right;white-space:nowrap;">
+              <button type="button" class="btn btn-icon btn-sm" data-stu-act="card" data-id="${escHtml(s.id)}" title="Preview ID Card"><i data-lucide="id-card"></i></button>
+              <button type="button" class="btn btn-icon btn-sm" data-stu-act="edit" data-id="${escHtml(s.id)}" title="Edit"><i data-lucide="pencil"></i></button>
+              <button type="button" class="btn btn-icon btn-sm btn-danger" data-stu-act="del" data-id="${escHtml(s.id)}" title="Delete"><i data-lucide="trash-2"></i></button>
+            </td>
+          </tr>`;
+      }).join('');
+      refreshIcons();
+    }
+
+    function openStudentModal(studentId = null) {
+      populateClassDropdowns();
+      const stu = studentId ? state.students.find((s) => s.id === studentId) : null;
+      $('studentFormTitle').innerHTML = stu
+        ? '<i data-lucide="user-pen"></i> Edit Student'
+        : '<i data-lucide="user-plus"></i> Add Student';
+      $('stuEditId').value = stu ? stu.id : '';
+      $('fStuName').value = stu ? (stu.name || '') : '';
+      const activeCls = $('stuClassFilter').value !== 'ALL' ? $('stuClassFilter').value : '';
+      $('fStuClass').value = (stu && stu.className) || activeCls || ($('fStuClass').options[0] ? $('fStuClass').options[0].value : '');
+      $('fStuSection').value = stu ? (stu.section || '') : '';
+      $('fStuRoll').value = stu ? (stu.roll || '') : '';
+      $('fStuSr').value = stu ? (stu.sr || '') : '';
+      $('fStuNic').value = stu ? (stu.nic || '') : '';
+      $('fStuDob').value = stu ? (stu.dob || '') : '';
+      $('fStuFather').value = stu ? (stu.father || '') : '';
+      $('fStuMother').value = stu ? (stu.mother || '') : '';
+      $('fStuMobile').value = stu ? (stu.mobile || '') : '';
+      $('fStuBlood').value = stu ? (stu.bloodGroup || '') : '';
+      $('fStuAddress').value = stu ? (stu.address || '') : '';
+
+      const existingPhoto = stu ? state.photoCache.get(photoKeyStudent(state.activeSchoolId, stu.id)) : null;
+      state.pendingStudentPhoto = undefined; // undefined = unchanged, null = removed, string = new dataUrl
+      $('stuFormPhotoPreview').src = existingPhoto || '';
+      $('btnEditExistingPhoto').classList.toggle('hidden', !existingPhoto);
+      $('stuPhotoFileInput').value = '';
+      openModal('modalStudentForm');
+    }
+
+    async function saveStudentFromForm(e) {
+      e.preventDefault();
+      const editId = $('stuEditId').value.trim();
+      const isNew = !editId;
+      const id = editId || uid('stu');
+
+      const record = {
+        id,
+        name: toCaps($('fStuName').value),
+        className: $('fStuClass').value.trim(),
+        section: toCaps($('fStuSection').value),
+        roll: toCaps($('fStuRoll').value),
+        sr: toCaps($('fStuSr').value),
+        nic: toCaps($('fStuNic').value),
+        dob: $('fStuDob').value.trim(),
+        father: toCaps($('fStuFather').value),
+        mother: toCaps($('fStuMother').value),
+        mobile: $('fStuMobile').value.trim(),
+        bloodGroup: $('fStuBlood').value.trim(),
+        address: toCaps($('fStuAddress').value),
+        updatedAt: Date.now()
+      };
+
+      if (isNew) state.students.push(record);
+      else {
+        const idx = state.students.findIndex((s) => s.id === id);
+        if (idx >= 0) state.students[idx] = { ...state.students[idx], ...record };
+      }
+
+      if (state.pendingStudentPhoto !== undefined) {
+        await savePhotoRecord(photoKeyStudent(state.activeSchoolId, id), state.pendingStudentPhoto);
+      }
+      await persistActiveStudents();
+      closeModal('modalStudentForm');
+      renderAppShell();
+      showToast(isNew ? 'Student added!' : 'Student updated!', 'success');
+    }
+
+    async function deleteStudent(studentId) {
+      const idx = state.students.findIndex((s) => s.id === studentId);
+      if (idx < 0) return;
+      const removed = state.students[idx];
+      const removedPhoto = state.photoCache.get(photoKeyStudent(state.activeSchoolId, studentId)) || null;
+      state.lastDeletedStudent = { student: removed, photo: removedPhoto, index: idx };
+
+      state.students.splice(idx, 1);
+      state.selectedIds.delete(studentId);
+      await savePhotoRecord(photoKeyStudent(state.activeSchoolId, studentId), null);
+      await persistActiveStudents();
+      renderAppShell();
+
+      showToast(`Deleted ${removed.name}`, 'warning', 'Undo', async () => {
+        if (!state.lastDeletedStudent) return;
+        const { student, photo, index } = state.lastDeletedStudent;
+        state.students.splice(Math.min(index, state.students.length), 0, student);
+        if (photo) await savePhotoRecord(photoKeyStudent(state.activeSchoolId, student.id), photo);
+        await persistActiveStudents();
+        state.lastDeletedStudent = null;
+        renderAppShell();
+        showToast('Student restored!', 'success');
+      });
+    }
+
+    // --- Interactive Photo Crop / Zoom / Rotate Studio ---
+    function openPhotoCropper(dataUrl, onApply) {
+      const img = new Image();
+      img.onload = () => {
+        state.cropCtx = { img, zoom: 1, rotate: 0, panX: 0, panY: 0, dragging: false, startX: 0, startY: 0, onApply };
+        $('cropZoomRange').value = '1';
+        $('cropZoomVal').textContent = '1.0x';
+        $('cropRotateRange').value = '0';
+        $('cropRotateVal').textContent = '0°';
+        drawCropCanvas();
+        openModal('modalPhotoCrop');
+      };
+      img.onerror = () => showToast('Unable to load image for cropping.', 'error');
+      img.src = dataUrl;
+    }
+
+    function drawCropCanvas() {
+      const c = $('cropCanvas');
+      const ctx = c.getContext('2d');
+      const { img, zoom, rotate, panX, panY } = state.cropCtx;
+      if (!img) return;
+      ctx.save();
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      const baseScale = Math.max(c.width / img.naturalWidth, c.height / img.naturalHeight);
+      const scale = baseScale * zoom;
+      ctx.translate(c.width / 2 + panX, c.height / 2 + panY);
+      ctx.rotate((rotate * Math.PI) / 180);
+      ctx.scale(scale, scale);
+      ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
+      ctx.restore();
+    }
+
+    function exportCroppedHighRes() {
+      // Export crisp 600x750 (3:4 portrait ratio) at 0.92 JPEG quality
+      const outW = 600, outH = 750;
+      const previewC = $('cropCanvas');
+      const ratio = outW / previewC.width;
+      const { img, zoom, rotate, panX, panY } = state.cropCtx;
+      const c = document.createElement('canvas');
+      c.width = outW; c.height = outH;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, outW, outH);
+      const baseScale = Math.max(outW / img.naturalWidth, outH / img.naturalHeight);
+      const scale = baseScale * zoom;
+      ctx.translate(outW / 2 + panX * ratio, outH / 2 + panY * ratio);
+      ctx.rotate((rotate * Math.PI) / 180);
+      ctx.scale(scale, scale);
+      ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
+      const dataUrl = c.toDataURL('image/jpeg', PHOTO_JPEG_QUALITY);
+      c.width = 0; c.height = 0;
+      return dataUrl;
+    }
+
+    // --- Bulk Photo Matching ---
+    function normalizeMatchKey(str) {
+      return String(str || '').replace(/\.[^.]+$/, '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    }
+
+    function computeBulkPhotoMatches(files, mode) {
+      const results = [];
+      for (const file of files) {
+        const key = normalizeMatchKey(file.name);
+        let match = null;
+        if (key) {
+          const findBy = (field) => state.students.find((s) => normalizeMatchKey(s[field]) === key);
+          if (mode === 'roll') match = findBy('roll');
+          else if (mode === 'sr') match = findBy('sr');
+          else if (mode === 'nic') match = findBy('nic');
+          else if (mode === 'name') match = findBy('name');
+          else match = findBy('roll') || findBy('sr') || findBy('nic') || findBy('name');
+        }
+        results.push({ file, match });
+      }
+      return results;
+    }
+
+    // =========================================================================
+    // 9. EXCEL (.xlsx), UTF-8 BOM CSV, & JSON IMPORT / EXPORT
+    // =========================================================================
+    function csvEscape(v) {
+      const s = String(v == null ? '' : v);
+      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    }
+
+    function exportStudentsCsv() {
+      const sch = getActiveSchool();
+      if (!sch) return;
+      const list = getFilteredStudents('stuClassFilter', 'stuSearchInput', false);
+      const headers = ['Roll No', 'SR No', 'NIC/ID', 'Student Name', 'Class', 'Section', 'Father Name', 'Mother Name', 'DOB', 'Mobile', 'Blood Group', 'Address'];
+      const rows = list.map((s) => [s.roll, s.sr, s.nic, s.name, s.className, s.section, s.father, s.mother, s.dob, s.mobile, s.bloodGroup, s.address].map(csvEscape).join(','));
+      const csv = '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
+      triggerDownload(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), `${sch.name.replace(/\W+/g, '_')}_Students.csv`);
+      showToast(`Exported ${list.length} students to CSV (UTF-8 BOM).`, 'success');
+    }
+
+    async function exportStudentsExcel() {
+      const sch = getActiveSchool();
+      if (!sch) return;
+      try {
+        showProgress('Exporting Excel', 'Loading Excel engine...', 30);
+        await ensureXlsx();
+        const list = getFilteredStudents('stuClassFilter', 'stuSearchInput', false);
+        const data = [
+          ['Roll No', 'SR No', 'NIC/ID', 'Student Name', 'Class', 'Section', 'Father Name', 'Mother Name', 'DOB', 'Mobile', 'Blood Group', 'Address'],
+          ...list.map((s) => [s.roll || '', s.sr || '', s.nic || '', s.name || '', s.className || '', s.section || '', s.father || '', s.mother || '', s.dob || '', s.mobile || '', s.bloodGroup || '', s.address || ''])
+        ];
+        const ws = window.XLSX.utils.aoa_to_sheet(data);
+        ws['!cols'] = [10, 14, 14, 24, 10, 8, 22, 22, 13, 14, 10, 30].map((wch) => ({ wch }));
+        // Style header row
+        for (let c = 0; c < 12; c++) {
+          const ref = window.XLSX.utils.encode_cell({ r: 0, c });
+          if (ws[ref]) {
+            ws[ref].s = {
+              font: { bold: true, color: { rgb: 'FFFFFF' } },
+              fill: { fgColor: { rgb: (sch.colorPrimary || '#1e3a8a').replace('#', '') } },
+              alignment: { horizontal: 'center', vertical: 'center' }
+            };
+          }
+        }
+        const wb = window.XLSX.utils.book_new();
+        window.XLSX.utils.book_append_sheet(wb, ws, 'Students');
+        window.XLSX.writeFile(wb, `${sch.name.replace(/\W+/g, '_')}_Students.xlsx`);
+        hideProgress();
+        showToast(`Exported ${list.length} students to Excel (.xlsx).`, 'success');
+      } catch (err) {
+        hideProgress();
+        showToast('Excel export failed (offline? Use CSV instead).', 'error');
+      }
+    }
+
+    function parseCsvText(text) {
+      const rows = [];
+      let row = [], cur = '', inQ = false;
+      const clean = text.replace(/^\uFEFF/, '');
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i];
+        if (inQ) {
+          if (ch === '"' && clean[i + 1] === '"') { cur += '"'; i++; }
+          else if (ch === '"') inQ = false;
+          else cur += ch;
+        } else {
+          if (ch === '"') inQ = true;
+          else if (ch === ',') { row.push(cur); cur = ''; }
+          else if (ch === '\n' || ch === '\r') {
+            if (ch === '\r' && clean[i + 1] === '\n') i++;
+            row.push(cur); rows.push(row); row = []; cur = '';
+          } else cur += ch;
+        }
+      }
+      if (cur.length || row.length) { row.push(cur); rows.push(row); }
+      return rows.filter((r) => r.some((c) => String(c).trim() !== ''));
+    }
+
+    function mapImportedRowsToStudents(rows) {
+      if (!rows.length) return [];
+      const header = rows[0].map((h) => String(h || '').toLowerCase().replace(/[^a-z0-9]/g, ''));
+      const findCol = (...keys) => header.findIndex((h) => keys.some((k) => h.includes(k)));
+      const idx = {
+        roll: findCol('roll'),
+        sr: findCol('sr', 'adm', 'reg'),
+        nic: findCol('nic', 'pen', 'studentid', 'uid'),
+        name: findCol('studentname', 'name'),
+        cls: findCol('class', 'grade', 'std'),
+        sec: findCol('sec'),
+        father: findCol('father', 'fname', 'guardian'),
+        mother: findCol('mother', 'mname'),
+        dob: findCol('dob', 'birth'),
+        mobile: findCol('mobile', 'phone', 'contact', 'whatsapp'),
+        blood: findCol('blood'),
+        address: findCol('address', 'addr', 'village', 'city')
+      };
+      const defaultClass = $('stuClassFilter').value !== 'ALL' ? $('stuClassFilter').value : (getActiveSchool().classes[0] || '1st');
+      const out = [];
+      for (let r = 1; r < rows.length; r++) {
+        const cols = rows[r];
+        const get = (i) => (i >= 0 && cols[i] != null) ? String(cols[i]).trim() : '';
+        const name = toCaps(get(idx.name));
+        if (!name) continue;
+        out.push({
+          id: uid('stu'),
+          roll: toCaps(get(idx.roll)),
+          sr: toCaps(get(idx.sr)),
+          nic: toCaps(get(idx.nic)),
+          name,
+          className: get(idx.cls) || defaultClass,
+          section: toCaps(get(idx.sec)),
+          father: toCaps(get(idx.father)),
+          mother: toCaps(get(idx.mother)),
+          dob: get(idx.dob),
+          mobile: get(idx.mobile),
+          bloodGroup: toCaps(get(idx.blood)),
+          address: toCaps(get(idx.address)),
+          updatedAt: Date.now()
+        });
+      }
+      return out;
+    }
+
+    async function handleImportFile(file) {
+      if (!file) return;
+      const ext = file.name.split('.').pop().toLowerCase();
+      try {
+        if (ext === 'json') {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          if (parsed.type === 'IDCARD_STUDIO_SCHOOL_BACKUP' || parsed.type === 'IDCARD_STUDIO_ALL_BACKUP') {
+            await restoreJsonBackupObject(parsed);
+            return;
+          }
+          if (Array.isArray(parsed)) {
+            await saveAutoSafetySnapshot('Before JSON Import');
+            const mapped = parsed.map((x) => ({
+              id: x.id || uid('stu'),
+              roll: toCaps(x.roll), sr: toCaps(x.sr), nic: toCaps(x.nic),
+              name: toCaps(x.name), className: x.className || '1st', section: toCaps(x.section),
+              father: toCaps(x.father), mother: toCaps(x.mother), dob: x.dob || '',
+              mobile: x.mobile || '', bloodGroup: toCaps(x.bloodGroup), address: toCaps(x.address),
+              updatedAt: Date.now()
+            })).filter((x) => x.name);
+            state.students.push(...mapped);
+            await persistActiveStudents();
+            renderAppShell();
+            showToast(`Imported ${mapped.length} students from JSON.`, 'success');
+            return;
+          }
+          throw new Error('Unrecognized JSON format');
+        }
+
+        let rows = [];
+        if (ext === 'csv') {
+          rows = parseCsvText(await file.text());
+        } else {
+          showProgress('Importing Excel', 'Reading workbook...', 40);
+          await ensureXlsx();
+          const buf = await file.arrayBuffer();
+          const wb = window.XLSX.read(buf, { type: 'array' });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          rows = window.XLSX.utils.sheet_to_json(ws, { header: 1, raw: false });
+          hideProgress();
+        }
+        const imported = mapImportedRowsToStudents(rows);
+        if (!imported.length) {
+          showToast('No valid student rows found. Make sure a "Name" column exists.', 'warning');
+          return;
+        }
+        await saveAutoSafetySnapshot(`Before ${ext.toUpperCase()} Import (${imported.length} rows)`);
+        state.students.push(...imported);
+        await persistActiveStudents();
+        renderAppShell();
+        showToast(`Imported ${imported.length} students! (Safety snapshot created)`, 'success');
+      } catch (err) {
+        hideProgress();
+        showToast('Import failed: ' + err.message, 'error');
+      }
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1000);
+    }
+
+    // =========================================================================
+    // 10. TAB 2: 14 CR80 TEMPLATES (7 PORTRAIT + 7 LANDSCAPE) & BACK SIDE
+    // =========================================================================
+    function buildQrPayload(sch, stu) {
+      return `ID:${stu.sr || stu.roll || stu.id}|NAME:${stu.name}|CLS:${stu.className || ''}${stu.section ? '-' + stu.section : ''}|MOB:${stu.mobile || ''}|SCH:${sch.name}|PH:${sch.phone || ''}`;
+    }
+
+    function buildFieldsHtml(stu) {
+      const o = state.cardOpts;
+      const rows = [];
+      if (o.sr && (stu.sr || stu.roll)) {
+        const lbl = stu.sr && stu.roll ? 'Roll/SR' : (stu.sr ? 'SR No.' : 'Roll No.');
+        const val = stu.sr && stu.roll ? `${stu.roll} / ${stu.sr}` : (stu.sr || stu.roll);
+        rows.push([lbl, val]);
+      }
+      if (o.father && stu.father) rows.push(['Father', stu.father]);
+      if (o.mother && stu.mother) rows.push(['Mother', stu.mother]);
+      if (o.dob && stu.dob) rows.push(['DOB', stu.dob]);
+      if (o.blood && stu.bloodGroup) rows.push(['Blood', stu.bloodGroup]);
+      if (o.mobile && stu.mobile) rows.push(['Mobile', stu.mobile]);
+      if (o.address && stu.address) rows.push(['Address', stu.address, true]);
+
+      return `<div class="id-fields">${rows.map(([l, v, wrap]) =>
+        `<div class="id-row"><span class="id-lbl">${escHtml(l)}:</span><span class="id-val ${wrap ? 'wrap' : ''}">${escHtml(v)}</span></div>`
+      ).join('')}</div>`;
+    }
+
+    function renderFrontCardHtml(sch, stu, tplId) {
+      const tpl = TEMPLATES.find((t) => t.id === tplId) || TEMPLATES[0];
+      const isPort = tpl.orient === 'portrait';
+      const c1 = sch.colorPrimary || '#1e3a8a';
+      const c2 = sch.colorAccent || '#f59e0b';
+      const logo = state.photoCache.get(photoKeyAsset(sch.id, 'logo')) || '';
+      const headerBg = state.photoCache.get(photoKeyAsset(sch.id, 'header')) || '';
+      const sign = state.photoCache.get(photoKeyAsset(sch.id, 'sign')) || '';
+      const wm = state.photoCache.get(photoKeyAsset(sch.id, 'watermark')) || logo;
+      const stuPhoto = state.photoCache.get(photoKeyStudent(sch.id, stu.id)) || '';
+      const qrSvg = state.cardOpts.qr ? QR.toSvg(buildQrPayload(sch, stu), '#0f172a') : '';
+
+      const initials = (sch.name || 'S').split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('');
+      const logoHtml = logo
+        ? `<img class="id-logo" src="${logo}" alt="" />`
+        : `<div class="id-logo-placeholder">${escHtml(initials)}</div>`;
+
+      const photoHtml = `<div class="id-photo-box">${stuPhoto ? `<img src="${stuPhoto}" alt="" />` : `<div class="id-photo-empty">NO PHOTO</div>`}</div>`;
+      const wmHtml = (state.cardOpts.watermark && wm) ? `<div class="id-watermark"><img src="${wm}" alt="" /></div>` : '';
+      const signHtml = state.cardOpts.sign ? `<div class="id-sign-wrap">${sign ? `<img class="id-sign-img" src="${sign}" alt="" />` : '<div style="height:16px;"></div>'}<div class="id-sign-lbl">Principal</div></div>` : '';
+      const qrHtml = qrSvg ? `<div class="id-qr-box" style="width:${isPort ? 34 : 38}px;height:${isPort ? 34 : 38}px;">${qrSvg}</div>` : '';
+      const headBgStyle = headerBg ? `background-image:linear-gradient(rgba(15,23,42,0.62),rgba(15,23,42,0.62)),url('${headerBg}');background-size:cover;background-position:center;` : '';
+      const classLabel = `${stu.className || ''}${stu.section ? ' - ' + stu.section : ''}`;
+      const fieldsHtml = buildFieldsHtml(stu);
+
+      if (isPort) {
+        return `
+          <div class="id-card portrait tpl-${tpl.id}" style="--c1:${escHtml(c1)};--c2:${escHtml(c2)};">
+            ${tpl.id === 'P4' ? '<div class="p-accent-left"></div>' : ''}
+            ${wmHtml}
+            <div class="id-layer">
+              ${tpl.id === 'P7' ? '<div class="p-slot"></div>' : ''}
+              <div class="p-head" style="${headBgStyle}">
+                <div class="p-head-row" style="display:flex;align-items:center;gap:6px;text-align:left;">
+                  ${logoHtml}
+                  <div style="min-width:0;flex:1;">
+                    <div class="id-sch-name">${escHtml(sch.name)}</div>
+                    ${sch.tagline ? `<div class="id-sch-sub">${escHtml(sch.tagline)}</div>` : ''}
+                    <div class="id-sch-sub">Session: ${escHtml(sch.session || '')}</div>
+                  </div>
+                </div>
+              </div>
+              <div class="p-body">
+                ${photoHtml}
+                <div class="id-stu-name" style="text-align:center;margin-top:4px;">${escHtml(stu.name)}</div>
+                <div style="margin:3px 0 5px;"><span class="id-class-pill">CLASS: ${escHtml(classLabel)}</span></div>
+                ${fieldsHtml}
+                <div style="margin-top:auto;width:100%;display:flex;align-items:flex-end;justify-content:space-between;padding-top:4px;">
+                  ${qrHtml || '<div></div>'}
+                  ${signHtml || '<div></div>'}
+                </div>
+              </div>
+              <div class="id-footer-bar">${escHtml(sch.address || '')}${sch.phone ? ' • Ph: ' + escHtml(sch.phone) : ''}</div>
+            </div>
+          </div>`;
+      }
+
+      // Landscape Special: L3 Split Sidebar
+      if (tpl.id === 'L3') {
+        return `
+          <div class="id-card landscape tpl-L3" style="--c1:${escHtml(c1)};--c2:${escHtml(c2)};">
+            ${wmHtml}
+            <div class="id-layer">
+              <div class="l-split">
+                <div class="l-side">
+                  ${logoHtml}
+                  ${photoHtml}
+                  <span class="id-class-pill">${escHtml(classLabel)}</span>
+                  <div style="font-size:6.8px;opacity:0.9;">Session ${escHtml(sch.session || '')}</div>
+                </div>
+                <div class="l-main">
+                  <div style="border-bottom:1.5px solid var(--c1);padding-bottom:4px;margin-bottom:4px;">
+                    <div class="id-sch-name" style="color:var(--c1);">${escHtml(sch.name)}</div>
+                    <div class="id-sch-sub" style="color:#475569;">${escHtml(sch.address || '')} • ${escHtml(sch.phone || '')}</div>
+                  </div>
+                  <div class="id-stu-name" style="margin-bottom:3px;">${escHtml(stu.name)}</div>
+                  ${fieldsHtml}
+                  <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-top:auto;">
+                    ${qrHtml || '<div></div>'}
+                    ${signHtml || '<div></div>'}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      // Standard Landscape Templates (L1, L2, L4, L5, L6, L7)
+      return `
+        <div class="id-card landscape tpl-${tpl.id}" style="--c1:${escHtml(c1)};--c2:${escHtml(c2)};">
+          ${wmHtml}
+          <div class="id-layer">
+            <div class="l-head" style="${headBgStyle}">
+              ${logoHtml}
+              <div style="min-width:0;flex:1;">
+                <div class="id-sch-name">${escHtml(sch.name)}</div>
+                <div class="id-sch-sub">${escHtml(sch.address || '')}${sch.phone ? ' • Ph: ' + escHtml(sch.phone) : ''}</div>
+              </div>
+              <div style="font-size:7.5px;font-weight:800;background:rgba(255,255,255,0.18);padding:2px 6px;border-radius:5px;white-space:nowrap;">${escHtml(sch.session || '')}</div>
+            </div>
+            <div class="l-body">
+              <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                ${photoHtml}
+                <span class="id-class-pill">${escHtml(classLabel)}</span>
+              </div>
+              <div style="flex:1;min-width:0;display:flex;flex-direction:column;height:100%;">
+                <div class="id-stu-name" style="margin-bottom:3px;">${escHtml(stu.name)}</div>
+                ${fieldsHtml}
+                <div style="margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;padding-top:2px;">
+                  ${qrHtml || '<div></div>'}
+                  ${signHtml || '<div></div>'}
+                </div>
+              </div>
+            </div>
+            <div class="id-footer-bar" style="padding:3px 8px;">IDENTITY CARD ${sch.validUpto ? '• VALID UPTO: ' + escHtml(sch.validUpto) : ''}</div>
+          </div>
+        </div>`;
+    }
+
+    function renderBackCardHtml(sch, stu, tplId) {
+      const tpl = TEMPLATES.find((t) => t.id === tplId) || TEMPLATES[0];
+      const isPort = tpl.orient === 'portrait';
+      const c1 = sch.colorPrimary || '#1e3a8a';
+      const c2 = sch.colorAccent || '#f59e0b';
+      const sign = state.photoCache.get(photoKeyAsset(sch.id, 'sign')) || '';
+      const logo = state.photoCache.get(photoKeyAsset(sch.id, 'logo')) || '';
+      const wm = state.photoCache.get(photoKeyAsset(sch.id, 'watermark')) || logo;
+      const qrSvg = state.cardOpts.qr ? QR.toSvg(buildQrPayload(sch, stu), '#0f172a') : '';
+      const rules = (sch.backRules || '').split('\n').map((r) => r.trim()).filter(Boolean).slice(0, 5);
+      const wmHtml = (state.cardOpts.watermark && wm) ? `<div class="id-watermark"><img src="${wm}" alt="" /></div>` : '';
+
+      return `
+        <div class="id-card ${isPort ? 'portrait' : 'landscape'}" style="--c1:${escHtml(c1)};--c2:${escHtml(c2)};">
+          ${wmHtml}
+          <div class="id-layer">
+            <div class="id-back-head">INSTRUCTIONS &amp; EMERGENCY INFO</div>
+            <div class="id-back-body">
+              <div>
+                <div style="font-weight:800;color:var(--c1);font-size:8.5px;margin-bottom:3px;">${escHtml(sch.name)}</div>
+                <ul class="id-back-rules">
+                  ${rules.map((r) => `<li>${escHtml(r)}</li>`).join('')}
+                </ul>
+              </div>
+              <div class="id-back-emerg">
+                <strong>Emergency / School Helpline:</strong> ${escHtml(sch.phone || '—')}<br/>
+                <strong>Guardian Mobile:</strong> ${escHtml(stu.mobile || '—')} ${stu.bloodGroup ? `• <strong>Blood:</strong> ${escHtml(stu.bloodGroup)}` : ''}<br/>
+                ${sch.validUpto ? `<strong>Valid Upto:</strong> ${escHtml(sch.validUpto)} • ` : ''}<strong>Session:</strong> ${escHtml(sch.session || '')}
+              </div>
+              <div class="id-back-bottom">
+                ${qrSvg ? `<div class="id-qr-box" style="width:${isPort ? 44 : 42}px;height:${isPort ? 44 : 42}px;">${qrSvg}</div>` : '<div></div>'}
+                <div class="id-sign-wrap">
+                  ${sign ? `<img class="id-sign-img" src="${sign}" alt="" />` : '<div style="height:16px;"></div>'}
+                  <div class="id-sign-lbl">Issuing Authority</div>
+                </div>
+              </div>
+            </div>
+            <div class="id-footer-bar">${escHtml(sch.address || '')}</div>
+          </div>
+        </div>`;
+    }
+
+    function renderTemplatePicker() {
+      const list = TEMPLATES.filter((t) => t.orient === state.cardOrient);
+      if (!list.some((t) => t.id === state.cardTemplate)) state.cardTemplate = list[0].id;
+      $('tplOrientTag').textContent = state.cardOrient === 'portrait' ? 'Portrait' : 'Landscape';
+      $('a4GridInfoHint').textContent = state.cardOrient === 'portrait'
+        ? 'Portrait CR80 (54×85.6 mm): 3 × 3 = 9 cards / A4 sheet'
+        : 'Landscape CR80 (85.6×54 mm): 2 × 5 = 10 cards / A4 sheet';
+
+      $('templatePickerGrid').innerHTML = list.map((t) => `
+        <button type="button" class="tpl-chip ${t.id === state.cardTemplate ? 'active' : ''}" data-tpl="${t.id}">
+          <span>${t.id} • ${escHtml(t.name)}</span>
+          <span class="sub">${escHtml(t.sub)}</span>
+        </button>`).join('');
+    }
+
+    function renderCardsWorkspace() {
+      const sch = getActiveSchool();
+      if (!sch) return;
+      renderTemplatePicker();
+      const list = getFilteredStudents('cardClassFilter', 'cardSearchInput', false);
+      const grid = $('cardsPreviewGrid');
+
+      // Keep selected count accurate
+      const validIds = new Set(state.students.map((s) => s.id));
+      for (const id of Array.from(state.selectedIds)) {
+        if (!validIds.has(id)) state.selectedIds.delete(id);
+      }
+      $('selectedCountBadge').textContent = `${state.selectedIds.size} selected`;
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="panel" style="width:100%;text-align:center;padding:34px;color:var(--muted);">No students match this filter. Add students in the <b>Students Details</b> tab first.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map((stu) => {
+        const sel = state.selectedIds.has(stu.id);
+        const frontHtml = (state.cardSide === 'front' || state.cardSide === 'both') ? renderFrontCardHtml(sch, stu, state.cardTemplate) : '';
+        const backHtml = (state.cardSide === 'back' || state.cardSide === 'both') ? renderBackCardHtml(sch, stu, state.cardTemplate) : '';
+        return `
+          <div class="card-item-box ${sel ? 'selected' : ''}" data-card-box="${escHtml(stu.id)}">
+            <div class="card-item-top">
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                <input type="checkbox" class="card-sel-chk" data-id="${escHtml(stu.id)}" ${sel ? 'checked' : ''} />
+                <span>${escHtml(stu.name)}</span>
+              </label>
+              <span class="pill pill-blue">${escHtml(stu.className || '')}${stu.roll ? ' #' + escHtml(stu.roll) : ''}</span>
+            </div>
+            <div class="card-pair">${frontHtml}${backHtml}</div>
+            <div class="card-item-actions">
+              <button type="button" class="btn btn-sm" data-card-act="png" data-id="${escHtml(stu.id)}"><i data-lucide="image"></i> PNG</button>
+              <button type="button" class="btn btn-success btn-sm" data-card-act="wa" data-id="${escHtml(stu.id)}"><i data-lucide="send"></i> WhatsApp</button>
+              <button type="button" class="btn btn-sm" data-card-act="edit" data-id="${escHtml(stu.id)}"><i data-lucide="pencil"></i> Edit</button>
+            </div>
+          </div>`;
+      }).join('');
+      refreshIcons();
+    }
+
+    // =========================================================================
+    // 11. SINGLE HD PNG + WHATSAPP SHARE (0ms Android Chrome Tap Fallback)
+    // =========================================================================
+    function fixHtml2CanvasTextAlignment(clonedDoc) {
+      clonedDoc.querySelectorAll('.id-class-pill, .pill').forEach((el) => {
+        el.style.lineHeight = '1.2';
+        el.style.paddingTop = '1px';
+        el.style.paddingBottom = '3px';
+      });
+    }
+
+    async function renderNodeToCanvas(htmlStr, scale = 3) {
+      await ensureHtml2Canvas();
+      const stage = $('exportRenderStage');
+      stage.innerHTML = `<div style="display:inline-flex;gap:12px;padding:8px;background:#ffffff;">${htmlStr}</div>`;
+      const target = stage.firstElementChild;
+      const canvas = await window.html2canvas(target, {
+        scale,
+        backgroundColor: '#ffffff',
+        useCORS: true,
+        logging: false,
+        onclone: fixHtml2CanvasTextAlignment
+      });
+      stage.innerHTML = '';
+      return canvas;
+    }
+
+    async function exportSingleCardPng(studentId, openShareModal = false) {
+      const sch = getActiveSchool();
+      const stu = state.students.find((s) => s.id === studentId);
+      if (!sch || !stu) return;
+      try {
+        showProgress('Rendering HD ID Card', stu.name, 55);
+        let html = '';
+        if (state.cardSide === 'front') html = renderFrontCardHtml(sch, stu, state.cardTemplate);
+        else if (state.cardSide === 'back') html = renderBackCardHtml(sch, stu, state.cardTemplate);
+        else html = renderFrontCardHtml(sch, stu, state.cardTemplate) + renderBackCardHtml(sch, stu, state.cardTemplate);
+
+        const canvas = await renderNodeToCanvas(html, 3);
+        const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
+        const dataUrl = canvas.toDataURL('image/png');
+        canvas.width = 0; canvas.height = 0;
+        hideProgress();
+
+        const safeName = `${stu.name.replace(/\W+/g, '_')}_${state.cardSide}_IDCard.png`;
+        if (!openShareModal) {
+          triggerDownload(blob, safeName);
+          showToast(`Saved HD PNG for ${stu.name}`, 'success');
+          return;
+        }
+        // Android Chrome 0ms tap-to-share modal (preserves user gesture)
+        state.pendingShareBlob = blob;
+        state.pendingShareFilename = safeName;
+        $('sharePreviewImg').src = dataUrl;
+        $('shareMetaCaption').textContent = `${stu.name} (${stu.className || ''}) • ${sch.name}`;
+        openModal('modalReadyToShare');
+      } catch (err) {
+        hideProgress();
+        showToast('PNG rendering failed: ' + err.message, 'error');
+      }
+    }
+
+    // =========================================================================
+    // 12. PRINT-READY A4 PDF WITH CUTTING MARKS & DUPLEX AUTO-MIRRORING
+    // =========================================================================
+    function computeA4GridLayout(orient) {
+      // Exact CR80 mm dimensions on A4 (210 x 297 mm)
+      const pageW = 210, pageH = 297;
+      if (orient === 'portrait') {
+        const cardW = 54, cardH = 85.6, cols = 3, rows = 3, gapX = 6, gapY = 6;
+        const gridW = cols * cardW + (cols - 1) * gapX;
+        const gridH = rows * cardH + (rows - 1) * gapY;
+        const marginX = (pageW - gridW) / 2;
+        const marginY = (pageH - gridH) / 2;
+        return { pageW, pageH, cardW, cardH, cols, rows, gapX, gapY, marginX, marginY, perPage: cols * rows };
+      } else {
+        const cardW = 85.6, cardH = 54, cols = 2, rows = 5, gapX = 8, gapY = 3.5;
+        const gridW = cols * cardW + (cols - 1) * gapX;
+        const gridH = rows * cardH + (rows - 1) * gapY;
+        const marginX = (pageW - gridW) / 2;
+        const marginY = (pageH - gridH) / 2;
+        return { pageW, pageH, cardW, cardH, cols, rows, gapX, gapY, marginX, marginY, perPage: cols * rows };
+      }
+    }
+
+    function drawCropMarks(pdf, x, y, w, h) {
+      const len = 3.2, off = 0.8;
+      pdf.setDrawColor(90, 90, 90);
+      pdf.setLineWidth(0.18);
+      // Top-Left
+      pdf.line(x - off - len, y, x - off, y);
+      pdf.line(x, y - off - len, x, y - off);
+      // Top-Right
+      pdf.line(x + w + off, y, x + w + off + len, y);
+      pdf.line(x + w, y - off - len, x + w, y - off);
+      // Bottom-Left
+      pdf.line(x - off - len, y + h, x - off, y + h);
+      pdf.line(x, y + h + off, x, y + h + off + len);
+      // Bottom-Right
+      pdf.line(x + w + off, y + h, x + w + off + len, y + h);
+      pdf.line(x + w, y + h + off, x + w, y + h + off + len);
+    }
+
+    async function exportA4PrintPdf() {
+      const sch = getActiveSchool();
+      if (!sch) return;
+      const filtered = getFilteredStudents('cardClassFilter', 'cardSearchInput', false);
+      const targets = state.selectedIds.size > 0
+        ? state.students.filter((s) => state.selectedIds.has(s.id))
+        : filtered;
+
+      if (!targets.length) {
+        showToast('No students selected for A4 PDF export.', 'warning');
+        return;
+      }
+
+      const mode = $('pdfPrintMode').value; // 'duplex' | 'front' | 'back'
+      const cropMarks = $('pdfCropMarks').checked;
+      const offsetX = parseFloat($('pdfDuplexOffsetX').value) || 0;
+      const offsetY = parseFloat($('pdfDuplexOffsetY').value) || 0;
+      const layout = computeA4GridLayout(state.cardOrient);
+
+      try {
+        showProgress('Preparing A4 Print PDF', 'Loading PDF & rendering engines...', 8);
+        await Promise.all([ensureHtml2Canvas(), ensureJsPdf()]);
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
+        let firstPage = true;
+
+        const chunks = [];
+        for (let i = 0; i < targets.length; i += layout.perPage) {
+          chunks.push(targets.slice(i, i + layout.perPage));
+        }
+
+        const totalSteps = chunks.length * (mode === 'duplex' ? 2 : 1);
+        let doneSteps = 0;
+
+        for (let p = 0; p < chunks.length; p++) {
+          const group = chunks[p];
+
+          // FRONT PAGE
+          if (mode === 'front' || mode === 'duplex') {
+            if (!firstPage) pdf.addPage();
+            firstPage = false;
+            doneSteps++;
+            showProgress('Generating A4 Print PDF', `Sheet ${p + 1}/${chunks.length} — Front Side`, Math.round((doneSteps / totalSteps) * 90));
+
+            for (let i = 0; i < group.length; i++) {
+              const stu = group[i];
+              const col = i % layout.cols;
+              const row = Math.floor(i / layout.cols);
+              const x = layout.marginX + col * (layout.cardW + layout.gapX);
+              const y = layout.marginY + row * (layout.cardH + layout.gapY);
+
+              const canvas = await renderNodeToCanvas(renderFrontCardHtml(sch, stu, state.cardTemplate), 2.5);
+              const imgData = canvas.toDataURL('image/jpeg', 0.94);
+              canvas.width = 0; canvas.height = 0;
+              pdf.addImage(imgData, 'JPEG', x, y, layout.cardW, layout.cardH);
+              if (cropMarks) drawCropMarks(pdf, x, y, layout.cardW, layout.cardH);
+            }
+            pdf.setFontSize(7);
+            pdf.setTextColor(120);
+            pdf.text(`${sch.name} — FRONT (Sheet ${p + 1}/${chunks.length}) • CR80 ${layout.cardW}×${layout.cardH}mm`, 10, 293);
+          }
+
+          // BACK PAGE (Auto-Mirrored Columns for Duplex Alignment!)
+          if (mode === 'back' || mode === 'duplex') {
+            if (!firstPage) pdf.addPage();
+            firstPage = false;
+            doneSteps++;
+            showProgress('Generating A4 Print PDF', `Sheet ${p + 1}/${chunks.length} — Back Side (Duplex Mirrored)`, Math.round((doneSteps / totalSteps) * 90));
+
+            for (let i = 0; i < group.length; i++) {
+              const stu = group[i];
+              const origCol = i % layout.cols;
+              const row = Math.floor(i / layout.cols);
+              // Mirror column horizontally so double-sided A4 print aligns back-to-back
+              const mirroredCol = (mode === 'duplex') ? (layout.cols - 1 - origCol) : origCol;
+              const x = layout.marginX + mirroredCol * (layout.cardW + layout.gapX) + offsetX;
+              const y = layout.marginY + row * (layout.cardH + layout.gapY) + offsetY;
+
+              const canvas = await renderNodeToCanvas(renderBackCardHtml(sch, stu, state.cardTemplate), 2.5);
+              const imgData = canvas.toDataURL('image/jpeg', 0.94);
+              canvas.width = 0; canvas.height = 0;
+              pdf.addImage(imgData, 'JPEG', x, y, layout.cardW, layout.cardH);
+              if (cropMarks) drawCropMarks(pdf, x, y, layout.cardW, layout.cardH);
+            }
+            pdf.setFontSize(7);
+            pdf.setTextColor(120);
+            pdf.text(`${sch.name} — BACK ${mode === 'duplex' ? '(DUPLEX MIRRORED)' : ''} (Sheet ${p + 1}/${chunks.length}) • Offset X:${offsetX}mm Y:${offsetY}mm`, 10, 293);
+          }
+        }
+
+        const filename = `${sch.name.replace(/\W+/g, '_')}_IDCards_A4_${mode}.pdf`;
+        pdf.save(filename);
+        hideProgress();
+        showToast(`A4 Print PDF ready (${targets.length} cards, ${mode})!`, 'success');
+      } catch (err) {
+        hideProgress();
+        showToast('A4 PDF generation failed: ' + err.message, 'error');
+      }
+    }
+
+    // =========================================================================
+    // 13. SCHOOL-WISE & FULL JSON BACKUP / RESTORE + ROLLBACK UI
+    // =========================================================================
+    async function exportSchoolBackupJson(allSchools = false) {
+      try {
+        showProgress('Creating JSON Backup', 'Packaging school data & high-res photos...', 40);
+        const allPhotos = await idbGetAll('photoStore');
+        if (!allSchools) {
+          const sch = getActiveSchool();
+          if (!sch) { hideProgress(); return; }
+          const prefix = `${sch.id}::`;
+          const photos = {};
+          for (const rec of allPhotos) {
+            if (rec.key && rec.key.startsWith(prefix)) photos[rec.key] = rec.dataUrl;
+          }
+          const payload = {
+            type: 'IDCARD_STUDIO_SCHOOL_BACKUP',
+            appVersion: APP_VERSION,
+            exportedAt: new Date().toISOString(),
+            school: sch,
+            students: state.students,
+            photos
+          };
+          triggerDownload(new Blob([JSON.stringify(payload)], { type: 'application/json' }), `${sch.name.replace(/\W+/g, '_')}_FullBackup.json`);
+          hideProgress();
+          showToast('Active school backup JSON downloaded!', 'success');
+        } else {
+          const allStu = await idbGetAll('schoolStudents');
+          const photos = {};
+          for (const rec of allPhotos) photos[rec.key] = rec.dataUrl;
+          const payload = {
+            type: 'IDCARD_STUDIO_ALL_BACKUP',
+            appVersion: APP_VERSION,
+            exportedAt: new Date().toISOString(),
+            schools: state.schools,
+            schoolStudents: allStu,
+            photos
+          };
+          triggerDownload(new Blob([JSON.stringify(payload)], { type: 'application/json' }), `IDCardStudio_AllSchools_Backup.json`);
+          hideProgress();
+          showToast(`All ${state.schools.length} schools backed up to JSON!`, 'success');
+        }
+      } catch (err) {
+        hideProgress();
+        showToast('Backup failed: ' + err.message, 'error');
+      }
+    }
+
+    async function restoreJsonBackupObject(parsed) {
+      if (state.activeSchoolId) await saveAutoSafetySnapshot('Before JSON Restore');
+      if (parsed.type === 'IDCARD_STUDIO_SCHOOL_BACKUP' && parsed.school) {
+        const sch = parsed.school;
+        await idbPut('schools', sch);
+        await idbPut('schoolStudents', { schoolId: sch.id, students: parsed.students || [], updatedAt: Date.now() });
+        if (parsed.photos) {
+          for (const [k, v] of Object.entries(parsed.photos)) {
+            await idbPut('photoStore', { key: k, dataUrl: v, updatedAt: Date.now() });
+          }
+        }
+        state.schools = await idbGetAll('schools');
+        await switchSchool(sch.id);
+        showToast(`Restored school "${sch.name}" with ${(parsed.students || []).length} students!`, 'success');
+      } else if (parsed.type === 'IDCARD_STUDIO_ALL_BACKUP' && Array.isArray(parsed.schools)) {
+        for (const sch of parsed.schools) await idbPut('schools', sch);
+        for (const rec of (parsed.schoolStudents || [])) await idbPut('schoolStudents', rec);
+        if (parsed.photos) {
+          for (const [k, v] of Object.entries(parsed.photos)) {
+            await idbPut('photoStore', { key: k, dataUrl: v, updatedAt: Date.now() });
+          }
+        }
+        state.schools = await idbGetAll('schools');
+        await switchSchool(state.schools[0] ? state.schools[0].id : null);
+        showToast(`Restored ${parsed.schools.length} school(s) from backup!`, 'success');
+      } else {
+        throw new Error('Invalid backup JSON file');
+      }
+    }
+
+    async function renderRollbackList() {
+      const box = $('snapshotsList');
+      if (!state.activeSchoolId) {
+        box.innerHTML = '<div class="form-hint">Select a school first.</div>';
+        return;
+      }
+      const all = await idbGetAll('safetySnapshots');
+      const mine = all.filter((x) => x.schoolId === state.activeSchoolId).sort((a, b) => b.createdAt - a.createdAt);
+      if (!mine.length) {
+        box.innerHTML = '<div class="form-hint">No snapshots yet. Snapshots are created automatically before imports, restores, and cloud pulls.</div>';
+        return;
+      }
+      box.innerHTML = mine.map((sn) => `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border:1px solid var(--border);border-radius:9px;background:#fff;">
+          <div>
+            <div style="font-weight:700;font-size:13px;">${escHtml(sn.reason)}</div>
+            <div style="font-size:11.5px;color:var(--muted);">${new Date(sn.createdAt).toLocaleString()} • ${sn.studentCount} students</div>
+          </div>
+          <button type="button" class="btn btn-warning btn-sm" data-snap-restore="${escHtml(sn.id)}">Restore</button>
+        </div>`).join('');
+    }
+
+    // =========================================================================
+    // 14. FIREBASE CLOUD SYNC (schools/<schoolId> + {json} + updatedAt merge)
+    // =========================================================================
+    let autoPushTimer = null;
+    function scheduleAutoCloudPush() {
+      clearTimeout(autoPushTimer);
+      autoPushTimer = setTimeout(() => { firebasePushActiveSchool(true); }, 3500);
+    }
+
+    function setSyncDot(status) {
+      const dot = $('syncStatusDot');
+      dot.className = 'sync-dot' + (status ? ' ' + status : '');
+    }
+
+    async function getFirebaseAuthQuery() {
+      const cfg = state.fbConfig || {};
+      if (cfg.apiKey && cfg.email && cfg.password) {
+        const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(cfg.apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: cfg.email, password: cfg.password, returnSecureToken: true })
+        });
+        if (!res.ok) throw new Error('Firebase Email/Password Auth failed');
+        const data = await res.json();
+        return `?auth=${encodeURIComponent(data.idToken)}`;
+      }
+      if (cfg.authToken) return `?auth=${encodeURIComponent(cfg.authToken)}`;
+      return '';
+    }
+
+    function normalizeDbUrl(raw) {
+      return String(raw || '').trim().replace(/\/+$/, '');
+    }
+
+    function mergeStudentsByUpdatedAt(localArr, remoteArr) {
+      const map = new Map();
+      for (const s of (localArr || [])) map.set(s.id, s);
+      let updatedFromRemote = 0, addedFromRemote = 0, keptNewerLocal = 0;
+      for (const r of (remoteArr || [])) {
+        const loc = map.get(r.id);
+        if (!loc) {
+          map.set(r.id, r);
+          addedFromRemote++;
+        } else if ((r.updatedAt || 0) > (loc.updatedAt || 0)) {
+          map.set(r.id, r);
+          updatedFromRemote++;
+        } else if ((loc.updatedAt || 0) > (r.updatedAt || 0)) {
+          keptNewerLocal++;
+        }
+      }
+      return { merged: Array.from(map.values()), updatedFromRemote, addedFromRemote, keptNewerLocal };
+    }
+
+    async function firebasePushActiveSchool(silent = false) {
+      const sch = getActiveSchool();
+      const dbUrl = normalizeDbUrl(state.fbConfig.dbUrl);
+      if (!sch || !dbUrl) {
+        if (!silent) showToast('Configure Firebase Database URL first.', 'warning');
+        return;
+      }
+      setSyncDot('busy');
+      try {
+        const authQ = await getFirebaseAuthQuery();
+        const base = `${dbUrl}/schools/${encodeURIComponent(sch.id)}`;
+
+        // Wrap in { json: JSON.stringify(...) } to eliminate Firebase dot-key 400 errors
+        const profileBody = JSON.stringify({ json: JSON.stringify(sch), updatedAt: sch.updatedAt || Date.now() });
+        const stuBody = JSON.stringify({ json: JSON.stringify(state.students), count: state.students.length, updatedAt: Date.now() });
+
+        const [r1, r2] = await Promise.all([
+          fetch(`${base}/profile.json${authQ}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: profileBody }),
+          fetch(`${base}/students.json${authQ}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: stuBody })
+        ]);
+        if (!r1.ok || !r2.ok) throw new Error(`HTTP ${r1.status}/${r2.status}`);
+
+        if (state.fbConfig.syncPhotos) {
+          const photosObj = {};
+          for (const [k, v] of state.photoCache.entries()) photosObj[k] = v;
+          const r3 = await fetch(`${base}/photos.json${authQ}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ json: JSON.stringify(photosObj), updatedAt: Date.now() })
+          });
+          if (!r3.ok) throw new Error(`Photo sync HTTP ${r3.status}`);
+        }
+
+        setSyncDot('ok');
+        const msg = `Pushed "${sch.name}" (${state.students.length} students) at ${new Date().toLocaleTimeString()}`;
+        $('fbSyncLog').textContent = msg;
+        if (!silent) showToast('Cloud Push successful!', 'success');
+      } catch (err) {
+        setSyncDot('err');
+        $('fbSyncLog').textContent = 'Push failed: ' + err.message;
+        if (!silent) showToast('Cloud Push failed: ' + err.message, 'error');
+      }
+    }
+
+    async function firebasePullActiveSchool() {
+      const sch = getActiveSchool();
+      const dbUrl = normalizeDbUrl(state.fbConfig.dbUrl);
+      if (!sch || !dbUrl) {
+        showToast('Configure Firebase Database URL first.', 'warning');
+        return;
+      }
+      setSyncDot('busy');
+      try {
+        const authQ = await getFirebaseAuthQuery();
+        const base = `${dbUrl}/schools/${encodeURIComponent(sch.id)}`;
+        const res = await fetch(`${base}.json${authQ}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const remote = await res.json();
+        if (!remote) {
+          setSyncDot('ok');
+          showToast('No cloud data found yet for this school.', 'warning');
+          return;
+        }
+
+        await saveAutoSafetySnapshot('Before Firebase Cloud Pull');
+
+        // Merge profile if remote is newer
+        if (remote.profile && remote.profile.json) {
+          const rProf = JSON.parse(remote.profile.json);
+          if ((rProf.updatedAt || 0) > (sch.updatedAt || 0)) {
+            await idbPut('schools', rProf);
+            const idx = state.schools.findIndex((x) => x.id === sch.id);
+            if (idx >= 0) state.schools[idx] = rProf;
+          }
+        }
+
+        // Merge students with updatedAt conflict protection
+        let stats = { addedFromRemote: 0, updatedFromRemote: 0, keptNewerLocal: 0 };
+        if (remote.students && remote.students.json) {
+          const rStu = JSON.parse(remote.students.json);
+          const mergedRes = mergeStudentsByUpdatedAt(state.students, rStu);
+          state.students = mergedRes.merged;
+          stats = mergedRes;
+          await persistActiveStudents();
+        }
+
+        // Pull photos if available
+        if (state.fbConfig.syncPhotos && remote.photos && remote.photos.json) {
+          const rPhotos = JSON.parse(remote.photos.json);
+          for (const [k, v] of Object.entries(rPhotos)) {
+            if (!state.photoCache.has(k)) await savePhotoRecord(k, v);
+          }
+        }
+
+        setSyncDot('ok');
+        applyActiveSchoolTheme();
+        renderAppShell();
+        const summary = `Merged: +${stats.addedFromRemote} new, ${stats.updatedFromRemote} updated, ${stats.keptNewerLocal} newer local kept.`;
+        $('fbSyncLog').textContent = summary;
+        showToast(summary, 'success');
+      } catch (err) {
+        setSyncDot('err');
+        $('fbSyncLog').textContent = 'Pull failed: ' + err.message;
+        showToast('Cloud Pull failed: ' + err.message, 'error');
+      }
+    }
+
+    // =========================================================================
+    // 15. PWA SERVICE WORKER & LIVE UPDATE CHECK
+    // =========================================================================
+    let waitingWorker = null;
+    function setupServiceWorker() {
+      if (!('serviceWorker' in navigator)) return;
+      navigator.serviceWorker.register('./sw.js').then((reg) => {
+        if (reg.waiting) {
+          waitingWorker = reg.waiting;
+          $('updateBanner').classList.remove('hidden');
+        }
+        reg.addEventListener('updatefound', () => {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', () => {
+            if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+              waitingWorker = nw;
+              $('updateBanner').classList.remove('hidden');
+            }
+          });
+        });
+      }).catch(() => {});
+
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        window.location.reload();
+      });
+    }
+
+    // =========================================================================
+    // 16. EVENT WIRING & INITIALIZATION
+    // =========================================================================
+    function bindEvents() {
+      // Close modals
+      document.querySelectorAll('[data-close]').forEach((btn) => {
+        btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close')));
+      });
+
+      // PWA Update Apply
+      $('btnApplyUpdate').addEventListener('click', () => {
+        if (waitingWorker) waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+        else window.location.reload();
+      });
+
+      // Top Header Actions
+      $('schoolSwitcher').addEventListener('change', (e) => {
+        if (e.target.value) switchSchool(e.target.value);
+      });
+      $('btnOpenSchoolMgr').addEventListener('click', () => {
+        $('schoolProfileForm').classList.add('hidden');
+        $('schoolListSection').classList.remove('hidden');
+        renderSchoolsManagerList();
+        openModal('modalSchoolManager');
+      });
+      $('btnCreateFirstSchool').addEventListener('click', () => {
+        openModal('modalSchoolManager');
+        openSchoolForm(null);
+      });
+      $('btnLoadDemoSchool').addEventListener('click', createDemoSchool);
+      $('btnOnboardingRestore').addEventListener('click', () => $('hiddenRestoreJsonFile').click());
+
+      // School Manager Modal
+      $('btnNewSchoolForm').addEventListener('click', () => openSchoolForm(null));
+      $('btnBackToSchoolList').addEventListener('click', () => {
+        $('schoolProfileForm').classList.add('hidden');
+        $('schoolListSection').classList.remove('hidden');
+      });
+      $('btnCancelSchoolForm').addEventListener('click', () => {
+        $('schoolProfileForm').classList.add('hidden');
+        $('schoolListSection').classList.remove('hidden');
+      });
+      $('schoolProfileForm').addEventListener('submit', saveSchoolProfileFromForm);
+
+      $('themeSwatchRow').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-c1]');
+        if (!b) return;
+        $('schColorPrimary').value = b.getAttribute('data-c1');
+        $('schColorAccent').value = b.getAttribute('data-c2');
+      });
+
+      const bindAssetUpload = (inputId, prevId, clearId, key, preserveAlpha) => {
+        $(inputId).addEventListener('change', async (e) => {
+          const f = e.target.files[0];
+          if (!f) return;
+          try {
+            const url = await compressImageFile(f, 900, preserveAlpha);
+            state.pendingSchoolAssets[key] = url;
+            $(prevId).src = url;
+          } catch { showToast('Invalid image file.', 'error'); }
+        });
+        $(clearId).addEventListener('click', () => {
+          state.pendingSchoolAssets[key] = null;
+          $(prevId).src = '';
+          $(inputId).value = '';
+        });
+      };
+      bindAssetUpload('fileSchLogo', 'prevSchLogo', 'btnClearLogo', 'logo', true);
+      bindAssetUpload('fileSchSign', 'prevSchSign', 'btnClearSign', 'sign', true);
+      bindAssetUpload('fileSchHeader', 'prevSchHeader', 'btnClearHeader', 'header', false);
+      bindAssetUpload('fileSchWatermark', 'prevSchWatermark', 'btnClearWatermark', 'watermark', true);
+
+      $('schoolsListContainer').addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-sch-act]');
+        if (!btn) return;
+        const act = btn.getAttribute('data-sch-act');
+        const id = btn.getAttribute('data-id');
+        if (act === 'switch') {
+          await switchSchool(id);
+          closeModal('modalSchoolManager');
+          showToast('Switched school!', 'success');
+        } else if (act === 'edit') {
+          openSchoolForm(id);
+        } else if (act === 'dup') {
+          const src = state.schools.find((s) => s.id === id);
+          if (!src) return;
+          const copy = { ...JSON.parse(JSON.stringify(src)), id: uid('sch'), name: src.name + ' (COPY)', updatedAt: Date.now() };
+          await idbPut('schools', copy);
+          await idbPut('schoolStudents', { schoolId: copy.id, students: [], updatedAt: Date.now() });
+          for (const t of ['logo', 'sign', 'header', 'watermark']) {
+            const rec = await idbGet('photoStore', photoKeyAsset(src.id, t));
+            if (rec) await idbPut('photoStore', { key: photoKeyAsset(copy.id, t), dataUrl: rec.dataUrl, updatedAt: Date.now() });
+          }
+          state.schools.push(copy);
+          renderSchoolsManagerList();
+          renderSchoolSwitcher();
+          showToast('School settings duplicated!', 'success');
+        } else if (act === 'del') {
+          const target = state.schools.find((s) => s.id === id);
+          if (!target || !confirm(`Delete "${target.name}" and ALL its students & photos permanently?`)) return;
+          await idbDelete('schools', id);
+          await idbDelete('schoolStudents', id);
+          await deleteAllSchoolPhotos(id);
+          state.schools = state.schools.filter((s) => s.id !== id);
+          const nextId = state.schools[0] ? state.schools[0].id : null;
+          await switchSchool(nextId);
+          renderSchoolsManagerList();
+          showToast('School deleted.', 'warning');
+        }
+      });
+
+      // 2 Main Tabs
+      $('tabBtnStudents').addEventListener('click', () => setActiveTab('students'));
+      $('tabBtnCards').addEventListener('click', () => setActiveTab('cards'));
+
+      // Tab 1: Students Filters & Actions
+      $('stuClassFilter').addEventListener('change', renderStudentsTable);
+      $('stuSearchInput').addEventListener('input', renderStudentsTable);
+      $('stuMissingOnlyChk').addEventListener('change', renderStudentsTable);
+      $('btnAddStudent').addEventListener('click', () => openStudentModal(null));
+      $('studentForm').addEventListener('submit', saveStudentFromForm);
+
+      $('studentsTableBody').addEventListener('click', (e) => {
+        const el = e.target.closest('[data-stu-act]');
+        if (!el) return;
+        const act = el.getAttribute('data-stu-act');
+        const id = el.getAttribute('data-id');
+        if (act === 'edit') openStudentModal(id);
+        else if (act === 'del') deleteStudent(id);
+        else if (act === 'photo') {
+          openStudentModal(id);
+          setTimeout(() => $('stuPhotoFileInput').click(), 120);
+        } else if (act === 'card') {
+          state.selectedIds.clear();
+          state.selectedIds.add(id);
+          const stu = state.students.find((s) => s.id === id);
+          if (stu) $('cardSearchInput').value = stu.name;
+          setActiveTab('cards');
+        }
+      });
+
+      // Student Photo Upload & Crop
+      $('btnTriggerStuPhoto').addEventListener('click', () => $('stuPhotoFileInput').click());
+      $('stuPhotoFileInput').addEventListener('change', (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          openPhotoCropper(reader.result, (croppedUrl) => {
+            state.pendingStudentPhoto = croppedUrl;
+            $('stuFormPhotoPreview').src = croppedUrl;
+            $('btnEditExistingPhoto').classList.remove('hidden');
+          });
+        };
+        reader.readAsDataURL(f);
+      });
+      $('btnEditExistingPhoto').addEventListener('click', () => {
+        const cur = $('stuFormPhotoPreview').src;
+        if (!cur) return;
+        openPhotoCropper(cur, (croppedUrl) => {
+          state.pendingStudentPhoto = croppedUrl;
+          $('stuFormPhotoPreview').src = croppedUrl;
+        });
+      });
+      $('btnRemoveStuPhoto').addEventListener('click', () => {
+        state.pendingStudentPhoto = null;
+        $('stuFormPhotoPreview').src = '';
+        $('btnEditExistingPhoto').classList.add('hidden');
+      });
+
+      // Cropper Controls
+      const cropBox = $('cropCanvasBox');
+      const onDragStart = (cx, cy) => { state.cropCtx.dragging = true; state.cropCtx.startX = cx; state.cropCtx.startY = cy; };
+      const onDragMove = (cx, cy) => {
+        if (!state.cropCtx.dragging) return;
+        state.cropCtx.panX += (cx - state.cropCtx.startX);
+        state.cropCtx.panY += (cy - state.cropCtx.startY);
+        state.cropCtx.startX = cx; state.cropCtx.startY = cy;
+        drawCropCanvas();
+      };
+      const onDragEnd = () => { state.cropCtx.dragging = false; };
+
+      cropBox.addEventListener('mousedown', (e) => onDragStart(e.clientX, e.clientY));
+      window.addEventListener('mousemove', (e) => onDragMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onDragEnd);
+      cropBox.addEventListener('touchstart', (e) => { if (e.touches[0]) onDragStart(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      cropBox.addEventListener('touchmove', (e) => { if (e.touches[0]) onDragMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      cropBox.addEventListener('touchend', onDragEnd);
+
+      $('cropZoomRange').addEventListener('input', (e) => {
+        state.cropCtx.zoom = parseFloat(e.target.value) || 1;
+        $('cropZoomVal').textContent = state.cropCtx.zoom.toFixed(1) + 'x';
+        drawCropCanvas();
+      });
+      $('cropRotateRange').addEventListener('input', (e) => {
+        state.cropCtx.rotate = parseInt(e.target.value, 10) || 0;
+        $('cropRotateVal').textContent = state.cropCtx.rotate + '°';
+        drawCropCanvas();
+      });
+      $('btnCropRotL').addEventListener('click', () => {
+        state.cropCtx.rotate = ((state.cropCtx.rotate - 90 + 540) % 360) - 180;
+        $('cropRotateRange').value = String(state.cropCtx.rotate);
+        $('cropRotateVal').textContent = state.cropCtx.rotate + '°';
+        drawCropCanvas();
+      });
+      $('btnCropRotR').addEventListener('click', () => {
+        state.cropCtx.rotate = ((state.cropCtx.rotate + 90 + 540) % 360) - 180;
+        $('cropRotateRange').value = String(state.cropCtx.rotate);
+        $('cropRotateVal').textContent = state.cropCtx.rotate + '°';
+        drawCropCanvas();
+      });
+      $('btnCropReset').addEventListener('click', () => {
+        state.cropCtx.zoom = 1; state.cropCtx.rotate = 0; state.cropCtx.panX = 0; state.cropCtx.panY = 0;
+        $('cropZoomRange').value = '1'; $('cropZoomVal').textContent = '1.0x';
+        $('cropRotateRange').value = '0'; $('cropRotateVal').textContent = '0°';
+        drawCropCanvas();
+      });
+      $('btnApplyCrop').addEventListener('click', () => {
+        const out = exportCroppedHighRes();
+        if (state.cropCtx.onApply) state.cropCtx.onApply(out);
+        closeModal('modalPhotoCrop');
+      });
+
+      // Bulk Photo Matching
+      const refreshBulkPreview = () => {
+        const files = Array.from($('bulkPhotoInput').files || []);
+        if (!files.length) {
+          state.bulkMatches = [];
+          $('btnApplyBulkPhotos').disabled = true;
+          $('bulkPhotoPreviewList').textContent = 'Choose photo files to preview matches...';
+          return;
+        }
+        state.bulkMatches = computeBulkPhotoMatches(files, $('bulkMatchBy').value);
+        const matched = state.bulkMatches.filter((x) => x.match).length;
+        $('btnApplyBulkPhotos').disabled = matched === 0;
+        $('bulkPhotoPreviewList').innerHTML = `<div style="margin-bottom:8px;font-weight:700;color:var(--text);">Matched ${matched} of ${files.length} photo(s)</div>` +
+          state.bulkMatches.map((m) => `
+            <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #f1f5f9;">
+              <span>${escHtml(m.file.name)}</span>
+              ${m.match
+                ? `<span style="color:var(--success);font-weight:700;">→ ${escHtml(m.match.name)} (${escHtml(m.match.className)})</span>`
+                : `<span style="color:var(--danger);">No match</span>`}
+            </div>`).join('');
+      };
+      $('btnOpenBulkPhoto').addEventListener('click', () => {
+        $('bulkPhotoInput').value = '';
+        state.bulkMatches = [];
+        $('btnApplyBulkPhotos').disabled = true;
+        $('bulkPhotoPreviewList').textContent = 'Choose photo files to preview matches...';
+        openModal('modalBulkPhoto');
+      });
+      $('bulkPhotoInput').addEventListener('change', refreshBulkPreview);
+      $('bulkMatchBy').addEventListener('change', refreshBulkPreview);
+      $('btnApplyBulkPhotos').addEventListener('click', async () => {
+        const matched = state.bulkMatches.filter((x) => x.match);
+        if (!matched.length) return;
+        closeModal('modalBulkPhoto');
+        await saveAutoSafetySnapshot(`Before Bulk Photo Match (${matched.length} photos)`);
+        for (let i = 0; i < matched.length; i++) {
+          showProgress('Applying Bulk Photos', `${i + 1} / ${matched.length}: ${matched[i].match.name}`, Math.round(((i + 1) / matched.length) * 100));
+          try {
+            const url = await compressImageFile(matched[i].file, 650, false);
+            await savePhotoRecord(photoKeyStudent(state.activeSchoolId, matched[i].match.id), url);
+          } catch {}
+        }
+        hideProgress();
+        renderStudentsTable();
+        showToast(`Matched & saved ${matched.length} high-res student photos!`, 'success');
+      });
+
+      // Missing Details Modal
+      $('btnViewMissingAlerts').addEventListener('click', () => {
+        const { issues, counts } = analyzeStudentIssues();
+        $('missingAlertSummary').innerHTML = [
+          ['Missing Photo', counts.photo],
+          ['Missing Mobile', counts.mobile],
+          ['Missing DOB', counts.dob],
+          ['Missing Father', counts.father],
+          ['Missing SR', counts.sr],
+          ['Duplicate Roll/SR', counts.dup]
+        ].filter(([, c]) => c > 0).map(([l, c]) => `<span class="pill pill-amber">${l}: ${c}</span>`).join('');
+        $('missingAlertList').innerHTML = issues.map(({ student, flags }) => `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:9px;">
+            <div>
+              <div style="font-weight:700;font-size:13px;">${escHtml(student.name)} <span class="pill pill-blue">${escHtml(student.className || '')}</span></div>
+              <div style="font-size:11.5px;color:#b45309;">Missing: ${escHtml(flags.join(', '))}</div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" data-fix-stu="${escHtml(student.id)}">Fix</button>
+          </div>`).join('') || '<div class="form-hint">All students are complete!</div>';
+        openModal('modalMissingAlerts');
+      });
+      $('missingAlertList').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-fix-stu]');
+        if (!b) return;
+        closeModal('modalMissingAlerts');
+        openStudentModal(b.getAttribute('data-fix-stu'));
+      });
+
+      // Import / Export Excel & CSV
+      $('btnImportExcelCsv').addEventListener('click', () => $('hiddenImportFile').click());
+      $('hiddenImportFile').addEventListener('change', (e) => {
+        handleImportFile(e.target.files[0]);
+        e.target.value = '';
+      });
+      $('btnExportCsv').addEventListener('click', exportStudentsCsv);
+      $('btnExportExcel').addEventListener('click', exportStudentsExcel);
+
+      // Tab 2: ID Cards Controls
+      $('cardClassFilter').addEventListener('change', renderCardsWorkspace);
+      $('cardSearchInput').addEventListener('input', renderCardsWorkspace);
+      $('btnSelectAllCards').addEventListener('click', () => {
+        getFilteredStudents('cardClassFilter', 'cardSearchInput', false).forEach((s) => state.selectedIds.add(s.id));
+        renderCardsWorkspace();
+      });
+      $('btnSelectNoneCards').addEventListener('click', () => {
+        state.selectedIds.clear();
+        renderCardsWorkspace();
+      });
+
+      $('sideToggleGroup').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-side]');
+        if (!b) return;
+        state.cardSide = b.getAttribute('data-side');
+        $('sideToggleGroup').querySelectorAll('.seg-btn').forEach((x) => x.classList.toggle('active', x === b));
+        renderCardsWorkspace();
+      });
+
+      $('orientToggleGroup').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-orient]');
+        if (!b) return;
+        state.cardOrient = b.getAttribute('data-orient');
+        $('orientToggleGroup').querySelectorAll('.seg-btn').forEach((x) => x.classList.toggle('active', x === b));
+        renderCardsWorkspace();
+      });
+
+      $('templatePickerGrid').addEventListener('click', async (e) => {
+        const b = e.target.closest('[data-tpl]');
+        if (!b) return;
+        state.cardTemplate = b.getAttribute('data-tpl');
+        const sch = getActiveSchool();
+        if (sch) {
+          sch.defaultTemplate = state.cardTemplate;
+          await idbPut('schools', sch);
+        }
+        renderCardsWorkspace();
+      });
+
+      const optMap = [
+        ['optShowQr', 'qr'], ['optShowSign', 'sign'], ['optShowWatermark', 'watermark'],
+        ['optShowFather', 'father'], ['optShowMother', 'mother'], ['optShowDob', 'dob'],
+        ['optShowMobile', 'mobile'], ['optShowBlood', 'blood'], ['optShowSr', 'sr'], ['optShowAddress', 'address']
+      ];
+      optMap.forEach(([elId, key]) => {
+        $(elId).addEventListener('change', (e) => {
+          state.cardOpts[key] = e.target.checked;
+          renderCardsWorkspace();
+        });
+      });
+
+      $('cardsPreviewGrid').addEventListener('change', (e) => {
+        if (!e.target.classList.contains('card-sel-chk')) return;
+        const id = e.target.getAttribute('data-id');
+        if (e.target.checked) state.selectedIds.add(id);
+        else state.selectedIds.delete(id);
+        const box = e.target.closest('.card-item-box');
+        if (box) box.classList.toggle('selected', e.target.checked);
+        $('selectedCountBadge').textContent = `${state.selectedIds.size} selected`;
+      });
+
+      $('cardsPreviewGrid').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-card-act]');
+        if (!b) return;
+        const act = b.getAttribute('data-card-act');
+        const id = b.getAttribute('data-id');
+        if (act === 'png') exportSingleCardPng(id, false);
+        else if (act === 'wa') exportSingleCardPng(id, true);
+        else if (act === 'edit') openStudentModal(id);
+      });
+
+      $('btnExportA4Pdf').addEventListener('click', exportA4PrintPdf);
+
+      // WhatsApp 0ms Tap Share Modal
+      $('btnTapWhatsAppShare').addEventListener('click', async () => {
+        if (!state.pendingShareBlob) return;
+        const file = new File([state.pendingShareBlob], state.pendingShareFilename, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file], title: 'Student ID Card', text: $('shareMetaCaption').textContent });
+            closeModal('modalReadyToShare');
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        // Fallback: download PNG + open WhatsApp Web text intent
+        triggerDownload(state.pendingShareBlob, state.pendingShareFilename);
+        const txt = encodeURIComponent(`ID Card: ${$('shareMetaCaption').textContent}`);
+        window.open(`https://wa.me/?text=${txt}`, '_blank', 'noopener');
+        showToast('PNG downloaded! Attach it in WhatsApp.', 'info');
+      });
+      $('btnTapDownloadPng').addEventListener('click', () => {
+        if (!state.pendingShareBlob) return;
+        triggerDownload(state.pendingShareBlob, state.pendingShareFilename);
+        showToast('HD PNG downloaded!', 'success');
+      });
+
+      // Cloud Sync Modal
+      $('btnOpenCloudSync').addEventListener('click', () => {
+        $('fbDbUrl').value = state.fbConfig.dbUrl || '';
+        $('fbAuthToken').value = state.fbConfig.authToken || '';
+        $('fbApiKey').value = state.fbConfig.apiKey || '';
+        $('fbEmail').value = state.fbConfig.email || '';
+        $('fbPassword').value = state.fbConfig.password || '';
+        $('fbSyncPhotos').checked = state.fbConfig.syncPhotos !== false;
+        $('fbAutoSync').checked = !!state.fbConfig.autoSync;
+        openModal('modalCloudSync');
+      });
+      $('btnSaveFbConfig').addEventListener('click', async () => {
+        state.fbConfig = {
+          dbUrl: normalizeDbUrl($('fbDbUrl').value),
+          authToken: $('fbAuthToken').value.trim(),
+          apiKey: $('fbApiKey').value.trim(),
+          email: $('fbEmail').value.trim(),
+          password: $('fbPassword').value,
+          syncPhotos: $('fbSyncPhotos').checked,
+          autoSync: $('fbAutoSync').checked
+        };
+        await idbPut('meta', { key: 'fbConfig', value: state.fbConfig });
+        $('fbSyncLog').textContent = state.fbConfig.dbUrl ? `Saved! Target: ${state.fbConfig.dbUrl}/schools/<schoolId>` : 'Cleared Firebase URL.';
+        showToast('Firebase config saved!', 'success');
+      });
+      $('btnFbPush').addEventListener('click', async () => {
+        $('btnSaveFbConfig').click();
+        await firebasePushActiveSchool(false);
+      });
+      $('btnFbPull').addEventListener('click', async () => {
+        $('btnSaveFbConfig').click();
+        await firebasePullActiveSchool();
+      });
+
+      // Backup & Rollback Modal
+      $('btnOpenBackup').addEventListener('click', async () => {
+        await renderRollbackList();
+        openModal('modalBackupRollback');
+      });
+      $('btnBackupSchoolJson').addEventListener('click', () => exportSchoolBackupJson(false));
+      $('btnBackupAllJson').addEventListener('click', () => exportSchoolBackupJson(true));
+      $('btnRestoreJson').addEventListener('click', () => $('hiddenRestoreJsonFile').click());
+      $('hiddenRestoreJsonFile').addEventListener('change', async (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        try {
+          const parsed = JSON.parse(await f.text());
+          await restoreJsonBackupObject(parsed);
+          closeModal('modalBackupRollback');
+        } catch (err) {
+          showToast('Restore failed: ' + err.message, 'error');
+        }
+        e.target.value = '';
+      });
+      $('btnCreateManualSnap').addEventListener('click', async () => {
+        await saveAutoSafetySnapshot('Manual Safety Snapshot');
+        await renderRollbackList();
+        showToast('Safety snapshot created!', 'success');
+      });
+      $('snapshotsList').addEventListener('click', async (e) => {
+        const b = e.target.closest('[data-snap-restore]');
+        if (!b) return;
+        const snapId = b.getAttribute('data-snap-restore');
+        const snap = await idbGet('safetySnapshots', snapId);
+        if (!snap || !confirm(`Restore snapshot "${snap.reason}" (${snap.studentCount} students)?`)) return;
+        await idbPut('schools', snap.school);
+        state.students = snap.students || [];
+        await persistActiveStudents();
+        state.schools = await idbGetAll('schools');
+        renderAppShell();
+        closeModal('modalBackupRollback');
+        showToast('Rolled back to snapshot!', 'success');
+      });
+
+      // Security & PIN Lock Modal
+      $('btnOpenSecurity').addEventListener('click', () => {
+        renderSecurityModal();
+        openModal('modalSecurity');
+      });
+      $('btnSavePin').addEventListener('click', async () => {
+        const p1 = $('secNewPin').value.trim();
+        const p2 = $('secConfirmPin').value.trim();
+        if (!/^\d{4,8}$/.test(p1)) { showToast('PIN must be 4 to 8 digits.', 'warning'); return; }
+        if (p1 !== p2) { showToast('PINs do not match.', 'warning'); return; }
+        const saltBytes = new Uint8Array(16);
+        crypto.getRandomValues(saltBytes);
+        const saltHex = bytesToHex(saltBytes);
+        const recCode = generateRecoveryCode();
+        const [hashHex, recoveryHashHex] = await Promise.all([
+          pbkdf2Hash(p1, saltHex),
+          pbkdf2Hash(recCode, saltHex)
+        ]);
+        state.pinMeta = { enabled: true, saltHex, hashHex, recoveryHashHex };
+        await idbPut('meta', { key: 'pinMeta', value: state.pinMeta });
+        renderSecurityModal();
+        $('secRecoveryBox').innerHTML = `<strong>Save this Recovery Code safely:</strong><br/><code style="font-size:14px;font-weight:800;">${recCode}</code>`;
+        $('secRecoveryBox').classList.remove('hidden');
+        showToast('PIN Lock enabled (30-min auto-lock active)!', 'success');
+      });
+      $('btnDisablePin').addEventListener('click', async () => {
+        if (!confirm('Disable PIN lock?')) return;
+        state.pinMeta = { enabled: false };
+        await idbPut('meta', { key: 'pinMeta', value: state.pinMeta });
+        renderSecurityModal();
+        showToast('PIN Lock disabled.', 'warning');
+      });
+      $('btnLockNow').addEventListener('click', () => {
+        closeModal('modalSecurity');
+        lockAppNow();
+      });
+
+      // Lock Screen Unlock
+      const attemptUnlock = async () => {
+        const now = Date.now();
+        if (now < state.pinLockUntil) {
+          $('unlockErrorMsg').textContent = `Too many attempts. Wait ${Math.ceil((state.pinLockUntil - now) / 1000)}s.`;
+          return;
+        }
+        const pin = $('unlockPinInput').value.trim();
+        if (!pin || !state.pinMeta) return;
+        const hash = await pbkdf2Hash(pin, state.pinMeta.saltHex);
+        if (hash === state.pinMeta.hashHex) {
+          state.isLocked = false;
+          state.pinFailCount = 0;
+          recordActivity();
+          closeModal('modalLockScreen');
+        } else {
+          state.pinFailCount++;
+          if (state.pinFailCount >= 5) {
+            state.pinLockUntil = Date.now() + 30000;
+            state.pinFailCount = 0;
+            $('unlockErrorMsg').textContent = '5 wrong attempts. Locked for 30 seconds.';
+          } else {
+            $('unlockErrorMsg').textContent = `Incorrect PIN (${state.pinFailCount}/5).`;
+          }
+        }
+      };
+      $('btnUnlockSubmit').addEventListener('click', attemptUnlock);
+      $('unlockPinInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') attemptUnlock(); });
+      $('btnToggleRecovery').addEventListener('click', () => $('recoveryInputWrap').classList.toggle('hidden'));
+      $('btnUnlockRecovery').addEventListener('click', async () => {
+        const code = $('unlockRecoveryInput').value.trim().toUpperCase();
+        if (!code || !state.pinMeta) return;
+        const hash = await pbkdf2Hash(code, state.pinMeta.saltHex);
+        if (hash === state.pinMeta.recoveryHashHex) {
+          state.pinMeta = { enabled: false };
+          await idbPut('meta', { key: 'pinMeta', value: state.pinMeta });
+          state.isLocked = false;
+          closeModal('modalLockScreen');
+          showToast('PIN reset via Recovery Code. You can set a new PIN anytime.', 'success');
+        } else {
+          $('unlockErrorMsg').textContent = 'Invalid recovery code.';
+        }
+      });
+    }
+
+    async function init() {
+      try {
+        state.db = await openIdb();
+        state.schools = await idbGetAll('schools');
+        const activeRec = await idbGet('meta', 'activeSchoolId');
+        const fbRec = await idbGet('meta', 'fbConfig');
+        const pinRec = await idbGet('meta', 'pinMeta');
+
+        if (fbRec && fbRec.value) state.fbConfig = { ...state.fbConfig, ...fbRec.value };
+        if (pinRec && pinRec.value) state.pinMeta = pinRec.value;
+        if (state.fbConfig.dbUrl) setSyncDot('ok');
+
+        bindEvents();
+        startAutoLockWatcher();
+        setupServiceWorker();
+
+        let startId = activeRec && activeRec.value;
+        if (!state.schools.some((s) => s.id === startId)) {
+          startId = state.schools[0] ? state.schools[0].id : null;
+        }
+        await switchSchool(startId);
+
+        if (state.pinMeta && state.pinMeta.enabled) lockAppNow();
+      } catch (err) {
+        console.error(err);
+        showToast('Storage initialization error: ' + err.message, 'error');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  })();
+  </script>
+</body>
+</html>
