@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1e3a8a" id="metaThemeColor" />
-  <meta name="app-version" content="2026.12.13-v14" />
+  <meta name="app-version" content="2026.12.13-v15" />
   <meta name="description" content="ID Card Studio Pro — Offline-First Multi-School CR80 ID Card Maker PWA with 19 Templates, Smart Face-Fit, Duplex A4 PDF & Batch PNG ZIP Export." />
   <title>ID Card Studio Pro</title>
   <link rel="manifest" href="./manifest.json?v=13" />
@@ -1632,7 +1632,7 @@
           <div class="brand-title" id="headerAppTitle">ID Card Studio Pro</div>
           <div class="brand-sub">
             <span id="headerSchoolSub">Multi-School Edition</span>
-            <span class="version-pill v8-pill">v14 Studio</span>
+            <span class="version-pill v8-pill">v15 Studio</span>
           </div>
         </div>
       </div>
@@ -2272,6 +2272,7 @@
           <button class="btn btn-primary btn-sm" id="btnFbPush">Push School to Cloud</button>
           <button class="btn btn-accent btn-sm" id="btnFbPull" title="Pulls all classes text + ONLY active class photos to save Firebase bandwidth">Pull Active Class (Smart)</button>
           <button class="btn btn-sm" id="btnFbPullAllPhotos" title="Downloads photos for ALL classes for full offline use">Pull All Classes Photos</button>
+          <button class="btn btn-danger btn-sm" id="btnFbArchiveDeleteCloud" type="button" title="Downloads a safe JSON backup first, then deletes this school from Firebase Cloud to free storage">📦 Backup &amp; Free Cloud Space</button>
         </div>
         <div id="fbSyncStatus" style="font-size:12px;color:var(--text-muted);background:var(--surface-2);padding:10px;border-radius:8px;border:1px solid var(--border);margin-bottom:12px;">
           Ready. Auto-refresh token auth + server clock-skew guard + timestamp-aware photo sync active.
@@ -2311,7 +2312,7 @@
         <div class="card" style="margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
-              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.13-v14</span></div>
+              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.13-v15</span></div>
               <div style="font-size:12px;color:var(--text-muted);">Check GitHub Pages / server for newer version without losing offline data.</div>
             </div>
             <button class="btn btn-soft btn-sm" id="btnCheckUpdateLive">Check for Updates</button>
@@ -2686,7 +2687,7 @@
   <script>
     'use strict';
 
-    const APP_VERSION = '2026.12.13-v14';
+    const APP_VERSION = '2026.12.13-v15';
     const IDB_NAME = 'MultiSchoolIDCardDB';
     const IDB_VERSION = 1;
     const PHOTO_JPEG_QUALITY = 0.88;
@@ -8043,7 +8044,10 @@
               <div style="font-weight:800;font-size:12.5px;color:var(--text);">${escHtml(it.name)} ${it.existsLocal ? '<span class="badge badge-ok" style="font-size:10px;">Linked</span>' : ''}</div>
               <div style="font-size:11px;color:var(--text-muted);">${it.session ? 'Session ' + escHtml(it.session) + ' · ' : ''}ID: ${escHtml(it.id)}</div>
             </div>
-            <button class="btn btn-xs btn-primary" type="button" onclick="linkAndPullCloudSchool('${escHtml(it.id)}')">${it.existsLocal ? 'Pull & Merge' : '☁️ Import & Link'}</button>
+            <div style="display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;">
+              <button class="btn btn-xs btn-primary" type="button" onclick="linkAndPullCloudSchool('${escHtml(it.id)}')">${it.existsLocal ? 'Pull & Merge' : '☁️ Import & Link'}</button>
+              <button class="btn btn-xs btn-danger" type="button" title="Delete this school from Firebase Cloud only (local device copy stays safe)" onclick="deleteCloudSchoolById('${escHtml(it.id)}', '${escHtml(it.name).replace(/'/g, "\\'")}')">🗑️ Cloud Del</button>
+            </div>
           </div>
         `).join('');
       } catch (e) {
@@ -8077,7 +8081,66 @@
     }
     window.linkAndPullCloudSchool = linkAndPullCloudSchool;
 
+    async function deleteCloudSchoolById(schoolId, schoolName) {
+      const status = document.getElementById('fbSyncStatus');
+      const label = schoolName || schoolId;
+      if (!confirm(`Delete "${label}" permanently from Firebase Cloud to free storage?\n\nMake sure you have a local or JSON backup first. (Your local device data will NOT be deleted.)`)) return;
+      try {
+        await saveFbConfig(true);
+        if (status) status.textContent = `Deleting "${label}" from Firebase Cloud...`;
+        const res = await fbFetch(`/schools/${encodeURIComponent(schoolId)}`, { method: 'DELETE' });
+        if (!res.ok) throw new Error(`Cloud delete HTTP ${res.status}`);
+        if (app.cloudPhotoIndex && app.cloudPhotoIndex[schoolId]) {
+          delete app.cloudPhotoIndex[schoolId];
+          await _saveCloudPhotoIndex();
+        }
+        if (app.fbLastSyncMap && app.fbLastSyncMap[schoolId]) {
+          delete app.fbLastSyncMap[schoolId];
+          try { await idbPut('meta', { key: 'fbLastSyncMap', value: app.fbLastSyncMap }); } catch (e) {}
+        }
+        if (status) status.textContent = `Deleted "${label}" from Firebase Cloud. Cloud storage freed! (Local device data kept safe.)`;
+        logActivity(`Deleted "${label}" from Firebase Cloud`);
+        showToast(`Deleted "${label}" from Firebase Cloud!`, 'success');
+        loadCloudSchoolsList();
+      } catch (e) {
+        if (status) status.textContent = `Cloud delete failed: ${e.message}`;
+        showToast('Cloud delete failed: ' + e.message, 'error');
+      }
+    }
+    window.deleteCloudSchoolById = deleteCloudSchoolById;
+
+    async function archiveAndDeleteActiveSchoolFromCloud() {
+      const sch = getActiveSchool();
+      if (!sch) return;
+      const status = document.getElementById('fbSyncStatus');
+      if (!confirm(`1. Download full JSON backup of "${sch.name}" to your device.\n2. Delete "${sch.name}" (students + photos) from Firebase Cloud to free storage.\n\nYour local copy on this device stays safe. Continue?`)) return;
+      try {
+        exportFullSchoolJson();
+        await saveFbConfig(true);
+        if (status) status.textContent = `Backup downloaded! Deleting "${sch.name}" from Firebase Cloud...`;
+        const res = await fbFetch(`/schools/${encodeURIComponent(sch.id)}`, { method: 'DELETE' });
+        if (!res.ok) throw new Error(`Cloud delete HTTP ${res.status}`);
+        if (app.cloudPhotoIndex && app.cloudPhotoIndex[sch.id]) {
+          delete app.cloudPhotoIndex[sch.id];
+          await _saveCloudPhotoIndex();
+        }
+        if (app.fbLastSyncMap && app.fbLastSyncMap[sch.id]) {
+          delete app.fbLastSyncMap[sch.id];
+          try { await idbPut('meta', { key: 'fbLastSyncMap', value: app.fbLastSyncMap }); } catch (e) {}
+        }
+        if (status) status.textContent = `JSON backup saved & "${sch.name}" removed from Firebase Cloud! (Local device copy is still intact.)`;
+        logActivity(`Archived backup & freed Firebase Cloud space for "${sch.name}"`);
+        showToast(`Backup saved & "${sch.name}" removed from Cloud!`, 'success');
+        const box = document.getElementById('cloudSchoolsList');
+        if (box && box.textContent && !box.textContent.includes('Click')) loadCloudSchoolsList();
+      } catch (e) {
+        if (status) status.textContent = `Archive & cloud delete failed: ${e.message}`;
+        showToast('Cloud cleanup failed: ' + e.message, 'error');
+      }
+    }
+
     document.getElementById('btnLoadCloudSchools')?.addEventListener('click', loadCloudSchoolsList);
+    document.getElementById('btnFbArchiveDeleteCloud')?.addEventListener('click', archiveAndDeleteActiveSchoolFromCloud);
     setTimeout(() => { _loadSyncMeta(); }, 400);
 
     window.__IDCARD_V7__ = { applyDarkMode, logActivity, renderAuditLog, formatTelHref, openWaPreview, computeAutoRollPlan, renderProofSheetPage, exportStudentsDirectoryPdf, __ocrFixDigits, __ocrParseLines };
