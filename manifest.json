@@ -1,14 +1,18 @@
 {
-  "name": "ID Card Studio Pro — Multi-School ID Card Maker",
+  "name": "ID Card Studio Pro \u2014 Multi-School ID Card Maker",
   "short_name": "ID Card Studio",
-  "description": "Offline-first Multi-School Business ID Card Maker PWA with 14 CR80 templates, auto face-fit, touch photo adjust, QR codes, A4 duplex PDF, batch PNG ZIP, and Firebase Cloud Sync.",
+  "description": "Offline-first Multi-School CR80 ID Card Maker with 14 Templates, 100% Native Vector A4 Duplex PDF, OCR Register Scanner, Photo Proof Sheet, Directory PDF, Auto Face-Fit, Touch Photo Adjust & Batch HD PNG ZIP.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#0f172a",
   "theme_color": "#1e3a8a",
-  "categories": ["business", "productivity", "education"],
+  "categories": [
+    "business",
+    "productivity",
+    "education"
+  ],
   "icons": [
     {
       "src": "./icon-192.png",

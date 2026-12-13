@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1e3a8a" id="metaThemeColor" />
-  <meta name="app-version" content="2026.12.13-v6" />
+  <meta name="app-version" content="2026.12.13-v7" />
   <meta name="description" content="ID Card Studio Pro — Offline-First Multi-School CR80 ID Card Maker PWA with 14 Templates, Smart Face-Fit, Duplex A4 PDF & Batch PNG ZIP Export." />
   <title>ID Card Studio Pro</title>
   <link rel="manifest" href="./manifest.json" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdn.sheetjs.com https://unpkg.com https://cdnjs.cloudflare.com blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://cdn.jsdelivr.net https://cdn.sheetjs.com https://unpkg.com https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdn.sheetjs.com https://unpkg.com https://cdnjs.cloudflare.com blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://cdn.jsdelivr.net https://cdn.sheetjs.com https://unpkg.com https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com https://tessdata.projectnaptha.com data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -882,6 +882,69 @@
       .modal-backdrop { padding: 8px; align-items: flex-end; }
       .modal-box { border-radius: 20px 20px 14px 14px; }
     }
+
+    /* ==================== v7 DARK MODE, CALL CHIP, OCR & PROOF SHEET STYLES ==================== */
+    body.dark-mode {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0f172a;
+      --border: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary-light: #1e3a5f;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+    body.dark-mode .card,
+    body.dark-mode .stat-box,
+    body.dark-mode .modal-box,
+    body.dark-mode .tab-bar,
+    body.dark-mode .id-sidebar,
+    body.dark-mode .card-slot,
+    body.dark-mode .readiness-bar-wrap,
+    body.dark-mode .onboarding-wrap { background: var(--surface); border-color: var(--border); color: var(--text); }
+    body.dark-mode .input,
+    body.dark-mode select,
+    body.dark-mode textarea,
+    body.dark-mode .class-select { background: #0f172a; color: #f1f5f9; border-color: #334155; }
+    body.dark-mode .btn { background: #1e293b; color: #f1f5f9; border-color: #334155; }
+    body.dark-mode .btn:hover { background: #334155; }
+    body.dark-mode .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    body.dark-mode .btn-accent { background: #0284c7; color: #fff; border-color: #0284c7; }
+    body.dark-mode .btn-success { background: #16a34a; color: #fff; border-color: #16a34a; }
+    body.dark-mode .btn-warning { background: #d97706; color: #fff; border-color: #d97706; }
+    body.dark-mode .btn-danger { background: #dc2626; color: #fff; border-color: #dc2626; }
+    body.dark-mode .btn-soft { background: #1e3a5f; color: #93c5fd; border-color: #3b82f6; }
+    body.dark-mode .chk-pill,
+    body.dark-mode .tpl-btn { background: #0f172a; color: #e2e8f0; border-color: #334155; }
+    body.dark-mode .tpl-btn.active { background: #1e3a5f; border-color: #38bdf8; color: #f8fafc; }
+    body.dark-mode table.data-table th { background: #0f172a; color: #cbd5e1; border-color: #334155; }
+    body.dark-mode table.data-table td { border-color: #334155; color: #f1f5f9; }
+    body.dark-mode table.data-table tbody tr:hover td { background: #26354d; }
+    body.dark-mode .table-wrap { background: #1e293b; border-color: #334155; }
+    body.dark-mode .search-result-item { background: #0f172a; border-color: #334155; }
+    body.dark-mode .search-result-item:hover { background: #26354d; }
+    body.dark-mode .cr80-card { color: #0f172a; }
+
+    .call-chip {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: #dcfce7; color: #166534; text-decoration: none; border: 1px solid #86efac;
+      margin-left: 4px; vertical-align: middle;
+    }
+    .call-chip:hover { background: #bbf7d0; }
+    body.dark-mode .call-chip { background: #14532d; color: #bbf7d0; border-color: #16a34a; }
+
+    .audit-log-list { max-height: 180px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; background: var(--surface-2); font-size: 11.5px; }
+    .audit-log-row { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px dashed var(--border); }
+    .audit-log-row:last-child { border-bottom: none; }
+
+    .ocr-review-row.low-conf td { background: #fef9c3; }
+    body.dark-mode .ocr-review-row.low-conf td { background: #422006; }
+    .proof-preview-wrap { background: #0f172a; padding: 10px; border-radius: 10px; text-align: center; overflow: auto; max-height: 62vh; }
+    .proof-preview-wrap img { max-width: 100%; height: auto; border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,0.4); }
+    .promote-list { max-height: 240px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; padding: 6px; background: var(--surface-2); }
+    .promote-item { display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-bottom: 1px solid var(--border); font-size: 12.5px; }
+    .promote-item:last-child { border-bottom: none; }
   </style>
 </head>
 <body>
@@ -932,7 +995,7 @@
           <div class="brand-title" id="headerAppTitle">ID Card Studio Pro</div>
           <div class="brand-sub">
             <span id="headerSchoolSub">Multi-School Edition</span>
-            <span class="version-pill">v6</span>
+            <span class="version-pill">v7</span>
           </div>
         </div>
       </div>
@@ -947,6 +1010,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
           <span class="btn-lbl">Undo</span>
         </button>
+        <button class="hdr-btn" id="btnDarkMode" title="Toggle Dark / Light Mode">◐</button>
         <button class="hdr-btn" id="btnLargeText" title="Toggle Large Text (A+)">A+</button>
         <button class="hdr-btn" id="btnInstallPwa" style="display:none;" title="Install App">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -1039,11 +1103,13 @@
           </div>
           <div class="toolbar-group">
             <button class="btn btn-primary" id="btnAddStudent">+ Add Student</button>
+            <button class="btn btn-soft" id="btnOcrScan" title="Scan Admission Register Photo or PDF via Offline OCR">📷 OCR Scan</button>
             <button class="btn btn-soft" id="btnBulkPhoto">Bulk Photo Match</button>
-            <button class="btn btn-soft" id="btnAutoFitAllStudents" title="Run Offline Auto Face-Fit on all photos in this class">Auto-Fit All Photos</button>
+            <button class="btn btn-soft" id="btnAutoFitAllStudents" title="Run Offline Auto Face-Fit on all photos in this class">Auto-Fit Photos</button>
             <button class="btn btn-soft" id="btnAutoRollModal" title="Auto-assign Roll Numbers alphabetically or fill blanks">🔢 Auto Roll</button>
-            <button class="btn" id="btnImportData">Import Excel / CSV / JSON</button>
-            <button class="btn" id="btnExportMenu">Export Excel / VCF / JSON</button>
+            <button class="btn" id="btnPromoteClass" title="Promote selected students to next class or session">🎓 Promote</button>
+            <button class="btn" id="btnImportData">Import</button>
+            <button class="btn" id="btnExportMenu">Export / Proof</button>
           </div>
         </div>
 
@@ -1353,7 +1419,7 @@
             </div>
           </div>
           <div class="card" style="margin:0;border-color:#0ea5e9;background:#f0f9ff;">
-            <div style="font-weight:800;font-size:13.5px;margin-bottom:4px;color:#0369a1;">2. Import Result Sheet JSON or Studio Backup JSON</div>
+            <div style="font-weight:800;font-size:13.5px;margin-bottom:4px;color:#0369a1;">2. Import Result Sheet / Parents Connect / Studio Backup JSON</div>
             <p style="font-size:12px;color:#0c4a6e;margin:0 0 8px;">
               Auto-detects Result Sheet backups (<code>classStore</code>) with student photos, SR, NIC, DOB, Father, Mother, Mobile &amp; Address — or restores a full ID Card Studio Pro JSON backup.
             </p>
@@ -1379,10 +1445,12 @@
         <button class="btn btn-xs" onclick="closeModal('modalExport')">✕</button>
       </div>
       <div class="modal-body" style="display:flex;flex-direction:column;gap:9px;">
+        <button class="btn btn-primary" id="btnExportDirectoryPdf">📄 Students Photo Directory PDF (A4)</button>
+        <button class="btn btn-accent" id="btnOpenProofSheet">🖼️ Live Photo Proof Sheet PNG (Principal Approval)</button>
         <button class="btn btn-success" id="btnExportExcel">Export Active Class to Excel (.xlsx)</button>
         <button class="btn btn-soft" id="btnExportVcfClass">Export Parent Contacts — Active Class (.vcf)</button>
         <button class="btn btn-soft" id="btnExportVcfAll">Export Parent Contacts — All Classes (.vcf)</button>
-        <button class="btn btn-primary" id="btnExportSchoolJson">Export Full School Backup (.json)</button>
+        <button class="btn" id="btnExportSchoolJson">Export Full School Backup (.json)</button>
       </div>
       <div class="modal-foot">
         <button class="btn" onclick="closeModal('modalExport')">Close</button>
@@ -1465,7 +1533,7 @@
         <div class="card" style="margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
-              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.13-v6</span></div>
+              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.13-v7</span></div>
               <div style="font-size:12px;color:var(--text-muted);">Check GitHub Pages / server for newer version without losing offline data.</div>
             </div>
             <button class="btn btn-soft btn-sm" id="btnCheckUpdateLive">Check for Updates</button>
@@ -1502,6 +1570,14 @@
           </div>
           <div id="snapshotsList" style="font-size:12.5px;"></div>
         </div>
+
+        <div class="card" style="margin:12px 0 0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:8px;">
+            <div style="font-weight:800;font-size:13.5px;">📋 Staff Activity Log (Last 60 Actions)</div>
+            <button class="btn btn-xs" id="btnClearAuditLog">Clear Log</button>
+          </div>
+          <div id="auditLogList" class="audit-log-list">No recent activity yet.</div>
+        </div>
       </div>
       <div class="modal-foot">
         <button class="btn" onclick="closeModal('modalSettings')">Close</button>
@@ -1535,37 +1611,225 @@
         <div style="display:flex;flex-direction:column;gap:8px;">
           <button class="btn btn-success" id="btnNativeShareCard">Share Directly (WhatsApp / Apps)</button>
           <button class="btn btn-primary" id="btnDownloadSinglePng">Download HD PNG</button>
-          <a class="btn btn-soft" id="btnWhatsAppMsgLink" target="_blank" rel="noopener">Open Parent WhatsApp Chat</a>
+          <button class="btn btn-soft" id="btnWhatsAppMsgLink" type="button">Edit &amp; Send WhatsApp Message</button>
         </div>
       </div>
     </div>
   </div>
 
   <!-- PIN Lock Overlay -->
-  <!-- Auto Roll Number Generator Modal -->
+  <!-- Auto Roll Number Generator Modal (Upgraded v7) -->
   <div class="modal-backdrop" id="modalAutoRoll">
-    <div class="modal-box modal-sm">
+    <div class="modal-box" style="max-width:560px;">
       <div class="modal-head">
         <h3>🔢 Auto Roll Number Generator</h3>
         <button class="btn btn-xs" onclick="closeModal('modalAutoRoll')">✕</button>
       </div>
       <div class="modal-body">
-        <div class="field" style="margin-bottom:10px;">
-          <label>Mode</label>
-          <select id="autoRollMode" class="select">
-            <option value="alpha">Sort A–Z by Name &amp; Re-number All</option>
-            <option value="missing">Fill Missing Roll Numbers Only</option>
-          </select>
+        <div class="form-grid" style="margin-bottom:10px;">
+          <div class="field">
+            <label>Scope</label>
+            <select id="autoRollScope" class="input">
+              <option value="active">Active Class Only</option>
+              <option value="all">All Classes in School</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Numbering Mode</label>
+            <select id="autoRollMode" class="input">
+              <option value="alpha">Sort A–Z by Name &amp; Re-number All</option>
+              <option value="missing">Fill Blank Roll Numbers Only</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Starting Roll Number</label>
+            <input type="number" id="autoRollStart" class="input" value="1" min="1" max="99999" />
+          </div>
+          <div class="field" style="display:flex;align-items:flex-end;">
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
+              <input type="checkbox" id="autoRollSmartPrefix" /> Smart Class Prefix (101, 201...)
+            </label>
+          </div>
         </div>
-        <div class="field" style="margin-bottom:10px;">
-          <label>Starting Roll Number</label>
-          <input type="number" id="autoRollStart" class="input" value="1" min="1" max="99999" />
-        </div>
-        <div id="autoRollPreview" style="font-size:12px;color:var(--text-muted);background:var(--surface-2);padding:9px 10px;border-radius:8px;border:1px solid var(--border);"></div>
+        <div style="font-size:12px;font-weight:700;margin-bottom:4px;">Live Preview (<span id="autoRollCountLabel">0</span> students · Undoable via Ctrl+Z)</div>
+        <div id="autoRollPreview" class="promote-list" style="max-height:200px;"></div>
       </div>
       <div class="modal-foot">
         <button class="btn" onclick="closeModal('modalAutoRoll')">Cancel</button>
         <button class="btn btn-primary" id="btnApplyAutoRoll">Apply Roll Numbers</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1-Click Promote Class / Next Session Transfer Modal -->
+  <div class="modal-backdrop" id="modalPromote">
+    <div class="modal-box" style="max-width:560px;">
+      <div class="modal-head">
+        <h3>🎓 Promote Class / Next Session Transfer</h3>
+        <button class="btn btn-xs" onclick="closeModal('modalPromote')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px;">
+          Uncheck repeaters. All student details &amp; photos transfer cleanly with zero data loss (Undo supported).
+        </div>
+        <div class="form-grid" style="margin-bottom:10px;">
+          <div class="field">
+            <label>Action</label>
+            <select id="promoteAction" class="input">
+              <option value="move">Move to Target Class</option>
+              <option value="passout">Mark Passed Out (Remove)</option>
+            </select>
+          </div>
+          <div class="field" id="promoteTargetWrap">
+            <label>Target Class (Existing or New Name)</label>
+            <input type="text" id="promoteTargetClass" class="input" list="promoteClassSuggestions" placeholder="e.g. Class 6" />
+            <datalist id="promoteClassSuggestions"></datalist>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <strong style="font-size:12px;">Select Students (<span id="promoteSelectedCount">0</span>)</strong>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-xs" id="btnPromoteSelectAll">Select All</button>
+            <button class="btn btn-xs" id="btnPromoteSelectNone">None</button>
+          </div>
+        </div>
+        <div id="promoteStudentList" class="promote-list"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeModal('modalPromote')">Cancel</button>
+        <button class="btn btn-primary" id="btnConfirmPromote">Confirm Transfer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Photo Proof Sheet PNG Modal -->
+  <div class="modal-backdrop" id="modalProofSheet">
+    <div class="modal-box" style="max-width:740px;">
+      <div class="modal-head">
+        <h3>🖼️ Live Photo Proof Sheet (Principal Approval)</h3>
+        <button class="btn btn-xs" onclick="closeModal('modalProofSheet')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button class="btn btn-sm" id="btnProofPrev">◀ Prev</button>
+            <span id="proofPageLabel" style="font-size:12.5px;font-weight:700;">Page 1 / 1</span>
+            <button class="btn btn-sm" id="btnProofNext">Next ▶</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" id="btnProofDownloadPng">Download Sheet PNG</button>
+            <button class="btn btn-success btn-sm" id="btnProofShareWa">Share on WhatsApp</button>
+          </div>
+        </div>
+        <div class="proof-preview-wrap">
+          <img id="proofSheetImg" alt="Photo Proof Sheet Preview" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Universal Editable WhatsApp Message Preview Modal -->
+  <div class="modal-backdrop" id="modalWaPreview">
+    <div class="modal-box" style="max-width:480px;">
+      <div class="modal-head">
+        <h3 id="waPreviewTitle">WhatsApp Message Preview</h3>
+        <button class="btn btn-xs" onclick="closeModal('modalWaPreview')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field" style="margin-bottom:8px;">
+          <label>Parent WhatsApp Number (10 digits or with country code)</label>
+          <input type="tel" id="waPreviewPhone" class="input" placeholder="e.g. 9876543210" />
+        </div>
+        <div class="field">
+          <label style="display:flex;justify-content:space-between;">
+            <span>Message (Editable before sending)</span>
+            <span id="waPreviewCharCount" style="color:var(--text-muted);font-weight:600;">0 chars</span>
+          </label>
+          <textarea id="waPreviewText" class="input" rows="5"></textarea>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" id="btnWaCopyMsg">Copy Text</button>
+        <button class="btn btn-success" id="btnWaSendNow">Open WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OCR Register Scanner — Crop & Rotate Modal -->
+  <div class="modal-backdrop" id="modalOcrCrop">
+    <div class="modal-box" style="max-width:640px;">
+      <div class="modal-head">
+        <h3>📷 Register OCR Scanner — Crop &amp; Rotate</h3>
+        <button class="btn btn-xs" onclick="closeModal('modalOcrCrop')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+          <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+            Choose Register Photo / PDF
+            <input type="file" id="ocrFileInput" accept="image/*,.pdf" style="display:none;" />
+          </label>
+          <button class="btn btn-sm" id="btnOcrRotate">↻ Rotate 90°</button>
+          <button class="btn btn-sm" id="btnOcrResetCrop">Reset Crop</button>
+          <span id="ocrStatusLabel" style="font-size:12px;color:var(--text-muted);">Select a clear register photo or PDF page.</span>
+        </div>
+        <div class="proof-preview-wrap" style="max-height:300px;margin-bottom:10px;">
+          <canvas id="ocrCropCanvas" style="max-width:100%;height:auto;border-radius:6px;"></canvas>
+        </div>
+        <div class="form-grid" style="grid-template-columns:repeat(4,1fr);gap:8px;">
+          <div class="field"><label>Top %</label><input type="range" id="ocrCutTop" min="0" max="45" value="0" /></div>
+          <div class="field"><label>Bottom %</label><input type="range" id="ocrCutBottom" min="0" max="45" value="0" /></div>
+          <div class="field"><label>Left %</label><input type="range" id="ocrCutLeft" min="0" max="45" value="0" /></div>
+          <div class="field"><label>Right %</label><input type="range" id="ocrCutRight" min="0" max="45" value="0" /></div>
+        </div>
+        <div id="ocrProgressWrap" style="display:none;margin-top:10px;">
+          <div style="font-size:12px;font-weight:700;" id="ocrProgressText">Scanning...</div>
+          <div style="height:8px;background:var(--border);border-radius:99px;overflow:hidden;margin-top:4px;">
+            <div id="ocrProgressBar" style="height:100%;width:10%;background:var(--primary);transition:width 0.25s;"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeModal('modalOcrCrop')">Close</button>
+        <button class="btn btn-primary" id="btnStartOcrScan" disabled>Scan &amp; Extract Students</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OCR Smart Review Table Modal -->
+  <div class="modal-backdrop" id="modalOcrReview">
+    <div class="modal-box" style="max-width:860px;">
+      <div class="modal-head">
+        <h3>OCR Smart Review — Verify Before Import</h3>
+        <button class="btn btn-xs" onclick="closeModal('modalOcrReview')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">
+          Amber rows have missing mobile or low OCR confidence — edit inline before importing to <strong id="ocrTargetClassLabel"></strong>.
+        </div>
+        <div class="table-wrap" style="max-height:42vh;overflow-y:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:32px;"><input type="checkbox" id="ocrCheckAll" checked /></th>
+                <th style="width:60px;">Roll</th>
+                <th>Student Name</th>
+                <th>Father Name</th>
+                <th style="width:120px;">Mobile</th>
+                <th style="width:76px;">SR No</th>
+                <th style="width:100px;">DOB</th>
+              </tr>
+            </thead>
+            <tbody id="ocrReviewTbody"></tbody>
+          </table>
+        </div>
+        <div id="ocrSkippedWrap" style="display:none;margin-top:12px;border-top:1px solid var(--border);padding-top:10px;">
+          <div style="font-size:12px;font-weight:700;margin-bottom:6px;">Skipped / Bina-Mobile Lines (Click + Add to Rescue)</div>
+          <div id="ocrSkippedList" class="promote-list" style="max-height:130px;"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeModal('modalOcrReview')">Cancel</button>
+        <button class="btn btn-primary" id="btnImportOcrRows">Import Selected to Class</button>
       </div>
     </div>
   </div>
@@ -1586,7 +1850,7 @@
   <script>
     'use strict';
 
-    const APP_VERSION = '2026.12.13-v6';
+    const APP_VERSION = '2026.12.13-v7';
     const IDB_NAME = 'MultiSchoolIDCardDB';
     const IDB_VERSION = 1;
     const PHOTO_JPEG_QUALITY = 0.92;
@@ -2580,7 +2844,7 @@
             <div>SR: ${escHtml(st.sr || '-')}</div>
             ${st.nic ? `<div style="font-size:11px;color:var(--text-muted);">NIC: ${escHtml(st.nic)}</div>` : ''}
           </td>
-          <td>${escHtml(st.mobile || '-')}</td>
+          <td style="white-space:nowrap;">${escHtml(st.mobile || '-')}${formatTelHref(st.mobile) ? `<a class="call-chip" href="${formatTelHref(st.mobile)}" title="Call Parent">Call</a>` : ''}</td>
           <td>${statusBadge}</td>
           <td style="text-align:right;white-space:nowrap;">
             <button class="btn btn-xs btn-soft" onclick="openStudentModal('${escHtml(st.id)}')">Edit</button>
@@ -3383,6 +3647,78 @@
           return;
         }
 
+        // CASE C: Direct Parents Connect Backup JSON (auto-detect students[] + classes[])
+        if (data && Array.isArray(data.students) && Array.isArray(data.classes)) {
+          let sch = getActiveSchool();
+          if (!sch) {
+            const schId = uid('sch');
+            sch = {
+              id: schId,
+              name: normUpper(data.schoolName || data.settings?.schoolName || 'IMPORTED SCHOOL'),
+              tagline: normUpper(data.settings?.subTitle || ''),
+              address: normUpper(data.settings?.address || ''),
+              phone: String(data.settings?.phone || ''),
+              session: String(data.settings?.session || '2026-27'),
+              validUpto: '',
+              rules: '1. Carry this ID card daily.\n2. If found, return to school office.',
+              idSettings: DEFAULT_ID_SETTINGS(),
+              updatedAt: serverNow()
+            };
+            app.schools.push(sch);
+            await persistSchoolProfile(sch);
+            app.activeSchoolId = sch.id;
+            await idbPut('meta', { key: 'activeSchoolId', value: sch.id });
+            app.studentsByClass = {};
+          } else {
+            pushUndo('Import Parents Connect JSON');
+          }
+          const classMap = {};
+          for (const c of data.classes) {
+            if (c && c.id != null) classMap[String(c.id)] = String(c.name || c.title || ('Class ' + c.id)).trim();
+          }
+          let totalImported = 0, photoCount = 0;
+          const touchedClasses = new Set();
+          for (const s of data.students) {
+            const name = normUpper(s.name || s.studentName);
+            if (!name) continue;
+            const clsName = classMap[String(s.classId)] || String(s.className || 'Class 1').trim() || 'Class 1';
+            touchedClasses.add(clsName);
+            const targetList = app.studentsByClass[clsName] || (app.studentsByClass[clsName] = []);
+            const newId = uid('st');
+            targetList.push({
+              id: newId,
+              roll: String(s.roll ?? s.rollNo ?? '').trim(),
+              name,
+              father: normUpper(s.father || s.fatherName),
+              mother: normUpper(s.mother || s.motherName),
+              dob: String(s.dob || '').trim(),
+              blood: normUpper(s.blood || s.bloodGroup),
+              sr: String(s.sr || s.srNo || '').trim(),
+              nic: normUpper(s.nic || s.nicNo || s.pen),
+              mobile: String(s.mobile || s.phone || '').replace(/[^\d+]/g, ''),
+              emergency: String(s.emergency || '').replace(/[^\d+]/g, ''),
+              address: normUpper(s.address || ''),
+              photoZoom: Number(s.photoZoom || 1),
+              photoPosX: Number(s.photoPosX ?? 50),
+              photoPosY: Number(s.photoPosY ?? 12)
+            });
+            const cleanPh = safeImgUrl(s.photo);
+            if (cleanPh) {
+              await setPhotoRecord(photoKeyStudent(sch.id, newId), cleanPh);
+              photoCount++;
+            }
+            totalImported++;
+          }
+          if (!app.studentsByClass[app.activeClass]) app.activeClass = Object.keys(app.studentsByClass)[0] || 'Class 1';
+          await persistActiveSchoolData();
+          applyActiveSchoolTheme();
+          closeModal('modalImport');
+          renderAll();
+          logActivity('Import Parents Connect', `${totalImported} students, ${photoCount} photos across ${touchedClasses.size} class(es)`);
+          showToast(`Parents Connect imported: ${totalImported} student(s) & ${photoCount} photo(s) across ${touchedClasses.size} class(es)!`, 'success');
+          return;
+        }
+
         showToast('Unrecognized JSON format.', 'warn');
       } catch (e) {
         showToast('JSON import failed: ' + e.message, 'error');
@@ -3999,14 +4335,12 @@
         _shareBlob = await (await fetch(dataUrl)).blob();
 
         const mob = String(st.mobile || '').replace(/\D/g, '');
-        const waNum = mob.length === 10 ? '91' + mob : mob;
         const waLink = document.getElementById('btnWhatsAppMsgLink');
-        if (waNum) {
-          waLink.href = `https://wa.me/${waNum}?text=${encodeURIComponent(`Hello! Here is the School ID Card for ${st.name} (${app.activeClass}) — ${sch.name}.`)}`;
-          waLink.style.display = 'inline-flex';
-        } else {
-          waLink.style.display = 'none';
-        }
+        waLink.style.display = 'inline-flex';
+        waLink.onclick = () => {
+          const msg = `Hello! Here is the School ID Card for ${st.name} (${app.activeClass}, Roll ${st.roll || '-'}) — ${sch.name}.`;
+          openWaPreview(mob, msg, `WhatsApp — ${st.name}`);
+        };
         openModal('modalShareCard');
       } catch (e) { showToast('Could not render card: ' + e.message, 'error'); }
     }
@@ -4562,46 +4896,75 @@
       } catch (e) {}
     }
 
-    // ==================== AUTO ROLL NUMBER GENERATOR ====================
+    // ==================== AUTO ROLL NUMBER GENERATOR (UPGRADED v7) ====================
+    function computeAutoRollPlan() {
+      const scope = document.getElementById('autoRollScope')?.value || 'active';
+      const mode = document.getElementById('autoRollMode')?.value || 'alpha';
+      const baseStart = Math.max(1, parseInt(document.getElementById('autoRollStart')?.value || '1', 10));
+      const smartPrefix = !!document.getElementById('autoRollSmartPrefix')?.checked;
+      const targetClasses = scope === 'all' ? getClassList() : [app.activeClass];
+      const plan = [];
+      for (const cls of targetClasses) {
+        const list = (app.studentsByClass[cls] || []).slice();
+        if (!list.length) continue;
+        const m = String(cls).match(/\d+/);
+        const startNum = smartPrefix && m ? (parseInt(m[0], 10) * 100 + 1) : baseStart;
+        if (mode === 'alpha') {
+          const sorted = list.slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
+          sorted.forEach((st, idx) => {
+            plan.push({ cls, stId: st.id, name: st.name, oldRoll: st.roll || '-', newRoll: String(startNum + idx) });
+          });
+        } else {
+          const used = new Set(list.map((s) => parseInt(s.roll, 10)).filter((n) => Number.isFinite(n)));
+          let next = startNum;
+          for (const st of list) {
+            if (!String(st.roll || '').trim()) {
+              while (used.has(next)) next++;
+              used.add(next);
+              plan.push({ cls, stId: st.id, name: st.name, oldRoll: '-', newRoll: String(next) });
+              next++;
+            }
+          }
+        }
+      }
+      return plan;
+    }
+
     function updateAutoRollPreview() {
-      const list = getActiveStudents();
-      const mode = document.getElementById('autoRollMode').value;
-      const start = Math.max(1, parseInt(document.getElementById('autoRollStart').value || '1', 10));
+      const plan = computeAutoRollPlan();
+      const cntEl = document.getElementById('autoRollCountLabel');
+      if (cntEl) cntEl.textContent = plan.length;
       const previewEl = document.getElementById('autoRollPreview');
       if (!previewEl) return;
-      if (mode === 'alpha') {
-        previewEl.textContent = `Will sort ${list.length} student(s) in "${app.activeClass}" A–Z by name and assign Roll Numbers ${start} to ${start + Math.max(0, list.length - 1)}. (Undoable via Ctrl+Z)`;
-      } else {
-        const missing = list.filter((s) => !String(s.roll || '').trim()).length;
-        previewEl.textContent = `Found ${missing} student(s) with blank Roll Numbers in "${app.activeClass}". Existing Roll Numbers will be kept untouched.`;
+      if (!plan.length) {
+        previewEl.innerHTML = '<div style="padding:10px;color:var(--text-muted);font-size:12px;">No roll number changes needed for this selection.</div>';
+        return;
       }
+      previewEl.innerHTML = plan.slice(0, 80).map((p) => `
+        <div class="promote-item" style="justify-content:space-between;">
+          <span><strong>${escHtml(p.name)}</strong> <span style="color:var(--text-muted);font-size:11px;">(${escHtml(p.cls)})</span></span>
+          <span><span style="color:var(--text-muted);">${escHtml(p.oldRoll)}</span> → <strong>${escHtml(p.newRoll)}</strong></span>
+        </div>
+      `).join('') + (plan.length > 80 ? `<div style="padding:6px;font-size:11px;color:var(--text-muted);">...and ${plan.length - 80} more</div>` : '');
     }
 
     async function applyAutoRollNumbers() {
-      const list = getActiveStudents();
-      if (!list.length) { showToast('No students in this class.', 'warn'); return; }
-      const mode = document.getElementById('autoRollMode').value;
-      const start = Math.max(1, parseInt(document.getElementById('autoRollStart').value || '1', 10));
+      const plan = computeAutoRollPlan();
+      if (!plan.length) { showToast('No roll numbers to update.', 'info'); return; }
       pushUndo('Auto Roll Numbers');
-      if (mode === 'alpha') {
-        list.sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
-        list.forEach((st, idx) => { st.roll = String(start + idx); });
-      } else {
-        const used = new Set(list.map((s) => parseInt(s.roll, 10)).filter((n) => !isNaN(n)));
-        let next = start;
-        for (const st of list) {
-          if (!String(st.roll || '').trim()) {
-            while (used.has(next)) next++;
-            st.roll = String(next);
-            used.add(next);
-            next++;
-          }
-        }
+      const byClass = {};
+      for (const p of plan) (byClass[p.cls] = byClass[p.cls] || {})[p.stId] = p.newRoll;
+      const mode = document.getElementById('autoRollMode')?.value || 'alpha';
+      for (const [cls, map] of Object.entries(byClass)) {
+        const list = app.studentsByClass[cls] || [];
+        for (const st of list) if (map[st.id] !== undefined) st.roll = map[st.id];
+        if (mode === 'alpha') list.sort((a, b) => (parseInt(a.roll, 10) || 0) - (parseInt(b.roll, 10) || 0));
       }
       await persistActiveSchoolData();
       renderAll();
       closeModal('modalAutoRoll');
-      showToast('Roll numbers updated!', 'success');
+      logActivity('Auto Roll Number', `Updated ${plan.length} student(s)`);
+      showToast(`Roll numbers updated for ${plan.length} student(s)!`, 'success');
     }
 
     async function renderSnapshotsList() {
@@ -4768,7 +5131,10 @@
             <div style="font-weight:800;font-size:13px;">${escHtml(st.name)} <span style="font-weight:600;color:var(--text-muted);">(Roll ${escHtml(st.roll || '-')})</span></div>
             <div style="font-size:11.5px;color:var(--text-muted);">${escHtml(cls)} · Father: ${escHtml(st.father || '-')} · ${escHtml(st.mobile || 'No Mobile')}</div>
           </div>
-          <span class="badge badge-info">Jump</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            ${formatTelHref(st.mobile) ? `<a class="call-chip" href="${formatTelHref(st.mobile)}" onclick="event.stopPropagation()">Call</a>` : ''}
+            <span class="badge badge-info">Jump</span>
+          </div>
         </div>
       `).join('');
     }
@@ -5236,6 +5602,643 @@
     window.jumpToStudent = jumpToStudent;
     window.closeModal = closeModal;
     window.__IDCARD_STUDIO__ = { app, __QR, PureZip, autoDetectPhotoFraming, handleJsonImport, exportContactsVCF };
+
+
+    // ==================== v7 MODULES: DARK MODE, CALL CHIP, AUDIT LOG, WA PREVIEW, PROMOTE, DIRECTORY PDF, PROOF SHEET, REGISTER OCR ====================
+    function formatTelHref(mobile) {
+      const d = String(mobile || '').replace(/\D/g, '');
+      if (d.length < 10) return '';
+      return d.length === 10 ? `tel:+91${d}` : `tel:+${d}`;
+    }
+
+    // 1. Dark / Light Mode Toggle
+    function applyDarkMode(enabled) {
+      document.body.classList.toggle('dark-mode', !!enabled);
+      try { localStorage.setItem('idcard_dark_mode', enabled ? '1' : '0'); } catch (e) {}
+      const btn = document.getElementById('btnDarkMode');
+      if (btn) btn.title = enabled ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+    }
+    if (localStorage.getItem('idcard_dark_mode') === '1') applyDarkMode(true);
+    document.getElementById('btnDarkMode')?.addEventListener('click', () => {
+      applyDarkMode(!document.body.classList.contains('dark-mode'));
+    });
+
+    // 2. Staff Activity / Audit Log (Last 60 Actions)
+    const AUDIT_LOG_KEY = 'idcard_activity_log_v7';
+    function logActivity(action, detail = '') {
+      try {
+        const list = JSON.parse(localStorage.getItem(AUDIT_LOG_KEY) || '[]');
+        list.unshift({ ts: serverNow(), action: String(action || ''), detail: String(detail || '') });
+        localStorage.setItem(AUDIT_LOG_KEY, JSON.stringify(list.slice(0, 60)));
+      } catch (e) {}
+    }
+    function renderAuditLog() {
+      const el = document.getElementById('auditLogList');
+      if (!el) return;
+      let list = [];
+      try { list = JSON.parse(localStorage.getItem(AUDIT_LOG_KEY) || '[]'); } catch (e) {}
+      if (!list.length) {
+        el.innerHTML = '<div style="color:var(--text-muted);padding:6px 0;">No recent activity logged yet.</div>';
+        return;
+      }
+      el.innerHTML = list.map((it) => {
+        const tStr = new Date(it.ts).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        return `<div class="audit-log-row">
+          <div><strong>${escHtml(it.action)}</strong>${it.detail ? ` — <span style="color:var(--text-muted);">${escHtml(it.detail)}</span>` : ''}</div>
+          <span style="color:var(--text-muted);white-space:nowrap;">${escHtml(tStr)}</span>
+        </div>`;
+      }).join('');
+    }
+    document.getElementById('btnClearAuditLog')?.addEventListener('click', () => {
+      try { localStorage.removeItem(AUDIT_LOG_KEY); } catch (e) {}
+      renderAuditLog();
+      showToast('Activity log cleared.', 'info');
+    });
+    document.getElementById('btnSettings')?.addEventListener('click', renderAuditLog);
+
+    // Auto Roll extra listeners
+    ['autoRollScope', 'autoRollSmartPrefix'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('change', updateAutoRollPreview);
+    });
+
+    // 3. Universal Editable WhatsApp Message Preview Modal
+    function openWaPreview(phone, defaultMsg, title = 'WhatsApp Message Preview') {
+      const clean = String(phone || '').replace(/\D/g, '');
+      document.getElementById('waPreviewTitle').textContent = title;
+      document.getElementById('waPreviewPhone').value = clean;
+      const ta = document.getElementById('waPreviewText');
+      ta.value = defaultMsg || '';
+      document.getElementById('waPreviewCharCount').textContent = `${ta.value.length} chars`;
+      openModal('modalWaPreview');
+    }
+    document.getElementById('waPreviewText')?.addEventListener('input', (e) => {
+      document.getElementById('waPreviewCharCount').textContent = `${e.target.value.length} chars`;
+    });
+    document.getElementById('btnWaCopyMsg')?.addEventListener('click', async () => {
+      const txt = document.getElementById('waPreviewText').value;
+      try { await navigator.clipboard.writeText(txt); showToast('Message copied!', 'success'); }
+      catch (e) { showToast('Copy failed — select and copy manually.', 'warn'); }
+    });
+    document.getElementById('btnWaSendNow')?.addEventListener('click', () => {
+      const raw = document.getElementById('waPreviewPhone').value.replace(/\D/g, '');
+      const waNum = raw.length === 10 ? '91' + raw : raw;
+      const msg = document.getElementById('waPreviewText').value.trim();
+      const url = waNum
+        ? `https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank', 'noopener');
+      logActivity('WhatsApp Message', waNum || 'Contact Picker');
+      closeModal('modalWaPreview');
+    });
+
+    // 4. 1-Click Promote Class / Next Session Transfer
+    function updatePromoteSelectedCount() {
+      const cnt = document.querySelectorAll('#promoteStudentList input[type="checkbox"]:checked').length;
+      document.getElementById('promoteSelectedCount').textContent = cnt;
+    }
+    function openPromoteModal() {
+      const list = getActiveStudents();
+      if (!list.length) { showToast('No students in active class to promote.', 'warn'); return; }
+      const dl = document.getElementById('promoteClassSuggestions');
+      dl.innerHTML = getClassList().map((c) => `<option value="${escHtml(c)}"></option>`).join('');
+      const m = String(app.activeClass).match(/(.*?)(\d+)$/);
+      document.getElementById('promoteTargetClass').value = m ? `${m[1]}${parseInt(m[2], 10) + 1}` : '';
+      document.getElementById('promoteAction').value = 'move';
+      document.getElementById('promoteTargetWrap').style.display = 'block';
+      document.getElementById('promoteStudentList').innerHTML = list.map((st) => `
+        <label class="promote-item" style="cursor:pointer;">
+          <input type="checkbox" value="${escHtml(st.id)}" checked onchange="updatePromoteSelectedCount()" />
+          <span><strong>${escHtml(st.name)}</strong> <span style="color:var(--text-muted);font-size:11px;">(Roll ${escHtml(st.roll || '-')} · SR ${escHtml(st.sr || '-')})</span></span>
+        </label>
+      `).join('');
+      updatePromoteSelectedCount();
+      openModal('modalPromote');
+    }
+    document.getElementById('btnPromoteClass')?.addEventListener('click', openPromoteModal);
+    document.getElementById('promoteAction')?.addEventListener('change', (e) => {
+      document.getElementById('promoteTargetWrap').style.display = e.target.value === 'move' ? 'block' : 'none';
+    });
+    document.getElementById('btnPromoteSelectAll')?.addEventListener('click', () => {
+      document.querySelectorAll('#promoteStudentList input[type="checkbox"]').forEach((cb) => { cb.checked = true; });
+      updatePromoteSelectedCount();
+    });
+    document.getElementById('btnPromoteSelectNone')?.addEventListener('click', () => {
+      document.querySelectorAll('#promoteStudentList input[type="checkbox"]').forEach((cb) => { cb.checked = false; });
+      updatePromoteSelectedCount();
+    });
+    document.getElementById('btnConfirmPromote')?.addEventListener('click', async () => {
+      const ids = new Set(Array.from(document.querySelectorAll('#promoteStudentList input[type="checkbox"]:checked')).map((cb) => cb.value));
+      if (!ids.size) { showToast('Select at least one student.', 'warn'); return; }
+      const action = document.getElementById('promoteAction').value;
+      const targetCls = document.getElementById('promoteTargetClass').value.trim();
+      if (action === 'move') {
+        if (!targetCls) { showToast('Enter a target class name.', 'warn'); return; }
+        if (targetCls === app.activeClass) { showToast('Target class must be different from active class.', 'warn'); return; }
+      }
+      pushUndo(action === 'move' ? `Promote to ${targetCls}` : 'Mark Passed Out');
+      const srcList = app.studentsByClass[app.activeClass] || [];
+      const moving = srcList.filter((s) => ids.has(s.id));
+      app.studentsByClass[app.activeClass] = srcList.filter((s) => !ids.has(s.id));
+      if (action === 'move') {
+        if (!app.studentsByClass[targetCls]) app.studentsByClass[targetCls] = [];
+        app.studentsByClass[targetCls].push(...moving);
+        app.activeClass = targetCls;
+      }
+      await persistActiveSchoolData();
+      renderAll();
+      closeModal('modalPromote');
+      logActivity(action === 'move' ? 'Promote Class' : 'Passed Out', `${moving.length} student(s) ${action === 'move' ? '→ ' + targetCls : 'removed'}`);
+      showToast(action === 'move'
+        ? `Promoted ${moving.length} student(s) to ${targetCls} with photos intact!`
+        : `Marked ${moving.length} student(s) as Passed Out.`, 'success');
+    });
+
+    // 5. Students Photo Directory PDF (A4 Portrait, 7/page, SRI-verified jsPDF + Framed Photos)
+    async function exportStudentsDirectoryPdf() {
+      const sch = getActiveSchool();
+      const list = getActiveStudents();
+      if (!sch || !list.length) { showToast('No students in active class.', 'warn'); return; }
+      try {
+        showToast('Generating Students Photo Directory PDF...', 'info');
+        await ensureJsPDF();
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        const perPage = 7;
+        const totalPages = Math.ceil(list.length / perPage);
+        const priRgb = _hexToRgb(sch.idSettings?.primaryColor || '#1e3a8a');
+
+        for (let p = 0; p < totalPages; p++) {
+          if (p > 0) pdf.addPage();
+          pdf.setFillColor(priRgb[0], priRgb[1], priRgb[2]);
+          pdf.rect(10, 8, 190, 16, 'F');
+          pdf.setTextColor(255, 255, 255);
+          pdf.setFont('helvetica', 'bold');
+          pdf.setFontSize(12);
+          pdf.text(String(sch.name || 'SCHOOL DIRECTORY').slice(0, 65), 14, 15);
+          pdf.setFont('helvetica', 'normal');
+          pdf.setFontSize(9);
+          pdf.text(`STUDENTS PHOTO DIRECTORY · ${app.activeClass} · Session ${sch.session || ''} · Page ${p + 1}/${totalPages}`, 14, 21);
+
+          const chunk = list.slice(p * perPage, (p + 1) * perPage);
+          for (let idx = 0; idx < chunk.length; idx++) {
+            const st = chunk[idx];
+            const y = 28 + idx * 36.5;
+            pdf.setDrawColor(203, 213, 225);
+            pdf.setFillColor(248, 250, 252);
+            pdf.roundedRect(10, y, 190, 34, 2, 2, 'FD');
+
+            const phUrl = getPhotoUrl(photoKeyStudent(sch.id, st.id));
+            pdf.setDrawColor(148, 163, 184);
+            pdf.rect(13, y + 4, 22, 26);
+            if (phUrl) {
+              try {
+                const framed = await _renderFramedPhotoDataUrl(phUrl, st.photoPosX ?? 50, st.photoPosY ?? 12, st.photoZoom ?? 1, 220, 260);
+                if (framed) pdf.addImage(framed, 'JPEG', 13.3, y + 4.3, 21.4, 25.4);
+              } catch (e) {}
+            } else {
+              pdf.setTextColor(148, 163, 184);
+              pdf.setFontSize(7);
+              pdf.text('NO PHOTO', 17.5, y + 18);
+            }
+
+            pdf.setTextColor(15, 23, 42);
+            pdf.setFont('helvetica', 'bold');
+            pdf.setFontSize(10.5);
+            pdf.text(`Roll ${st.roll || '-'} · ${String(st.name || '').slice(0, 42)}`, 39, y + 9);
+            pdf.setFont('helvetica', 'normal');
+            pdf.setFontSize(8.5);
+            pdf.text(`Father: ${st.father || '-'}   |   Mother: ${st.mother || '-'}`, 39, y + 15.5);
+            pdf.text(`Mobile: ${st.mobile || '-'}   |   DOB: ${st.dob || '-'}   |   Blood: ${st.blood || '-'}`, 39, y + 21.5);
+            pdf.text(`SR No: ${st.sr || '-'}   |   NIC/PEN: ${st.nic || '-'}`, 39, y + 27.5);
+            if (st.address) {
+              pdf.setTextColor(71, 85, 105);
+              pdf.setFontSize(7.5);
+              pdf.text(`Addr: ${String(st.address).slice(0, 88)}`, 39, y + 32);
+            }
+          }
+        }
+        const safeCls = String(app.activeClass || 'Class').replace(/[^a-z0-9]+/gi, '_');
+        pdf.save(`Students_Directory_${safeCls}.pdf`);
+        logActivity('Export Directory PDF', `${app.activeClass} (${list.length} students)`);
+        closeModal('modalExport');
+        showToast(`Students Directory PDF downloaded (${list.length} students)!`, 'success');
+      } catch (e) {
+        showToast('Directory PDF failed: ' + e.message, 'error');
+      }
+    }
+    document.getElementById('btnExportDirectoryPdf')?.addEventListener('click', exportStudentsDirectoryPdf);
+
+    // 6. Live Photo Proof Sheet PNG (12 students/A4 sheet, respects photoZoom/PosX/PosY)
+    let _proofPage = 0, _proofDataUrl = '';
+    function loadImgAsync(src) {
+      return new Promise((res) => {
+        if (!src) return res(null);
+        const im = new Image();
+        im.onload = () => res(im);
+        im.onerror = () => res(null);
+        im.src = src;
+      });
+    }
+    async function renderProofSheetPage(pageIdx = 0) {
+      const sch = getActiveSchool();
+      const list = getActiveStudents();
+      if (!sch || !list.length) { showToast('No students in active class.', 'warn'); return; }
+      const perPage = 12;
+      const totalPages = Math.max(1, Math.ceil(list.length / perPage));
+      _proofPage = Math.max(0, Math.min(pageIdx, totalPages - 1));
+      document.getElementById('proofPageLabel').textContent = `Page ${_proofPage + 1} / ${totalPages}`;
+      document.getElementById('btnProofPrev').disabled = _proofPage === 0;
+      document.getElementById('btnProofNext').disabled = _proofPage >= totalPages - 1;
+
+      const W = 1240, H = 1754;
+      const cv = document.createElement('canvas');
+      cv.width = W; cv.height = H;
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = sch.idSettings?.primaryColor || '#1e3a8a';
+      ctx.fillRect(0, 0, W, 118);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 34px system-ui, Arial, sans-serif';
+      ctx.fillText(String(sch.name || 'PHOTO PROOF SHEET').slice(0, 48), 36, 56);
+      ctx.font = '600 22px system-ui, Arial, sans-serif';
+      ctx.fillStyle = '#e0f2fe';
+      ctx.fillText(`PHOTO PROOF SHEET · ${app.activeClass} · Session ${sch.session || ''} · Page ${_proofPage + 1}/${totalPages}`, 36, 94);
+
+      const chunk = list.slice(_proofPage * perPage, (_proofPage + 1) * perPage);
+      const cols = 3, cardW = 376, cardH = 368, gapX = 20, gapY = 22, startX = 36, startY = 146;
+
+      for (let i = 0; i < chunk.length; i++) {
+        const st = chunk[i];
+        const col = i % cols, row = Math.floor(i / cols);
+        const x = startX + col * (cardW + gapX);
+        const y = startY + row * (cardH + gapY);
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 2;
+        ctx.fillRect(x, y, cardW, cardH);
+        ctx.strokeRect(x, y, cardW, cardH);
+
+        const px = x + 16, py = y + 16, pw = 144, ph = 176;
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(px, py, pw, ph);
+        const phUrl = getPhotoUrl(photoKeyStudent(sch.id, st.id));
+        if (phUrl) {
+          const framedUrl = await _renderFramedPhotoDataUrl(phUrl, st.photoPosX ?? 50, st.photoPosY ?? 12, st.photoZoom ?? 1, pw * 2, ph * 2);
+          const im = await loadImgAsync(framedUrl || phUrl);
+          if (im) ctx.drawImage(im, px, py, pw, ph);
+        } else {
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = 'bold 18px system-ui, Arial, sans-serif';
+          ctx.fillText('NO PHOTO', px + 26, py + 94);
+        }
+        ctx.strokeStyle = '#94a3b8';
+        ctx.strokeRect(px, py, pw, ph);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 20px system-ui, Arial, sans-serif';
+        ctx.fillText(`Roll: ${st.roll || '-'}`, x + 174, y + 44);
+        ctx.font = '600 17px system-ui, Arial, sans-serif';
+        ctx.fillStyle = '#334155';
+        ctx.fillText(`SR: ${st.sr || '-'}`, x + 174, y + 76);
+        ctx.fillText(`DOB: ${st.dob || '-'}`, x + 174, y + 108);
+        ctx.fillText(`Blood: ${st.blood || '-'}`, x + 174, y + 140);
+        ctx.fillStyle = phUrl ? '#16a34a' : '#dc2626';
+        ctx.font = 'bold 16px system-ui, Arial, sans-serif';
+        ctx.fillText(phUrl ? '✓ PHOTO OK' : '✕ NO PHOTO', x + 174, y + 178);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 21px system-ui, Arial, sans-serif';
+        ctx.fillText(String(st.name || '-').slice(0, 26), x + 16, y + 226);
+        ctx.fillStyle = '#475569';
+        ctx.font = '18px system-ui, Arial, sans-serif';
+        ctx.fillText(`F: ${String(st.father || '-').slice(0, 28)}`, x + 16, y + 258);
+        ctx.fillText(`M: ${String(st.mother || '-').slice(0, 28)}`, x + 16, y + 286);
+        ctx.fillText(`Mob: ${st.mobile || '-'}`, x + 16, y + 314);
+        ctx.font = '15px system-ui, Arial, sans-serif';
+        ctx.fillStyle = '#64748b';
+        ctx.fillText(String(st.address || '').slice(0, 36), x + 16, y + 344);
+      }
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '16px system-ui, Arial, sans-serif';
+      ctx.fillText('Verify all names, spellings, roll numbers & photos before PVC printing.', 36, H - 24);
+
+      _proofDataUrl = cv.toDataURL('image/png');
+      document.getElementById('proofSheetImg').src = _proofDataUrl;
+    }
+    document.getElementById('btnOpenProofSheet')?.addEventListener('click', async () => {
+      closeModal('modalExport');
+      await renderProofSheetPage(0);
+      openModal('modalProofSheet');
+    });
+    document.getElementById('btnProofPrev')?.addEventListener('click', () => renderProofSheetPage(_proofPage - 1));
+    document.getElementById('btnProofNext')?.addEventListener('click', () => renderProofSheetPage(_proofPage + 1));
+    document.getElementById('btnProofDownloadPng')?.addEventListener('click', () => {
+      if (!_proofDataUrl) return;
+      const a = document.createElement('a');
+      a.href = _proofDataUrl;
+      a.download = `ProofSheet_${String(app.activeClass || 'Class').replace(/[^a-z0-9]+/gi, '_')}_P${_proofPage + 1}.png`;
+      a.click();
+      logActivity('Download Proof Sheet', `${app.activeClass} Page ${_proofPage + 1}`);
+      showToast('Photo Proof Sheet PNG downloaded!', 'success');
+    });
+    document.getElementById('btnProofShareWa')?.addEventListener('click', async () => {
+      if (!_proofDataUrl) return;
+      const fname = `ProofSheet_${String(app.activeClass || 'Class').replace(/[^a-z0-9]+/gi, '_')}_P${_proofPage + 1}.png`;
+      try {
+        const blob = await (await fetch(_proofDataUrl)).blob();
+        const file = new File([blob], fname, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: `Photo Proof Sheet — ${app.activeClass}`, text: `Please verify student names & photos for ${app.activeClass} (Page ${_proofPage + 1}).` });
+          return;
+        }
+      } catch (e) {}
+      openWaPreview('', `Please verify the Photo Proof Sheet for ${app.activeClass} (Page ${_proofPage + 1}). Sheet PNG has been saved — please attach it here.`, 'Share Proof Sheet');
+    });
+
+    // 7. Smart Photo & PDF Register OCR Scanner (SRI PDF.js + SRI Tesseract.js + Crop/Rotate + Smart Review)
+    const OCR_PDF_JS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    const OCR_PDF_SRI = 'sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e';
+    const OCR_PDF_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const OCR_TESS_JS = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+    const OCR_TESS_SRI = 'sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F';
+    const _ocrState = { img: null, rot: 0, rows: [], skipped: [] };
+
+    function __ocrFixDigits(str) {
+      const devMap = { '०':'0','१':'1','२':'2','३':'3','४':'4','५':'5','६':'6','७':'7','८':'8','९':'9' };
+      return String(str || '')
+        .replace(/[०-९]/g, (c) => devMap[c] || c)
+        .replace(/[OoQD]/g, '0')
+        .replace(/[Il|!]/g, '1')
+        .replace(/[Zz]/g, '2')
+        .replace(/[Ss]/g, '5')
+        .replace(/[Bb]/g, '8');
+    }
+    function __ocrFlat(ctx, w, h) {
+      const id = ctx.getImageData(0, 0, w, h);
+      const d = id.data;
+      let min = 255, max = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        if (g < min) min = g;
+        if (g > max) max = g;
+      }
+      const span = Math.max(1, max - min);
+      for (let i = 0; i < d.length; i += 4) {
+        let g = ((0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2] - min) / span) * 255;
+        g = g < 155 ? Math.max(0, g * 0.72) : Math.min(255, g * 1.12);
+        d[i] = d[i + 1] = d[i + 2] = g;
+      }
+      ctx.putImageData(id, 0, 0);
+    }
+    function __ocrSharpen(ctx, w, h) {
+      const src = ctx.getImageData(0, 0, w, h);
+      const out = ctx.createImageData(w, h);
+      const s = src.data, o = out.data;
+      for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+          const i = (y * w + x) * 4;
+          const v = 5 * s[i] - s[i - 4] - s[i + 4] - s[i - w * 4] - s[i + w * 4];
+          const c = Math.max(0, Math.min(255, v));
+          o[i] = o[i + 1] = o[i + 2] = c;
+          o[i + 3] = 255;
+        }
+      }
+      ctx.putImageData(out, 0, 0);
+    }
+    function __ocrParseLines(rawText) {
+      const lines = String(rawText || '').split(/\r?\n/).map((l) => l.trim()).filter((l) => l.length >= 3);
+      const rows = [], skipped = [];
+      for (const line of lines) {
+        const mobMatch = __ocrFixDigits(line).match(/(?:\+?91[\s-]*)?([6-9]\d{9})/);
+        const mobile = mobMatch ? mobMatch[1] : '';
+        const dobMatch = __ocrFixDigits(line).match(/\b(\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4})\b/);
+        const dob = dobMatch ? dobMatch[1] : '';
+        const rollMatch = line.match(/^\s*(\d{1,4})[\.)\s-]+/);
+        const roll = rollMatch ? rollMatch[1] : '';
+        let cleaned = line
+          .replace(/^\s*\d{1,4}[\.)\s-]+/, '')
+          .replace(/(?:\+?91[\s-]*)?[6-9]\d{9}/g, '')
+          .replace(/\b\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}\b/g, '')
+          .replace(/[|]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+        const parts = cleaned.split(/\s*(?:S\/O|D\/O|C\/O|FATHER|F\s*:|\/|,|\t|-{2,})\s*/i).map((x) => x.trim()).filter(Boolean);
+        const name = normUpper(parts[0] || '');
+        const father = normUpper(parts[1] || '');
+        const srMatch = line.match(/\bSR[\s.:-]*(\d{2,6})\b/i);
+        const sr = srMatch ? srMatch[1] : '';
+        if (!name || name.length < 2 || /^(S\.?\s*NO|SR\.?\s*NO|ROLL\s*NO|STUDENT\s*NAME|FATHER\s*NAME|MOBILE\b|HEADER\b)/i.test(line)) { skipped.push(line); continue; }
+        if (!mobile && name.split(' ').length < 2) { skipped.push(line); continue; }
+        rows.push({ checked: true, roll, name, father, mobile, sr, dob, lowConf: !mobile || !father });
+      }
+      return { rows, skipped };
+    }
+    function drawOcrPreviewCanvas() {
+      const cv = document.getElementById('ocrCropCanvas');
+      if (!cv || !_ocrState.img) return;
+      const im = _ocrState.img;
+      const rot = _ocrState.rot % 360;
+      const rw = (rot === 90 || rot === 270) ? im.height : im.width;
+      const rh = (rot === 90 || rot === 270) ? im.width : im.height;
+      const scale = Math.min(1, 720 / Math.max(rw, rh));
+      cv.width = Math.round(rw * scale);
+      cv.height = Math.round(rh * scale);
+      const ctx = cv.getContext('2d');
+      ctx.save();
+      ctx.translate(cv.width / 2, cv.height / 2);
+      ctx.rotate((rot * Math.PI) / 180);
+      ctx.drawImage(im, -im.width * scale / 2, -im.height * scale / 2, im.width * scale, im.height * scale);
+      ctx.restore();
+      const ct = Number(document.getElementById('ocrCutTop').value) / 100;
+      const cb = Number(document.getElementById('ocrCutBottom').value) / 100;
+      const cl = Number(document.getElementById('ocrCutLeft').value) / 100;
+      const cr = Number(document.getElementById('ocrCutRight').value) / 100;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.52)';
+      ctx.fillRect(0, 0, cv.width, cv.height * ct);
+      ctx.fillRect(0, cv.height * (1 - cb), cv.width, cv.height * cb);
+      ctx.fillRect(0, cv.height * ct, cv.width * cl, cv.height * (1 - ct - cb));
+      ctx.fillRect(cv.width * (1 - cr), cv.height * ct, cv.width * cr, cv.height * (1 - ct - cb));
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(cv.width * cl, cv.height * ct, cv.width * (1 - cl - cr), cv.height * (1 - ct - cb));
+    }
+    function buildCroppedOcrCanvas() {
+      const im = _ocrState.img;
+      const rot = _ocrState.rot % 360;
+      const rw = (rot === 90 || rot === 270) ? im.height : im.width;
+      const rh = (rot === 90 || rot === 270) ? im.width : im.height;
+      const full = document.createElement('canvas');
+      full.width = rw; full.height = rh;
+      const fctx = full.getContext('2d');
+      fctx.translate(rw / 2, rh / 2);
+      fctx.rotate((rot * Math.PI) / 180);
+      fctx.drawImage(im, -im.width / 2, -im.height / 2);
+      const ct = Number(document.getElementById('ocrCutTop').value) / 100;
+      const cb = Number(document.getElementById('ocrCutBottom').value) / 100;
+      const cl = Number(document.getElementById('ocrCutLeft').value) / 100;
+      const cr = Number(document.getElementById('ocrCutRight').value) / 100;
+      const sx = Math.round(rw * cl), sy = Math.round(rh * ct);
+      const sw = Math.max(20, Math.round(rw * (1 - cl - cr)));
+      const sh = Math.max(20, Math.round(rh * (1 - ct - cb)));
+      const out = document.createElement('canvas');
+      out.width = sw; out.height = sh;
+      const octx = out.getContext('2d');
+      octx.drawImage(full, sx, sy, sw, sh, 0, 0, sw, sh);
+      __ocrFlat(octx, sw, sh);
+      __ocrSharpen(octx, sw, sh);
+      return out;
+    }
+    function renderOcrReviewModal() {
+      document.getElementById('ocrTargetClassLabel').textContent = app.activeClass;
+      const tbody = document.getElementById('ocrReviewTbody');
+      tbody.innerHTML = _ocrState.rows.map((r, i) => `
+        <tr class="ocr-review-row ${r.lowConf ? 'low-conf' : ''}">
+          <td><input type="checkbox" ${r.checked ? 'checked' : ''} onchange="_ocrUpdateField(${i}, 'checked', this.checked)" /></td>
+          <td><input class="input" style="padding:4px 6px;" value="${escHtml(r.roll)}" onchange="_ocrUpdateField(${i}, 'roll', this.value)" /></td>
+          <td><input class="input" style="padding:4px 6px;" value="${escHtml(r.name)}" onchange="_ocrUpdateField(${i}, 'name', normUpper(this.value))" /></td>
+          <td><input class="input" style="padding:4px 6px;" value="${escHtml(r.father)}" onchange="_ocrUpdateField(${i}, 'father', normUpper(this.value))" /></td>
+          <td><input class="input" style="padding:4px 6px;" value="${escHtml(r.mobile)}" onchange="_ocrUpdateField(${i}, 'mobile', this.value)" /></td>
+          <td><input class="input" style="padding:4px 6px;" value="${escHtml(r.sr)}" onchange="_ocrUpdateField(${i}, 'sr', this.value)" /></td>
+          <td><input class="input" style="padding:4px 6px;" value="${escHtml(r.dob)}" onchange="_ocrUpdateField(${i}, 'dob', this.value)" /></td>
+        </tr>
+      `).join('') || `<tr><td colspan="7"><div class="empty-state">No structured student rows detected. Check skipped lines below.</div></td></tr>`;
+      const skipWrap = document.getElementById('ocrSkippedWrap');
+      const skipList = document.getElementById('ocrSkippedList');
+      if (_ocrState.skipped.length) {
+        skipWrap.style.display = 'block';
+        skipList.innerHTML = _ocrState.skipped.map((line, i) => `
+          <div class="promote-item" style="justify-content:space-between;">
+            <span style="font-family:monospace;font-size:11.5px;">${escHtml(line)}</span>
+            <button class="btn btn-xs btn-soft" onclick="_ocrRescueSkipped(${i})">+ Add</button>
+          </div>
+        `).join('');
+      } else {
+        skipWrap.style.display = 'none';
+      }
+    }
+    window._ocrUpdateField = (idx, key, val) => { if (_ocrState.rows[idx]) _ocrState.rows[idx][key] = val; };
+    window._ocrRescueSkipped = (idx) => {
+      const line = _ocrState.skipped.splice(idx, 1)[0];
+      if (!line) return;
+      _ocrState.rows.push({ checked: true, roll: '', name: normUpper(line), father: '', mobile: '', sr: '', dob: '', lowConf: true });
+      renderOcrReviewModal();
+    };
+    document.getElementById('btnOcrScan')?.addEventListener('click', () => openModal('modalOcrCrop'));
+    document.getElementById('ocrFileInput')?.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (!file) return;
+      const lbl = document.getElementById('ocrStatusLabel');
+      try {
+        if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+          lbl.textContent = 'Loading PDF page 1...';
+          if (!window.pdfjsLib) {
+            await loadScript(OCR_PDF_JS, OCR_PDF_SRI);
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = OCR_PDF_WORKER;
+          }
+          const pdf = await window.pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+          const page = await pdf.getPage(1);
+          const vp = page.getViewport({ scale: 2 });
+          const c = document.createElement('canvas');
+          c.width = vp.width; c.height = vp.height;
+          await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+          _ocrState.img = await loadImgAsync(c.toDataURL('image/png'));
+        } else {
+          const url = URL.createObjectURL(file);
+          _ocrState.img = await loadImgAsync(url);
+          URL.revokeObjectURL(url);
+        }
+        _ocrState.rot = 0;
+        ['ocrCutTop', 'ocrCutBottom', 'ocrCutLeft', 'ocrCutRight'].forEach((id) => { document.getElementById(id).value = 0; });
+        drawOcrPreviewCanvas();
+        document.getElementById('btnStartOcrScan').disabled = false;
+        lbl.textContent = `Loaded: ${file.name}. Adjust crop/rotate then click Scan.`;
+      } catch (err) {
+        lbl.textContent = 'Failed to load file: ' + err.message;
+      }
+    });
+    document.getElementById('btnOcrRotate')?.addEventListener('click', () => { if (!_ocrState.img) return; _ocrState.rot = (_ocrState.rot + 90) % 360; drawOcrPreviewCanvas(); });
+    document.getElementById('btnOcrResetCrop')?.addEventListener('click', () => {
+      _ocrState.rot = 0;
+      ['ocrCutTop', 'ocrCutBottom', 'ocrCutLeft', 'ocrCutRight'].forEach((id) => { document.getElementById(id).value = 0; });
+      drawOcrPreviewCanvas();
+    });
+    ['ocrCutTop', 'ocrCutBottom', 'ocrCutLeft', 'ocrCutRight'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('input', drawOcrPreviewCanvas);
+    });
+    document.getElementById('btnStartOcrScan')?.addEventListener('click', async () => {
+      if (!_ocrState.img) return;
+      const pWrap = document.getElementById('ocrProgressWrap');
+      const pTxt = document.getElementById('ocrProgressText');
+      const pBar = document.getElementById('ocrProgressBar');
+      pWrap.style.display = 'block';
+      pTxt.textContent = 'Loading Tesseract OCR engine...';
+      pBar.style.width = '15%';
+      try {
+        if (!window.Tesseract) await loadScript(OCR_TESS_JS, OCR_TESS_SRI);
+        const cropped = buildCroppedOcrCanvas();
+        pTxt.textContent = 'Recognizing register text...';
+        pBar.style.width = '40%';
+        const res = await window.Tesseract.recognize(cropped, 'eng', {
+          logger: (m) => {
+            if (m && typeof m.progress === 'number') {
+              pBar.style.width = Math.round(40 + m.progress * 58) + '%';
+              pTxt.textContent = `${m.status || 'Scanning'} (${Math.round(m.progress * 100)}%)`;
+            }
+          }
+        });
+        const parsed = __ocrParseLines(res?.data?.text || '');
+        _ocrState.rows = parsed.rows;
+        _ocrState.skipped = parsed.skipped;
+        pWrap.style.display = 'none';
+        closeModal('modalOcrCrop');
+        renderOcrReviewModal();
+        openModal('modalOcrReview');
+      } catch (err) {
+        pWrap.style.display = 'none';
+        showToast('OCR Scan failed: ' + err.message, 'error');
+      }
+    });
+    document.getElementById('ocrCheckAll')?.addEventListener('change', (e) => {
+      _ocrState.rows.forEach((r) => { r.checked = e.target.checked; });
+      renderOcrReviewModal();
+    });
+    document.getElementById('btnImportOcrRows')?.addEventListener('click', async () => {
+      const selected = _ocrState.rows.filter((r) => r.checked && normUpper(r.name));
+      if (!selected.length) { showToast('No valid rows selected.', 'warn'); return; }
+      pushUndo('OCR Register Import');
+      const target = app.studentsByClass[app.activeClass] || (app.studentsByClass[app.activeClass] = []);
+      for (const r of selected) {
+        target.push({
+          id: uid('st'),
+          roll: String(r.roll || '').trim(),
+          name: normUpper(r.name),
+          father: normUpper(r.father),
+          mother: '',
+          dob: String(r.dob || '').trim(),
+          blood: '',
+          sr: String(r.sr || '').trim(),
+          nic: '',
+          mobile: String(r.mobile || '').replace(/[^\d+]/g, ''),
+          emergency: '',
+          address: '',
+          photoZoom: 1, photoPosX: 50, photoPosY: 12
+        });
+      }
+      await persistActiveSchoolData();
+      renderAll();
+      closeModal('modalOcrReview');
+      logActivity('OCR Import', `Imported ${selected.length} student(s) into ${app.activeClass}`);
+      showToast(`Imported ${selected.length} student(s) from Register OCR!`, 'success');
+    });
+
+    window.openWaPreview = openWaPreview;
+    window.updatePromoteSelectedCount = updatePromoteSelectedCount;
+    window.__IDCARD_V7__ = { applyDarkMode, logActivity, renderAuditLog, formatTelHref, openWaPreview, computeAutoRollPlan, renderProofSheetPage, exportStudentsDirectoryPdf, __ocrFixDigits, __ocrParseLines };
 
     bootApp();
   </script>
