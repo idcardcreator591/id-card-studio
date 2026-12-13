@@ -1,6 +1,6 @@
-// Multi-School ID Card Studio Pro — Offline-First Service Worker (2026.12.13-v7)
+// Multi-School ID Card Studio Pro — Offline-First Service Worker (2026.12.13-v14)
 // Independent GitHub Pages & Firebase ready (zero hardcoded school branding)
-const APP_VERSION = '2026.12.13-v7';
+const APP_VERSION = '2026.12.13-v14';
 const CACHE_PREFIX = 'idcard-studio-pwa-';
 const CACHE_NAME = `${CACHE_PREFIX}${APP_VERSION}`;
 const LIB_CACHE = 'idcard-studio-libs-v1';
@@ -144,7 +144,7 @@ self.addEventListener('fetch', (event) => {
           : url.pathname;
         const isNav = req.mode === 'navigate' || relPath === '' || relPath === '/' || relPath === '/index.html';
         const cacheKey = isNav ? './index.html' : req;
-        const cached = (await cache.match(cacheKey)) || (await cache.match(req));
+        const cached = (await cache.match(cacheKey, { ignoreSearch: true })) || (await cache.match(req, { ignoreSearch: true }));
 
         const networkPromise = fetchWithTimeout(req, isNav ? NAV_TIMEOUT_MS : 5000)
           .then((res) => {

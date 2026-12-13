@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1e3a8a" id="metaThemeColor" />
-  <meta name="app-version" content="2026.12.13-v7" />
-  <meta name="description" content="ID Card Studio Pro — Offline-First Multi-School CR80 ID Card Maker PWA with 14 Templates, Smart Face-Fit, Duplex A4 PDF & Batch PNG ZIP Export." />
+  <meta name="app-version" content="2026.12.13-v14" />
+  <meta name="description" content="ID Card Studio Pro — Offline-First Multi-School CR80 ID Card Maker PWA with 19 Templates, Smart Face-Fit, Duplex A4 PDF & Batch PNG ZIP Export." />
   <title>ID Card Studio Pro</title>
-  <link rel="manifest" href="./manifest.json" />
+  <link rel="manifest" href="./manifest.json?v=13" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdn.sheetjs.com https://unpkg.com https://cdnjs.cloudflare.com blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://cdn.jsdelivr.net https://cdn.sheetjs.com https://unpkg.com https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com https://tessdata.projectnaptha.com data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=13" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=13" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -945,6 +945,643 @@
     .promote-list { max-height: 240px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; padding: 6px; background: var(--surface-2); }
     .promote-item { display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-bottom: 1px solid var(--border); font-size: 12.5px; }
     .promote-item:last-child { border-bottom: none; }
+
+    /* ==================== v8 AURORA GLASS STUDIO DESIGN & MICRO-ANIMATIONS ==================== */
+    :root {
+      --studio-indigo: #312e81;
+      --studio-cyan: #06b6d4;
+      --studio-amber: #f59e0b;
+      --bg: #eef2ff;
+      --surface: rgba(255, 255, 255, 0.94);
+      --surface-2: #f8fafc;
+      --border: rgba(99, 102, 241, 0.16);
+      --radius: 16px;
+      --shadow: 0 8px 28px -6px rgba(30, 27, 75, 0.09), 0 2px 6px rgba(15, 23, 42, 0.04);
+      --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 12% 0%, rgba(99, 102, 241, 0.12), transparent 42%),
+        radial-gradient(circle at 88% 8%, rgba(6, 182, 212, 0.11), transparent 38%),
+        var(--bg);
+      background-attachment: fixed;
+      transition: background-color 0.28s ease, color 0.25s ease;
+    }
+
+    body.dark-mode {
+      --bg: #0b1120;
+      --surface: rgba(21, 30, 50, 0.92);
+      --surface-2: #0f172a;
+      --border: rgba(148, 163, 184, 0.18);
+      background:
+        radial-gradient(circle at 10% 0%, rgba(79, 70, 229, 0.22), transparent 45%),
+        radial-gradient(circle at 90% 10%, rgba(6, 182, 212, 0.14), transparent 40%),
+        #0b1120;
+      background-attachment: fixed;
+    }
+
+    /* Keep CR80 ID cards strictly crisp light even in dark mode */
+    body.dark-mode .cr80-card {
+      background: #ffffff !important;
+      color: #0f172a !important;
+    }
+
+    /* Animated Aurora Header */
+    @keyframes headerAurora {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .app-header {
+      background: linear-gradient(120deg, #1e1b4b 0%, var(--primary) 42%, #0369a1 76%, #0e7490 100%) !important;
+      background-size: 220% 220% !important;
+      animation: headerAurora 16s ease infinite;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 8px 26px -6px rgba(15, 23, 42, 0.35);
+    }
+    .brand-logo {
+      width: 40px !important;
+      height: 40px !important;
+      border-radius: 12px !important;
+      padding: 0 !important;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.16) !important;
+      border: 1.5px solid rgba(255, 255, 255, 0.32);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+      transition: transform 0.3s var(--ease-spring);
+    }
+    .brand-logo:hover { transform: scale(1.07) rotate(-2deg); }
+    .brand-logo img, .studio-png-icon {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .v8-pill {
+      background: linear-gradient(135deg, #f59e0b, #fbbf24) !important;
+      color: #1e1b4b !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.3px;
+      padding: 2px 8px !important;
+      border-radius: 999px !important;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
+    }
+    .hdr-btn {
+      background: rgba(255, 255, 255, 0.13) !important;
+      border: 1px solid rgba(255, 255, 255, 0.22) !important;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-radius: 10px !important;
+      transition: transform 0.2s var(--ease-spring), background-color 0.2s ease, box-shadow 0.2s ease !important;
+    }
+    .hdr-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.24) !important;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    }
+    .hdr-btn:active:not(:disabled) { transform: scale(0.95); }
+
+    /* Custom Animated Floating Pill Segmented Tab Dock */
+    .studio-tab-dock {
+      background: rgba(255, 255, 255, 0.78) !important;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border) !important;
+      box-shadow: 0 4px 18px rgba(30, 27, 75, 0.05);
+      padding: 8px 0 !important;
+    }
+    body.dark-mode .studio-tab-dock {
+      background: rgba(15, 23, 42, 0.82) !important;
+    }
+    .studio-segmented {
+      position: relative;
+      display: inline-flex !important;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 14px;
+      background: rgba(99, 102, 241, 0.09);
+      border: 1px solid rgba(99, 102, 241, 0.16);
+    }
+    body.dark-mode .studio-segmented {
+      background: rgba(30, 41, 59, 0.9);
+      border-color: rgba(148, 163, 184, 0.2);
+    }
+    .studio-segmented .tab-slider {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      height: calc(100% - 8px);
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary) 0%, #0284c7 100%);
+      box-shadow: 0 4px 14px -2px rgba(30, 58, 138, 0.45);
+      transition: transform 0.32s var(--ease-spring), width 0.32s var(--ease-spring);
+      z-index: 0;
+      pointer-events: none;
+    }
+    .studio-segmented .tab-btn {
+      position: relative;
+      z-index: 1;
+      border: none !important;
+      border-bottom: none !important;
+      background: transparent !important;
+      border-radius: 10px !important;
+      padding: 8px 15px !important;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      transition: color 0.25s ease, transform 0.2s var(--ease-spring);
+      cursor: pointer;
+    }
+    .studio-segmented .tab-btn .tab-ico {
+      display: inline-flex;
+      transition: transform 0.28s var(--ease-spring);
+    }
+    .studio-segmented .tab-btn.active {
+      color: #ffffff !important;
+    }
+    .studio-segmented .tab-btn.active .tab-ico {
+      transform: scale(1.12);
+    }
+    .studio-segmented .tab-btn .tab-badge {
+      background: rgba(99, 102, 241, 0.14);
+      color: var(--primary);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    .studio-segmented .tab-btn.active .tab-badge {
+      background: rgba(255, 255, 255, 0.24) !important;
+      color: #ffffff !important;
+    }
+    .studio-class-pill {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border);
+      padding: 4px 6px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    body.dark-mode .studio-class-pill {
+      background: rgba(30, 41, 59, 0.85);
+    }
+
+    /* Onboarding Floating Hero Icon */
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    .onboard-hero-icon {
+      width: 84px;
+      height: 84px;
+      margin: 0 auto 16px;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 14px 32px -6px rgba(49, 46, 129, 0.42), 0 0 0 4px rgba(99, 102, 241, 0.14);
+      animation: floatSoft 3.6s ease-in-out infinite;
+    }
+    .onboard-hero-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    /* Elevated Studio KPI Cards + Staggered Entrance (5-Card Support) */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tab-panel.active {
+      animation: fadeSlideUp 0.34s var(--ease-spring) both;
+    }
+    .studio-stats .stat-box {
+      border-radius: 15px !important;
+      border: 1px solid var(--border) !important;
+      box-shadow: var(--shadow);
+      padding: 13px 15px !important;
+      transition: transform 0.24s var(--ease-spring), box-shadow 0.24s ease, border-color 0.24s ease !important;
+      animation: fadeSlideUp 0.4s var(--ease-spring) both;
+    }
+    .studio-stats .stat-box:nth-child(1) { animation-delay: 0.03s; }
+    .studio-stats .stat-box:nth-child(2) { animation-delay: 0.08s; }
+    .studio-stats .stat-box:nth-child(3) { animation-delay: 0.13s; }
+    .studio-stats .stat-box:nth-child(4) { animation-delay: 0.18s; }
+    .studio-stats .stat-box:nth-child(5) { animation-delay: 0.23s; }
+    .studio-stats .stat-box:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 26px -8px rgba(30, 27, 75, 0.16);
+    }
+    .studio-stats .stat-box.active-filter {
+      border-color: var(--primary) !important;
+      box-shadow: 0 0 0 2px rgba(49, 46, 129, 0.18), 0 10px 22px -8px rgba(49, 46, 129, 0.24) !important;
+    }
+    .stat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .studio-stats .stat-ico {
+      width: 34px !important;
+      height: 34px !important;
+      border-radius: 11px !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff !important;
+      flex-shrink: 0;
+      transition: transform 0.28s var(--ease-spring), box-shadow 0.28s ease;
+    }
+    .studio-stats .stat-box:hover .stat-ico {
+      transform: scale(1.12) rotate(-4deg);
+    }
+    .studio-stats .ico-blue {
+      background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%) !important;
+      box-shadow: 0 6px 14px -3px rgba(59, 130, 246, 0.52);
+    }
+    .studio-stats .ico-green {
+      background: linear-gradient(135deg, #059669 0%, #22c55e 100%) !important;
+      box-shadow: 0 6px 14px -3px rgba(22, 163, 74, 0.5);
+    }
+    .studio-stats .ico-red {
+      background: linear-gradient(135deg, #e11d48 0%, #f97316 100%) !important;
+      box-shadow: 0 6px 14px -3px rgba(225, 29, 72, 0.48);
+    }
+    .studio-stats .ico-amber {
+      background: linear-gradient(135deg, #d97706 0%, #fbbf24 100%) !important;
+      box-shadow: 0 6px 14px -3px rgba(245, 158, 11, 0.52);
+    }
+    .studio-stats .ico-rose {
+      background: linear-gradient(135deg, #be123c 0%, #ec4899 100%) !important;
+      box-shadow: 0 6px 14px -3px rgba(225, 29, 72, 0.5);
+    }
+
+    /* Glossy Gradient Action Pills */
+    .studio-actions .act-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+    }
+    .act-ico {
+      width: 21px;
+      height: 21px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .btn-primary .act-ico { background: rgba(255,255,255,0.22); color: #fff; }
+    .ico-pill-cyan { background: linear-gradient(135deg, #0891b2, #06b6d4); color: #fff; }
+    .ico-pill-indigo { background: linear-gradient(135deg, #4338ca, #6366f1); color: #fff; }
+    .ico-pill-violet { background: linear-gradient(135deg, #7c3aed, #a855f7); color: #fff; }
+    .ico-pill-amber { background: linear-gradient(135deg, #d97706, #f59e0b); color: #fff; }
+    .ico-pill-emerald { background: linear-gradient(135deg, #059669, #10b981); color: #fff; }
+    .ico-pill-sky { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #fff; }
+    .ico-pill-rose { background: linear-gradient(135deg, #e11d48, #f43f5e); color: #fff; }
+
+    /* Frosted Cards, Smooth Buttons & Table Polish */
+    .card, .id-sidebar {
+      border-radius: var(--radius) !important;
+      box-shadow: var(--shadow) !important;
+      border: 1px solid var(--border) !important;
+    }
+    .btn {
+      border-radius: 10px !important;
+      transition: transform 0.18s var(--ease-spring), box-shadow 0.2s ease, background-color 0.2s ease !important;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn:active:not(:disabled) { transform: scale(0.96); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary) 0%, #2563eb 100%) !important;
+      border: none !important;
+      box-shadow: 0 4px 12px -2px rgba(37, 99, 235, 0.35);
+    }
+    .btn-primary:hover:not(:disabled) {
+      box-shadow: 0 7px 18px -3px rgba(37, 99, 235, 0.45);
+    }
+    .btn-accent {
+      background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%) !important;
+      border: none !important;
+    }
+    table.data-table tbody tr { transition: background-color 0.16s ease; }
+    .st-thumb {
+      border-radius: 10px !important;
+      transition: transform 0.22s var(--ease-spring), box-shadow 0.22s ease;
+    }
+    .st-thumb:hover {
+      transform: scale(1.08);
+      box-shadow: 0 4px 12px rgba(30, 27, 75, 0.2);
+    }
+
+    /* 3D Subtle Hover Lift on Real CR80 Preview Slots & Template Buttons (skipped in print) */
+    @media screen {
+      .card-slot {
+        transition: transform 0.26s var(--ease-spring), box-shadow 0.26s ease;
+        animation: fadeSlideUp 0.36s var(--ease-spring) both;
+      }
+      .card-slot:hover {
+        transform: translateY(-4px);
+      }
+      .tpl-btn {
+        transition: transform 0.22s var(--ease-spring), box-shadow 0.22s ease, border-color 0.2s ease !important;
+        border-radius: 10px !important;
+      }
+      .tpl-btn:hover {
+        transform: translateY(-2px) scale(1.02);
+      }
+    }
+
+    /* Spring Modal Entrance + Glass Backdrop */
+    .modal-backdrop {
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    @keyframes modalSpring {
+      from { opacity: 0; transform: scale(0.94) translateY(12px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-backdrop.open .modal-box {
+      border-radius: 18px !important;
+      animation: modalSpring 0.3s var(--ease-spring) both;
+      box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.42);
+    }
+
+    /* Mobile 390x844 Clean Dock Responsiveness */
+    @media (max-width: 640px) {
+      .studio-tab-dock .tab-bar-inner {
+        flex-direction: column;
+        align-items: stretch !important;
+        gap: 8px;
+        padding: 0 10px;
+      }
+      .studio-segmented {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .studio-segmented .tab-btn {
+        flex: 1;
+        justify-content: center;
+        padding: 9px 10px !important;
+        font-size: 13px;
+      }
+      .studio-class-pill {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .studio-class-pill .class-select {
+        flex: 1;
+        min-width: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+
+    /* ==================== v10 PRINT STUDIO & LIVE A4 SHEET PREVIEW ==================== */
+    .print-workspace {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .print-workspace { grid-template-columns: 1fr; }
+    }
+    .a4-preview-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+    .a4-stage-outer {
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+      padding: 14px 8px 20px;
+      background: rgba(15, 23, 42, 0.05);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+    }
+    body.dark-mode .a4-stage-outer { background: rgba(2, 6, 23, 0.45); }
+    .a4-sheet-paper {
+      position: relative;
+      width: 560px;
+      height: 792px;
+      background: #ffffff;
+      box-shadow: 0 18px 46px rgba(15, 23, 42, 0.24), 0 0 0 1px rgba(15, 23, 42, 0.08);
+      border-radius: 4px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    @media (max-width: 640px) {
+      .a4-sheet-paper {
+        transform-origin: top center;
+      }
+    }
+    .a4-card-mount {
+      position: absolute;
+      transform-origin: top left;
+    }
+    .a4-card-mount.has-bleed::before {
+      content: '';
+      position: absolute;
+      inset: -8px;
+      border: 1.5px dashed #ec4899;
+      background: rgba(236, 72, 153, 0.07);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .a4-crop-box {
+      position: absolute;
+      pointer-events: none;
+      border: 1px dashed rgba(100, 116, 139, 0.55);
+      z-index: 10;
+    }
+    .bleed-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(236, 72, 153, 0.12);
+      color: #db2777;
+    }
+    .bg-upload-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+
+    /* ==================== v11 PHONE-GALLERY STYLE CARD & LAYOUT PICKER ==================== */
+    .gal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 10px;
+      padding: 4px 2px 10px;
+    }
+    @media (max-width: 520px) {
+      .gal-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 7px;
+      }
+    }
+    .gal-tile {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--surface-2);
+      border: 2.5px solid transparent;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.18s var(--ease-spring), border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .gal-tile:active { transform: scale(0.94); }
+    .gal-tile.selected {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.24), 0 8px 20px -4px rgba(37, 99, 235, 0.35);
+      transform: scale(0.96);
+    }
+    .gal-thumb {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      background: #e2e8f0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .gal-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: filter 0.18s ease;
+    }
+    .gal-tile.selected .gal-thumb img {
+      filter: brightness(0.92);
+    }
+    .gal-check {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.92);
+      background: rgba(15, 23, 42, 0.38);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+      transition: background 0.18s ease, transform 0.2s var(--ease-spring), border-color 0.18s ease;
+      z-index: 3;
+    }
+    .gal-tile.selected .gal-check {
+      background: #2563eb;
+      border-color: #ffffff;
+      transform: scale(1.1);
+    }
+    .gal-roll-pill {
+      position: absolute;
+      top: 7px;
+      left: 7px;
+      background: rgba(15, 23, 42, 0.72);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      z-index: 3;
+    }
+    .gal-caption {
+      padding: 6px 7px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+    }
+    .gal-name {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .gal-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 2px;
+    }
+    .gal-dot-ok { color: #16a34a; font-weight: 800; }
+    .gal-dot-no { color: #dc2626; font-weight: 800; }
+
+    /* Visual Layout Gallery Grid */
+    .layout-gal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+      gap: 12px;
+      padding: 4px 2px 10px;
+    }
+    .layout-gal-tile {
+      position: relative;
+      border-radius: 14px;
+      padding: 8px;
+      background: var(--surface-2);
+      border: 2.5px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.2s var(--ease-spring), border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .layout-gal-tile:hover {
+      transform: translateY(-2px);
+      border-color: rgba(37, 99, 235, 0.5);
+    }
+    .layout-gal-tile.selected {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22), 0 10px 22px -6px rgba(37, 99, 235, 0.35);
+      background: rgba(37, 99, 235, 0.05);
+    }
+    .layout-mini-stage {
+      position: relative;
+      overflow: hidden;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+      background: #fff;
+      pointer-events: none;
+    }
+    .layout-mini-inner {
+      transform-origin: top left;
+    }
+
   </style>
 </head>
 <body>
@@ -989,13 +1626,13 @@
     <div class="header-inner">
       <div class="brand-group">
         <div class="brand-logo" id="headerSchoolLogo">
-          <img src="./icon-192.png" alt="ID Card Creation" />
+          <img src="./icon-192.png" alt="ID Card Studio Pro" class="studio-png-icon" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><span class="fallback-emblem" style="display:none;width:100%;height:100%;align-items:center;justify-content:center;background:linear-gradient(135deg,#4f46e5,#06b6d4);color:#fff;"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M14 10h4M14 14h4M6.5 16c.8-1.5 4.2-1.5 5 0"/></svg></span>
         </div>
         <div class="brand-text">
           <div class="brand-title" id="headerAppTitle">ID Card Studio Pro</div>
           <div class="brand-sub">
             <span id="headerSchoolSub">Multi-School Edition</span>
-            <span class="version-pill">v7</span>
+            <span class="version-pill v8-pill">v14 Studio</span>
           </div>
         </div>
       </div>
@@ -1031,18 +1668,25 @@
     </div>
   </header>
 
-  <!-- Navigation & Class Bar -->
-  <nav class="tab-bar" id="mainTabBar" style="display:none;">
+  <!-- Navigation & Class Bar (v8 Animated Studio Dock) -->
+  <nav class="tab-bar studio-tab-dock" id="mainTabBar" style="display:none;">
     <div class="tab-bar-inner">
-      <div class="tabs-left">
+      <div class="tabs-left studio-segmented" id="studioTabTrack">
+        <span class="tab-slider" id="studioTabSlider" aria-hidden="true"></span>
         <button class="tab-btn active" data-tab="students" id="tabBtnStudents">
-          Students Details <span class="tab-badge" id="badgeStudentCount">0</span>
+          <span class="tab-ico"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+          <span>Students / Staff</span> <span class="tab-badge" id="badgeStudentCount">0</span>
         </button>
         <button class="tab-btn" data-tab="cards" id="tabBtnCards">
-          ID Cards <span class="tab-badge" id="badgeCardCount">0</span>
+          <span class="tab-ico"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M14 10h4M14 14h4M6.5 16c.8-1.4 4.2-1.4 5 0"/></svg></span>
+          <span>ID Card Design</span> <span class="tab-badge" id="badgeCardCount">0</span>
+        </button>
+        <button class="tab-btn" data-tab="print" id="tabBtnPrint">
+          <span class="tab-ico"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></span>
+          <span>Print &amp; Export</span>
         </button>
       </div>
-      <div class="class-bar">
+      <div class="class-bar studio-class-pill">
         <select id="classSelect" class="class-select" aria-label="Active Class"></select>
         <button class="btn btn-sm" id="btnAddClass" title="Add New Class">+ Class</button>
         <button class="btn btn-sm" id="btnDeleteClass" title="Delete Active Class">Del Class</button>
@@ -1053,12 +1697,12 @@
   <!-- Onboarding Screen (shown when 0 schools exist) -->
   <main class="main-wrap" id="onboardingSection" style="display:none;">
     <div class="onboarding-wrap">
-      <div style="width:72px;height:72px;margin:0 auto 14px;border-radius:18px;overflow:hidden;box-shadow:0 8px 24px rgba(30,58,138,0.28);">
-        <img src="./icon-192.png" alt="ID Card Creation" style="width:100%;height:100%;object-fit:cover;display:block;" />
+      <div class="onboard-hero-icon">
+        <img src="./icon-192.png" alt="ID Card Studio Pro" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><span style="display:none;width:100%;height:100%;align-items:center;justify-content:center;background:linear-gradient(135deg,#4f46e5,#06b6d4);color:#fff;"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M14 10h4M14 14h4M6.5 16c.8-1.5 4.2-1.5 5 0"/></svg></span>
       </div>
       <h1 style="margin:0 0 8px;font-size:22px;font-weight:800;">Welcome to ID Card Studio Pro</h1>
       <p style="margin:0 0 20px;color:var(--text-muted);font-size:14px;line-height:1.5;">
-        100% offline-first Multi-School CR80 ID Card Maker with 14 templates, Smart Auto Face-Fit, Touch Photo Adjust, Batch PNG ZIP, Result Sheet JSON Import &amp; Duplex A4 PDF printing.
+        100% offline-first Multi-School CR80 ID Card Maker with 19 templates, Smart Auto Face-Fit, Touch Photo Adjust, Batch PNG ZIP, Result Sheet JSON Import &amp; Duplex A4 PDF printing.
       </p>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
         <button class="btn btn-primary" id="btnOnboardNewSchool" style="padding:10px 18px;font-size:14px;">+ Create Your First School</button>
@@ -1072,25 +1716,40 @@
   <main class="main-wrap" id="appWorkspace" style="display:none;">
     <!-- TAB 1: STUDENTS DETAILS -->
     <section id="panelStudents" class="tab-panel active">
-      <div class="stats-row" id="studentStatsRow">
+      <div class="stats-row studio-stats" id="studentStatsRow">
         <div class="stat-box active-filter" data-filter="all">
-          <div class="stat-label">Total Students</div>
+          <div class="stat-top">
+            <div class="stat-label">Total Students</div>
+            <span class="stat-ico ico-blue"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+          </div>
           <div class="stat-val" id="statTotal">0</div>
         </div>
         <div class="stat-box" data-filter="ready">
-          <div class="stat-label">Print Ready</div>
+          <div class="stat-top">
+            <div class="stat-label">Print Ready</div>
+            <span class="stat-ico ico-green"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>
+          </div>
           <div class="stat-val ok" id="statReady">0</div>
         </div>
         <div class="stat-box" data-filter="no-photo">
-          <div class="stat-label">Missing Photo</div>
+          <div class="stat-top">
+            <div class="stat-label">Missing Photo</div>
+            <span class="stat-ico ico-red"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
+          </div>
           <div class="stat-val bad" id="statNoPhoto">0</div>
         </div>
         <div class="stat-box" data-filter="incomplete">
-          <div class="stat-label">Missing Details</div>
+          <div class="stat-top">
+            <div class="stat-label">Missing Details</div>
+            <span class="stat-ico ico-amber"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span>
+          </div>
           <div class="stat-val warn" id="statIncomplete">0</div>
         </div>
         <div class="stat-box" data-filter="issues" title="Missing photo, missing father, invalid 10-digit mobile, or duplicate Roll/SR">
-          <div class="stat-label">⚠️ Data Issues</div>
+          <div class="stat-top">
+            <div class="stat-label">Data Issues</div>
+            <span class="stat-ico ico-rose"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
+          </div>
           <div class="stat-val bad" id="statIssues">0</div>
         </div>
       </div>
@@ -1101,15 +1760,39 @@
             <span class="search-icon"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
             <input type="text" id="studentSearchInput" class="input" placeholder="Filter by Name, Roll, SR, Father, Mobile..." />
           </div>
-          <div class="toolbar-group">
-            <button class="btn btn-primary" id="btnAddStudent">+ Add Student</button>
-            <button class="btn btn-soft" id="btnOcrScan" title="Scan Admission Register Photo or PDF via Offline OCR">📷 OCR Scan</button>
-            <button class="btn btn-soft" id="btnBulkPhoto">Bulk Photo Match</button>
-            <button class="btn btn-soft" id="btnAutoFitAllStudents" title="Run Offline Auto Face-Fit on all photos in this class">Auto-Fit Photos</button>
-            <button class="btn btn-soft" id="btnAutoRollModal" title="Auto-assign Roll Numbers alphabetically or fill blanks">🔢 Auto Roll</button>
-            <button class="btn" id="btnPromoteClass" title="Promote selected students to next class or session">🎓 Promote</button>
-            <button class="btn" id="btnImportData">Import</button>
-            <button class="btn" id="btnExportMenu">Export / Proof</button>
+          <div class="toolbar-group studio-actions">
+            <button class="btn btn-primary act-btn" id="btnAddStudent">
+              <span class="act-ico"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+              <span>Add Student</span>
+            </button>
+            <button class="btn btn-soft act-btn" id="btnOcrScan" title="Scan Admission Register Photo or PDF via Offline OCR">
+              <span class="act-ico ico-pill-cyan"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg></span>
+              <span>OCR Scan</span>
+            </button>
+            <button class="btn btn-soft act-btn" id="btnBulkPhoto">
+              <span class="act-ico ico-pill-indigo"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span>
+              <span>Bulk Photos</span>
+            </button>
+            <button class="btn btn-soft act-btn" id="btnAutoFitAllStudents" title="Run Offline Auto Face-Fit on all photos in this class">
+              <span class="act-ico ico-pill-violet"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/></svg></span>
+              <span>Auto-Fit</span>
+            </button>
+            <button class="btn btn-soft act-btn" id="btnAutoRollModal" title="Auto-assign Roll Numbers alphabetically or fill blanks">
+              <span class="act-ico ico-pill-amber"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg></span>
+              <span>Auto Roll</span>
+            </button>
+            <button class="btn act-btn" id="btnPromoteClass" title="Promote selected students to next class or session">
+              <span class="act-ico ico-pill-emerald"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m22 10-10-5L2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></span>
+              <span>Promote</span>
+            </button>
+            <button class="btn act-btn" id="btnImportData">
+              <span class="act-ico ico-pill-sky"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
+              <span>Import</span>
+            </button>
+            <button class="btn act-btn" id="btnExportMenu">
+              <span class="act-ico ico-pill-rose"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span>
+              <span>Export / Proof</span>
+            </button>
           </div>
         </div>
 
@@ -1140,6 +1823,7 @@
         <div class="readiness-top">
           <span id="readinessSummaryText">Card Readiness: 0 / 0 ready to print</span>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-xs btn-primary" id="btnOpenCardGalleryTab2">🖼️ Gallery Select Cards</button>
             <button class="btn btn-xs btn-success" id="btnSelectReadyOnly">Select Ready Only (Has Photo)</button>
             <button class="btn btn-xs" id="btnSelectAllCards">Select All</button>
             <button class="btn btn-xs" id="btnClearCardSelection">Clear</button>
@@ -1168,7 +1852,7 @@
           </div>
 
           <div class="side-section">
-            <div class="side-title"><span>14 CR80 Templates</span><span id="activeTplLabel" style="color:var(--primary);">P1</span></div>
+            <div class="side-title"><span>19 Easy CR80 Layouts</span><div style="display:flex;align-items:center;gap:6px;"><button class="btn btn-xs btn-soft" id="btnOpenLayoutGallery" type="button">🖼️ Gallery</button><span id="activeTplLabel" style="color:var(--primary);">P1</span></div></div>
             <div class="tpl-grid" id="templateGrid"></div>
           </div>
 
@@ -1206,6 +1890,7 @@
               <label class="chk-pill"><input type="checkbox" data-field="showMobile" checked /> Mobile</label>
               <label class="chk-pill"><input type="checkbox" data-field="showAddress" checked /> Address</label>
               <label class="chk-pill"><input type="checkbox" data-field="showQr" checked /> Offline QR</label>
+              <label class="chk-pill"><input type="checkbox" data-field="showBarcode" /> Code-128 Barcode</label>
               <label class="chk-pill"><input type="checkbox" data-field="showSign" checked /> Sign</label>
               <label class="chk-pill"><input type="checkbox" data-field="showWatermark" checked /> Watermark</label>
               <label class="chk-pill"><input type="checkbox" data-field="showSession" checked /> Session</label>
@@ -1213,8 +1898,75 @@
           </div>
 
           <div class="side-section">
-            <div class="side-title"><span>Duplex A4 Print &amp; Export</span></div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;">
+            <div class="side-title"><span>Card Mode (Student / Staff)</span></div>
+            <select id="selCardMode" class="input" style="height:34px;font-size:12.5px;font-weight:700;">
+              <option value="auto">Auto (Staff if Staff/Teachers class)</option>
+              <option value="student">Student ID Card Mode</option>
+              <option value="staff">Staff / Teacher ID Card Mode</option>
+            </select>
+          </div>
+
+          <div class="side-section">
+            <div class="side-title"><span>Custom Background (Canva / Corel)</span></div>
+            <div class="bg-upload-row">
+              <label class="btn btn-soft btn-sm" style="flex:1;cursor:pointer;justify-content:center;">
+                🖼️ Upload Front BG
+                <input type="file" id="inpCustomFrontBg" accept="image/*" style="display:none;" />
+              </label>
+              <button class="btn btn-xs" id="btnClearFrontBg" title="Remove Custom Front Background">✕</button>
+            </div>
+            <div class="bg-upload-row">
+              <label class="btn btn-soft btn-sm" style="flex:1;cursor:pointer;justify-content:center;">
+                🖼️ Upload Back BG
+                <input type="file" id="inpCustomBackBg" accept="image/*" style="display:none;" />
+              </label>
+              <button class="btn btn-xs" id="btnClearBackBg" title="Remove Custom Back Background">✕</button>
+            </div>
+            <div id="customBgStatus" style="font-size:11px;color:var(--text-muted);">Optional: Upload your own Canva/CorelDraw front or back design.</div>
+          </div>
+
+          <div class="side-section">
+            <button class="btn btn-primary" style="width:100%;" id="btnGoToPrintTab">🖨️ Open Print &amp; A4 Preview Tab →</button>
+          </div>
+        </aside>
+
+        <!-- Right Cards Preview Area -->
+        <div>
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;text-align:center;">
+            Tip: Drag or pinch-zoom directly on any photo inside a card to fine-tune framing live.
+          </div>
+          <div id="cardsPreviewGrid" class="cards-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PRINT & EXPORT STUDIO WITH LIVE A4 PREVIEW -->
+    <section id="panelPrint" class="tab-panel">
+      <div class="print-workspace">
+        <aside class="id-sidebar">
+          <div class="side-section">
+            <div class="side-title"><span>Print Scope &amp; Side</span></div>
+            <div class="field" style="margin-bottom:8px;">
+              <label>Cards to Print</label>
+              <select id="printScopeSelect" class="input" style="height:34px;font-size:12.5px;font-weight:700;">
+                <option value="selected_or_all">Selected Cards (or All in Class)</option>
+                <option value="ready">Ready Cards Only (Has Photo)</option>
+                <option value="all">All Students / Staff in Class</option>
+              </select>
+            </div>
+            <button class="btn btn-soft btn-sm" id="btnOpenCardGalleryTab3" style="width:100%;margin-bottom:8px;justify-content:center;">🖼️ Pick Cards (Phone Gallery View)</button>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-sm" id="btnPrintSideFront" style="flex:1;">Front</button>
+              <button class="btn btn-sm" id="btnPrintSideBack" style="flex:1;">Back</button>
+              <button class="btn btn-sm" id="btnPrintSideBoth" style="flex:1;">Duplex</button>
+            </div>
+          </div>
+
+          <div class="side-section">
+            <div class="side-title"><span>PVC Bleed &amp; Duplex Alignment</span></div>
+            <label class="chk-pill" style="margin-bottom:7px;width:100%;"><input type="checkbox" id="chkPvcBleed2mm" /> 2mm PVC Cutter Bleed Margin</label>
+            <label class="chk-pill" style="margin-bottom:9px;width:100%;"><input type="checkbox" id="chkCropMarks" checked /> Print Exact A4 Crop Marks</label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
               <div class="field">
                 <label>Back Offset X (mm)</label>
                 <input type="number" id="backOffsetX" class="input" value="0" step="0.5" min="-10" max="10" />
@@ -1224,21 +1976,38 @@
                 <input type="number" id="backOffsetY" class="input" value="0" step="0.5" min="-10" max="10" />
               </div>
             </div>
-            <label class="chk-pill" style="margin-bottom:10px;"><input type="checkbox" id="chkCropMarks" checked /> Print A4 Crop Marks</label>
-            <div style="display:flex;flex-direction:column;gap:7px;">
-              <button class="btn btn-primary" id="btnExportA4Pdf">Export A4 Duplex Print PDF</button>
-              <button class="btn btn-accent" id="btnExportBatchZip">Export Batch HD PNGs (.ZIP)</button>
+          </div>
+
+          <div class="side-section">
+            <div class="side-title"><span>Print &amp; Export Actions</span></div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <button class="btn btn-primary" id="btnExportA4Pdf">🖨️ Export 100% Vector A4 Duplex PDF</button>
+              <button class="btn btn-accent" id="btnExportBatchZip">📦 Export Batch HD PNGs (.ZIP)</button>
+              <button class="btn btn-soft" id="btnPrintTabProofSheet">🖼️ Live Photo Proof Sheet PNG</button>
+              <button class="btn btn-soft" id="btnPrintTabDirectoryPdf">📄 Students Photo Directory PDF</button>
+              <button class="btn" id="btnPrintTabMissingWa">💬 WhatsApp Missing Data List</button>
             </div>
-            <div id="exportProgressText" style="font-size:11.5px;color:var(--primary);font-weight:700;margin-top:6px;display:none;"></div>
+            <div id="exportProgressText" style="font-size:11.5px;color:var(--primary);font-weight:700;margin-top:8px;display:none;"></div>
           </div>
         </aside>
 
-        <!-- Right Cards Preview Area -->
         <div>
-          <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;text-align:center;">
-            Tip: Drag or pinch-zoom directly on any student's photo inside a card to fine-tune framing live.
+          <div class="a4-preview-toolbar">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong id="printSheetMeta" style="font-size:13px;">A4 Sheet Preview (210 × 297 mm)</strong>
+              <span id="printBleedBadge" class="bleed-badge" style="display:none;">+2mm PVC Bleed ON</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-xs btn-primary" id="btnPreviewFrontSheet">Front Sheet</button>
+              <button class="btn btn-xs" id="btnPreviewBackSheet">Back Sheet (Mirrored)</button>
+              <button class="btn btn-xs" id="btnPrintPrevPage">◀ Prev</button>
+              <span id="printPageCounter" style="font-size:12px;font-weight:800;min-width:64px;text-align:center;">Page 1 / 1</span>
+              <button class="btn btn-xs" id="btnPrintNextPage">Next ▶</button>
+            </div>
           </div>
-          <div id="cardsPreviewGrid" class="cards-grid"></div>
+          <div class="a4-stage-outer" id="printA4PreviewOuter">
+            <div class="a4-sheet-paper" id="printA4SheetPaper"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -1266,7 +2035,7 @@
               </label>
               <button class="btn btn-sm" id="btnStFormRemovePhoto" type="button">Remove</button>
             </div>
-            <span style="font-size:11.5px;color:var(--text-muted);">Auto Face-Fit runs automatically on upload (600×750 HD JPEG 0.92).</span>
+            <span style="font-size:11.5px;color:var(--text-muted);">Auto Face-Fit runs automatically on upload (600×750 HD JPEG 0.88).</span>
           </div>
         </div>
         <input type="hidden" id="stFormId" />
@@ -1329,7 +2098,7 @@
       </div>
       <div class="modal-body">
         <p style="font-size:13px;color:var(--text-muted);margin-top:0;">
-          Select multiple student photos named by <strong>Roll No</strong> (e.g. <code>01.jpg</code>), <strong>SR No</strong> (e.g. <code>1024.png</code>), or <strong>Student Name</strong>. Matched photos are automatically high-res compressed (JPEG 0.92) and framed with offline Auto Face-Fit.
+          Select multiple student photos named by <strong>Roll No</strong> (e.g. <code>01.jpg</code>), <strong>SR No</strong> (e.g. <code>1024.png</code>), or <strong>Student Name</strong>. Matched photos are automatically high-res compressed (600px HD JPEG 0.88) and framed with offline Auto Face-Fit.
         </p>
         <label class="btn btn-primary" style="width:100%;padding:12px;cursor:pointer;">
           Select Multiple Photos
@@ -1447,6 +2216,7 @@
       <div class="modal-body" style="display:flex;flex-direction:column;gap:9px;">
         <button class="btn btn-primary" id="btnExportDirectoryPdf">📄 Students Photo Directory PDF (A4)</button>
         <button class="btn btn-accent" id="btnOpenProofSheet">🖼️ Live Photo Proof Sheet PNG (Principal Approval)</button>
+        <button class="btn btn-soft" id="btnShareMissingWa">💬 WhatsApp Missing Photos / Details List</button>
         <button class="btn btn-success" id="btnExportExcel">Export Active Class to Excel (.xlsx)</button>
         <button class="btn btn-soft" id="btnExportVcfClass">Export Parent Contacts — Active Class (.vcf)</button>
         <button class="btn btn-soft" id="btnExportVcfAll">Export Parent Contacts — All Classes (.vcf)</button>
@@ -1500,10 +2270,18 @@
           <button class="btn btn-sm" id="btnSaveFbConfig">Save &amp; Sign In</button>
           <button class="btn btn-soft btn-sm" id="btnTestFbConnection">Test Connection</button>
           <button class="btn btn-primary btn-sm" id="btnFbPush">Push School to Cloud</button>
-          <button class="btn btn-accent btn-sm" id="btnFbPull">Pull School from Cloud</button>
+          <button class="btn btn-accent btn-sm" id="btnFbPull" title="Pulls all classes text + ONLY active class photos to save Firebase bandwidth">Pull Active Class (Smart)</button>
+          <button class="btn btn-sm" id="btnFbPullAllPhotos" title="Downloads photos for ALL classes for full offline use">Pull All Classes Photos</button>
         </div>
         <div id="fbSyncStatus" style="font-size:12px;color:var(--text-muted);background:var(--surface-2);padding:10px;border-radius:8px;border:1px solid var(--border);margin-bottom:12px;">
           Ready. Auto-refresh token auth + server clock-skew guard + timestamp-aware photo sync active.
+        </div>
+        <div style="border-top:1px solid var(--border);padding-top:10px;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <div style="font-weight:800;font-size:13px;">🏫 Load Schools from Cloud (Sync Same School ID Across Devices)</div>
+            <button class="btn btn-soft btn-xs" id="btnLoadCloudSchools" type="button">☁️ Load Cloud Schools</button>
+          </div>
+          <div id="cloudSchoolsList" style="font-size:12px;color:var(--text-muted);">Click "Load Cloud Schools" on a second device to pull an existing school with its exact same School ID (zero duplicates).</div>
         </div>
         <div style="border-top:1px solid var(--border);padding-top:10px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
@@ -1533,7 +2311,7 @@
         <div class="card" style="margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
-              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.13-v7</span></div>
+              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.13-v14</span></div>
               <div style="font-size:12px;color:var(--text-muted);">Check GitHub Pages / server for newer version without losing offline data.</div>
             </div>
             <button class="btn btn-soft btn-sm" id="btnCheckUpdateLive">Check for Updates</button>
@@ -1555,7 +2333,10 @@
         <div class="card" style="margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
             <div style="font-weight:800;font-size:13.5px;">💾 Offline Storage Quota &amp; Persistence</div>
-            <span id="storagePersistBadge" class="badge badge-info">Checking...</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button class="btn btn-xs" id="btnCleanOrphanPhotos" title="Remove photos of deleted schools/students from IndexedDB">🧹 Clean Orphans</button>
+              <span id="storagePersistBadge" class="badge badge-info">Checking...</span>
+            </div>
           </div>
           <div id="storageQuotaText" style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">Calculating IndexedDB &amp; Cache usage...</div>
           <div style="height:8px;background:var(--border);border-radius:99px;overflow:hidden;">
@@ -1613,6 +2394,61 @@
           <button class="btn btn-primary" id="btnDownloadSinglePng">Download HD PNG</button>
           <button class="btn btn-soft" id="btnWhatsAppMsgLink" type="button">Edit &amp; Send WhatsApp Message</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phone-Gallery Style Card Selection Modal (v11) -->
+  <div class="modal-backdrop" id="modalGalleryCardPicker">
+    <div class="modal-box modal-lg" style="max-width:780px;">
+      <div class="modal-head">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <h3 style="margin:0;">🖼️ Select Cards — Gallery View</h3>
+          <span class="badge badge-info" id="galSelectedCountBadge">0 selected</span>
+        </div>
+        <button class="btn btn-xs" onclick="closeModal('modalGalleryCardPicker')">✕</button>
+      </div>
+      <div class="modal-body" style="padding-top:10px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+          <input type="text" id="galSearchInput" class="input" placeholder="Search student/staff name or roll..." style="flex:1;min-width:160px;height:34px;" />
+          <button class="btn btn-xs btn-success" id="btnGalSelectReady" type="button">Ready Only</button>
+          <button class="btn btn-xs btn-soft" id="btnGalSelectAll" type="button">Select All</button>
+          <button class="btn btn-xs" id="btnGalClearAll" type="button">Clear</button>
+        </div>
+        <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:8px;">
+          Tap any photo tile to select or unselect — just like choosing photos in your phone gallery.
+        </div>
+        <div id="galCardGrid" class="gal-grid" style="max-height:56vh;overflow-y:auto;"></div>
+      </div>
+      <div class="modal-foot" style="justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <button class="btn" onclick="closeModal('modalGalleryCardPicker')">Cancel</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-soft" id="btnGalApplyOnly" type="button">Apply Selection</button>
+          <button class="btn btn-primary" id="btnGalApplyAndPrint" type="button">🖨️ Apply &amp; Preview A4 Print</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Visual Gallery Layout Picker Modal (v11) -->
+  <div class="modal-backdrop" id="modalLayoutGallery">
+    <div class="modal-box modal-lg" style="max-width:820px;">
+      <div class="modal-head">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <h3 style="margin:0;">🎨 Choose ID Card Layout — Visual Gallery</h3>
+          <span class="badge badge-info" id="layoutGalOrientBadge">Portrait</span>
+        </div>
+        <button class="btn btn-xs" onclick="closeModal('modalLayoutGallery')">✕</button>
+      </div>
+      <div class="modal-body" style="padding-top:10px;">
+        <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+          <button class="btn btn-sm" id="btnLayoutGalPort" type="button">Portrait Layouts (10)</button>
+          <button class="btn btn-sm" id="btnLayoutGalLand" type="button">Landscape Layouts (9)</button>
+        </div>
+        <div id="layoutGalGrid" class="layout-gal-grid" style="max-height:60vh;overflow-y:auto;"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-primary" onclick="closeModal('modalLayoutGallery')">Done</button>
       </div>
     </div>
   </div>
@@ -1850,10 +2686,10 @@
   <script>
     'use strict';
 
-    const APP_VERSION = '2026.12.13-v7';
+    const APP_VERSION = '2026.12.13-v14';
     const IDB_NAME = 'MultiSchoolIDCardDB';
     const IDB_VERSION = 1;
-    const PHOTO_JPEG_QUALITY = 0.92;
+    const PHOTO_JPEG_QUALITY = 0.88;
     const AUTO_LOCK_MS = 30 * 60 * 1000;
     const MAX_UNDO_STEPS = 15;
 
@@ -1893,6 +2729,7 @@
     function showToast(msg, type = 'info') {
       const stack = document.getElementById('toastStack');
       if (!stack) return;
+      while (stack.children.length >= 2) stack.firstElementChild.remove();
       const el = document.createElement('div');
       el.className = 'toast ' + type;
       el.textContent = msg;
@@ -2482,6 +3319,9 @@
       showMobile: true,
       showAddress: true,
       showQr: true,
+        showBarcode: false,
+        cardMode: 'auto',
+        pvcBleed2mm: false,
       showSign: true,
       showWatermark: true,
       showSession: true,
@@ -2498,21 +3338,53 @@
       { id: 'P5', orient: 'portrait', name: 'Gradient Ribbon', sub: 'Bold Top Gradient' },
       { id: 'P6', orient: 'portrait', name: 'Geometric Split', sub: 'SVG Diagonal Top' },
       { id: 'P7', orient: 'portrait', name: 'Badge Pro', sub: 'Lanyard Slot Style' },
+      { id: 'P8', orient: 'portrait', name: 'Soft Pastel Easy', sub: 'Light Ink + Round Photo' },
+      { id: 'P9', orient: 'portrait', name: 'Executive Stripe', sub: 'Left Color Accent Bar' },
+      { id: 'P10', orient: 'portrait', name: 'Royal Gold Frame', sub: 'Double Gold Ribbon' },
       { id: 'L1', orient: 'landscape', name: 'Corporate Classic', sub: 'Top Bar + Left Photo' },
       { id: 'L2', orient: 'landscape', name: 'Wave Horizon', sub: 'SVG Curved Header' },
       { id: 'L3', orient: 'landscape', name: 'Split Sidebar', sub: 'Colored Left Panel' },
       { id: 'L4', orient: 'landscape', name: 'Executive Dark', sub: 'Dark Navy Header' },
       { id: 'L5', orient: 'landscape', name: 'Minimal Studio', sub: 'Clean Side-by-Side' },
       { id: 'L6', orient: 'landscape', name: 'Diagonal Ribbon', sub: 'SVG Angled Accent' },
-      { id: 'L7', orient: 'landscape', name: 'Classic Border', sub: 'Framed School Card' }
+      { id: 'L7', orient: 'landscape', name: 'Classic Border', sub: 'Framed School Card' },
+      { id: 'L8', orient: 'landscape', name: 'Clean Easy Card', sub: 'Slim Bar + Circle Photo' },
+      { id: 'L9', orient: 'landscape', name: 'Modern Banner', sub: 'Gradient Top + Soft Box' }
     ];
+
+    const STANDARD_CLASSES = [
+      'PP3', 'PP4', 'PP5',
+      'Class 1', 'Class 2', 'Class 3', 'Class 4', 'Class 5', 'Class 6',
+      'Class 7', 'Class 8', 'Class 9', 'Class 10', 'Class 11', 'Class 12',
+      'Staff / Teachers'
+    ];
+
+    function ensureStandardClasses(rawMap) {
+      const merged = {};
+      const src = (rawMap && typeof rawMap === 'object') ? rawMap : {};
+      for (const cls of STANDARD_CLASSES) {
+        merged[cls] = Array.isArray(src[cls]) ? src[cls] : [];
+      }
+      for (const [k, v] of Object.entries(src)) {
+        if (!(k in merged) && Array.isArray(v)) merged[k] = v;
+      }
+      return merged;
+    }
+
+    function isStaffCardMode(cfg) {
+      const mode = (cfg && cfg.cardMode) || 'auto';
+      if (mode === 'staff') return true;
+      if (mode === 'student') return false;
+      return /staff|teacher|faculty/i.test(String(app.activeClass || ''));
+    }
 
     const app = {
       schools: [],
       activeSchoolId: null,
       activeClass: 'Class 1',
       studentsByClass: {}, // { 'Class 1': [ ... ] }
-      photoCache: new Map(), // key -> { dataUrl, updatedAt }
+      photoCache: new Map(), // key -> { dataUrl, updatedAt } (active school only in RAM)
+      cloudPhotoIndex: {}, // schoolId -> { safeKey: { key, updatedAt, deletedAt } }
       selectedStudentIds: new Set(),
       activeFilter: 'all',
       searchQuery: '',
@@ -2550,19 +3422,55 @@
       return rec ? safeImgUrl(rec.dataUrl) : '';
     }
 
+    async function _saveDeletedPhotoTombstones() {
+      try { await idbPut('meta', { key: 'deletedPhotos', value: app.deletedPhotos || {} }); } catch (e) {}
+    }
+    async function _saveCloudPhotoIndex() {
+      try { await idbPut('meta', { key: 'cloudPhotoIndex', value: app.cloudPhotoIndex || {} }); } catch (e) {}
+    }
+    async function _loadSyncMeta() {
+      try {
+        const dRec = await idbGet('meta', 'deletedPhotos');
+        app.deletedPhotos = (dRec && dRec.value && typeof dRec.value === 'object') ? dRec.value : {};
+        const sRec = await idbGet('meta', 'fbLastSyncMap');
+        app.fbLastSyncMap = (sRec && sRec.value && typeof sRec.value === 'object') ? sRec.value : {};
+        const cRec = await idbGet('meta', 'cloudPhotoIndex');
+        if (cRec && cRec.value && typeof cRec.value === 'object') {
+          app.cloudPhotoIndex = Object.assign({}, cRec.value, app.cloudPhotoIndex || {});
+        }
+      } catch (e) {
+        app.deletedPhotos = app.deletedPhotos || {};
+        app.fbLastSyncMap = app.fbLastSyncMap || {};
+        app.cloudPhotoIndex = app.cloudPhotoIndex || {};
+      }
+    }
+    async function _setLastSyncedTs(schoolId, ts) {
+      app.fbLastSyncMap = app.fbLastSyncMap || {};
+      app.fbLastSyncMap[schoolId] = ts;
+      try { await idbPut('meta', { key: 'fbLastSyncMap', value: app.fbLastSyncMap }); } catch (e) {}
+    }
+
     async function setPhotoRecord(key, dataUrl) {
       if (_idbReadErr) { showToast('Saves locked due to startup storage error. Reload first.', 'error'); return; }
       const updatedAt = serverNow();
       const clean = dataUrl ? safeImgUrl(dataUrl) : '';
+      app.deletedPhotos = app.deletedPhotos || {};
       if (clean) {
         const rec = { key, dataUrl: clean, updatedAt };
         app.photoCache.set(key, rec);
+        delete app.deletedPhotos[key];
         await idbPut('photoStore', rec);
+        await _saveDeletedPhotoTombstones();
       } else {
         app.photoCache.delete(key);
+        app.deletedPhotos[key] = updatedAt;
         await idbDelete('photoStore', key);
+        await _saveDeletedPhotoTombstones();
       }
       broadcastMutation();
+    }
+    async function deletePhotoRecord(key) {
+      return setPhotoRecord(key, '');
     }
 
     // ==================== UNDO STACK (15 STEPS) ====================
@@ -2625,11 +3533,35 @@
       broadcastMutation();
     }
 
+    async function loadSchoolPhotosFromIdb(schoolId) {
+      app.photoCache.clear();
+      if (!schoolId) return;
+      const prefix = schoolId + '::';
+      const db = await openDB();
+      await new Promise((resolve, reject) => {
+        const range = IDBKeyRange.bound(prefix, prefix + '\uffff');
+        const req = db.transaction('photoStore', 'readonly').objectStore('photoStore').openCursor(range);
+        req.onsuccess = (e) => {
+          const cur = e.target.result;
+          if (cur) {
+            const p = cur.value;
+            const clean = safeImgUrl(p && p.dataUrl);
+            if (clean) app.photoCache.set(p.key, { key: p.key, dataUrl: clean, updatedAt: p.updatedAt || 0 });
+            cur.continue();
+          } else {
+            resolve();
+          }
+        };
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
     async function loadSchoolData(schoolId) {
       app.activeSchoolId = schoolId;
       await idbPut('meta', { key: 'activeSchoolId', value: schoolId });
+      await loadSchoolPhotosFromIdb(schoolId);
       const rec = await idbGet('schoolStudents', schoolId);
-      app.studentsByClass = (rec && rec.classes && Object.keys(rec.classes).length) ? rec.classes : { 'Class 1': [] };
+      app.studentsByClass = ensureStandardClasses(rec && rec.classes);
       app.activeClass = (rec && rec.activeClass && app.studentsByClass[rec.activeClass]) ? rec.activeClass : Object.keys(app.studentsByClass)[0];
       app.selectedStudentIds.clear();
       app.undoStack = [];
@@ -2656,9 +3588,10 @@
         if (subEl) subEl.textContent = sch.session ? `Session ${sch.session}` : 'Multi-School Edition';
         const logoUrl = getPhotoUrl(photoKeyAsset(sch.id, 'logo'));
         if (logoEl) {
+          const fallbackSpan = `<span class="fallback-emblem" style="display:none;width:100%;height:100%;align-items:center;justify-content:center;background:linear-gradient(135deg,#4f46e5,#06b6d4);color:#fff;"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M14 10h4M14 14h4M6.5 16c.8-1.5 4.2-1.5 5 0"/></svg></span>`;
           logoEl.innerHTML = logoUrl
-            ? `<img src="${logoUrl}" alt="Logo" />`
-            : `<img src="./icon-192.png" alt="ID Card Creation" />`;
+            ? `<img src="${logoUrl}" alt="Logo" class="studio-png-icon" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />${fallbackSpan}`
+            : `<img src="./icon-192.png" alt="ID Card Studio Pro" class="studio-png-icon" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />${fallbackSpan}`;
         }
       }
     }
@@ -2753,6 +3686,9 @@
       renderStudentsTab();
       renderIdCardsSidebar();
       renderIdCardsGrid();
+      syncPrintTabControls();
+      if (app.activeTab === 'print') renderPrintA4Preview();
+      requestAnimationFrame(syncStudioTabSlider);
     }
 
     function renderSchoolSwitcher() {
@@ -2790,6 +3726,7 @@
       const statIssuesEl = document.getElementById('statIssues');
       if (statIssuesEl) statIssuesEl.textContent = issueCount;
       document.getElementById('badgeStudentCount').textContent = total;
+      requestAnimationFrame(syncStudioTabSlider);
       document.getElementById('badgeCardCount').textContent = ready;
 
       const q = (app.searchQuery || '').trim().toLowerCase();
@@ -2902,10 +3839,12 @@
     }
 
     // HTML2CANVAS-SAFE SVG HEADERS (FIX #4: NO clip-path: polygon)
+    let _svgGradSeq = 0;
     function svgWaveHeader(width, height, fill1, fill2) {
+      const gid = `wg_${width}_${height}_${++_svgGradSeq}`;
       return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" style="position:absolute;top:0;left:0;width:100%;height:${height}px;display:block;z-index:0;">
-        <defs><linearGradient id="wg_${width}_${height}" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="${fill1}"/><stop offset="100%" stop-color="${fill2}"/></linearGradient></defs>
-        <path d="M0,0 L${width},0 L${width},${Math.round(height*0.72)} Q${Math.round(width*0.5)},${Math.round(height*1.12)} 0,${Math.round(height*0.78)} Z" fill="url(#wg_${width}_${height})"/>
+        <defs><linearGradient id="${gid}" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="${fill1}"/><stop offset="100%" stop-color="${fill2}"/></linearGradient></defs>
+        <path d="M0,0 L${width},0 L${width},${Math.round(height*0.72)} Q${Math.round(width*0.5)},${Math.round(height*1.12)} 0,${Math.round(height*0.78)} Z" fill="url(#${gid})"/>
       </svg>`;
     }
     function svgDiagonalHeader(width, height, fill1, fill2) {
@@ -2942,19 +3881,36 @@
       const baseSchoolFont = isPort ? 10.5 : 12;
       const schoolFontPx = (baseSchoolFont * nameScale).toFixed(1);
 
-      const wmHtml = (cfg.showWatermark && wmUrl) ? `<div class="card-wm"><img src="${wmUrl}" alt="" /></div>` : '';
+      const frontBgUrl = getPhotoUrl(photoKeyAsset(sch.id, 'frontBg'));
+      const frontBgHtml = frontBgUrl ? `<img src="${frontBgUrl}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none;" />` : '';
+      const staffMode = isStaffCardMode(cfg);
+      const idBadgeTitle = staffMode ? 'STAFF ID' : 'STUDENT ID';
+      const defaultPersonName = staffMode ? 'STAFF NAME' : 'STUDENT NAME';
+
+      const wmHtml = (cfg.showWatermark && wmUrl && !frontBgUrl) ? `<div class="card-wm"><img src="${wmUrl}" alt="" /></div>` : '';
       const logoHtml = logoUrl ? `<img src="${logoUrl}" alt="Logo" style="width:${logoSz}px;height:${logoSz}px;object-fit:contain;border-radius:4px;background:rgba(255,255,255,0.9);padding:1.5px;flex-shrink:0;" />` : '';
 
       const rows = [];
-      rows.push(['Class', `${app.activeClass}  |  Roll: ${st.roll || '-'}`]);
-      if (cfg.showFather && st.father) rows.push(['Father', st.father]);
-      if (cfg.showMother && st.mother) rows.push(['Mother', st.mother]);
-      if (cfg.showDob && st.dob) rows.push(['DOB', st.dob + (cfg.showBlood && st.blood ? `  •  ${st.blood}` : '')]);
-      else if (cfg.showBlood && st.blood) rows.push(['Blood', st.blood]);
-      if (cfg.showSr && st.sr) rows.push(['SR No', st.sr + (cfg.showNic && st.nic ? ` / ${st.nic}` : '')]);
-      else if (cfg.showNic && st.nic) rows.push(['NIC/PEN', st.nic]);
-      if (cfg.showMobile && st.mobile) rows.push(['Mobile', st.mobile]);
-      if (cfg.showAddress && st.address) rows.push(['Address', st.address]);
+      if (staffMode) {
+        rows.push(['Desig.', `${st.father || 'Teacher'}  |  ID: ${st.roll || '-'}`]);
+        if (cfg.showMother && st.mother) rows.push(['Dept.', st.mother]);
+        if (cfg.showSr && st.sr) rows.push(['Joining', st.sr]);
+        if (cfg.showDob && st.dob) rows.push(['DOB', st.dob + (cfg.showBlood && st.blood ? `  •  ${st.blood}` : '')]);
+        else if (cfg.showBlood && st.blood) rows.push(['Blood', st.blood]);
+        if (cfg.showNic && st.nic) rows.push(['Emp Code', st.nic]);
+        if (cfg.showMobile && st.mobile) rows.push(['Mobile', st.mobile]);
+        if (cfg.showAddress && st.address) rows.push(['Address', st.address]);
+      } else {
+        rows.push(['Class', `${app.activeClass}  |  Roll: ${st.roll || '-'}`]);
+        if (cfg.showFather && st.father) rows.push(['Father', st.father]);
+        if (cfg.showMother && st.mother) rows.push(['Mother', st.mother]);
+        if (cfg.showDob && st.dob) rows.push(['DOB', st.dob + (cfg.showBlood && st.blood ? `  •  ${st.blood}` : '')]);
+        else if (cfg.showBlood && st.blood) rows.push(['Blood', st.blood]);
+        if (cfg.showSr && st.sr) rows.push(['SR No', st.sr + (cfg.showNic && st.nic ? ` / ${st.nic}` : '')]);
+        else if (cfg.showNic && st.nic) rows.push(['NIC/PEN', st.nic]);
+        if (cfg.showMobile && st.mobile) rows.push(['Mobile', st.mobile]);
+        if (cfg.showAddress && st.address) rows.push(['Address', st.address]);
+      }
 
       const rowsHtml = rows.slice(0, isPort ? 7 : 6).map(([k, v]) => `
         <div style="display:flex;gap:4px;font-size:${isPort ? '8.5px' : '8.8px'};line-height:1.28;margin-bottom:2px;">
@@ -2998,12 +3954,31 @@
         } else if (tpl === 'P7') {
           headerBg = `background:${pri};color:#fff;`;
           topPad = '16px 8px 7px';
+        } else if (tpl === 'P8') {
+          headerBg = `background:${pri}14;color:${pri};border-top:5px solid ${pri};border-bottom:1px solid ${pri}30;`;
+          cardBorder = `border:1.5px solid ${pri}55;`;
+          photoRadius = '50%';
+          topPad = '7px 8px 6px';
+        } else if (tpl === 'P9') {
+          headerBg = `background:#ffffff;color:${pri};border-bottom:2px solid ${acc};padding-left:14px;`;
+          cardBorder = `border:1.5px solid ${pri};border-left:9px solid ${pri};`;
+          photoRadius = '10px';
+          topPad = '8px 8px 6px 12px';
+        } else if (tpl === 'P10') {
+          headerBg = `background:linear-gradient(135deg, ${pri} 0%, #1e1b4b 100%);color:#fef3c7;border-bottom:3px solid #d97706;`;
+          cardBorder = `border:3px double #b45309;`;
+          photoRadius = '6px';
+        }
+
+        if (frontBgUrl) {
+          headerBg = `background:transparent;color:${tpl === 'P4' || tpl === 'P8' || tpl === 'P9' ? pri : '#0f172a'};`;
+          svgTop = '';
         }
 
         const slotHtml = tpl === 'P7' ? `<div style="position:absolute;top:5px;left:50%;transform:translateX(-50%);width:36px;height:6px;border-radius:99px;background:#ffffff;z-index:5;"></div>` : '';
 
         return `<div class="cr80-card cr80-portrait" data-side="front" data-st-id="${escHtml(st.id)}" style="${cardBorder}display:flex;flex-direction:column;">
-          ${wmHtml}${svgTop}${slotHtml}
+          ${frontBgHtml}${wmHtml}${svgTop}${slotHtml}
           <div style="position:relative;z-index:2;padding:${topPad};${headerBg}display:flex;align-items:center;gap:6px;">
             ${logoHtml}
             <div style="min-width:0;flex:1;text-align:${logoUrl ? 'left' : 'center'};">
@@ -3013,15 +3988,15 @@
           </div>
 
           <div style="position:relative;z-index:2;flex:1;padding:6px 10px 4px;display:flex;flex-direction:column;align-items:center;">
-            ${cfg.showSession && sch.session ? `<div style="font-size:7.5px;font-weight:800;color:${pri};background:${pri}15;padding:1.5px 8px;border-radius:99px;margin-bottom:5px;">STUDENT ID · ${escHtml(sch.session)}</div>` : ''}
+            ${cfg.showSession && sch.session ? `<div style="font-size:7.5px;font-weight:800;color:${pri};background:${pri}18;padding:1.5px 8px;border-radius:99px;margin-bottom:5px;">${idBadgeTitle} · ${escHtml(sch.session)}</div>` : ''}
             ${renderPhotoHtml(sch, st, 78, 94, photoRadius, acc)}
-            <div style="margin-top:5px;font-size:11px;font-weight:900;color:${pri};text-align:center;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(st.name || 'STUDENT NAME')}</div>
-            <div style="width:100%;margin-top:6px;border-top:1px solid #e2e8f0;padding-top:5px;">
+            <div style="margin-top:5px;font-size:11px;font-weight:900;color:${pri};text-align:center;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(st.name || defaultPersonName)}</div>
+            <div style="width:100%;margin-top:6px;border-top:1px solid rgba(203,213,225,0.85);padding-top:5px;">
               ${rowsHtml}
             </div>
           </div>
 
-          <div style="position:relative;z-index:2;padding:4px 9px 6px;display:flex;align-items:flex-end;justify-content:space-between;border-top:2px solid ${pri};background:#f8fafc;">
+          <div style="position:relative;z-index:2;padding:4px 9px 6px;display:flex;align-items:flex-end;justify-content:space-between;border-top:2px solid ${pri};background:${frontBgUrl ? 'rgba(255,255,255,0.78)' : '#f8fafc'};">
             <div style="font-size:6.8px;font-weight:700;color:#475569;max-width:120px;line-height:1.2;">
               ${escHtml(sch.phone ? 'Ph: ' + sch.phone : (sch.address || ''))}
             </div>
@@ -3039,6 +4014,14 @@
       else if (tpl === 'L5') { hdrBgL = `background:#ffffff;color:${pri};border-bottom:2px solid ${pri};`; }
       else if (tpl === 'L6') { hdrBgL = 'background:transparent;color:#fff;'; svgTopL = svgDiagonalHeader(342, 56, pri, acc); }
       else if (tpl === 'L7') { cardBorderL = `border:2.5px double ${pri};`; }
+      else if (tpl === 'L8') { hdrBgL = `background:#ffffff;color:${pri};border-top:5px solid ${pri};border-bottom:1.5px solid ${acc};`; cardBorderL = `border:1.5px solid ${pri}55;`; }
+      else if (tpl === 'L9') { hdrBgL = `background:linear-gradient(135deg, ${pri} 0%, ${acc} 100%);color:#fff;`; cardBorderL = `border:2px solid ${pri};`; }
+
+      if (frontBgUrl) {
+        hdrBgL = `background:transparent;color:${tpl === 'L5' || tpl === 'L8' ? pri : '#0f172a'};`;
+        svgTopL = '';
+      }
+      const landPhotoRadius = tpl === 'L8' ? '50%' : '8px';
 
       if (tpl === 'L3') {
         return `<div class="cr80-card cr80-landscape" data-side="front" data-st-id="${escHtml(st.id)}" style="${cardBorderL}display:flex;">
@@ -3063,19 +4046,19 @@
       }
 
       return `<div class="cr80-card cr80-landscape" data-side="front" data-st-id="${escHtml(st.id)}" style="${cardBorderL}display:flex;flex-direction:column;">
-        ${wmHtml}${svgTopL}
+        ${frontBgHtml}${wmHtml}${svgTopL}
         <div style="position:relative;z-index:2;padding:7px 10px;${hdrBgL}display:flex;align-items:center;gap:8px;">
           ${logoHtml}
           <div style="min-width:0;flex:1;">
             <div style="font-size:${schoolFontPx}px;font-weight:900;line-height:1.12;">${escHtml(sch.name)}</div>
             ${sch.address ? `<div style="font-size:7px;opacity:0.9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(sch.address)}</div>` : ''}
           </div>
-          ${cfg.showSession && sch.session ? `<div style="font-size:7.5px;font-weight:800;background:rgba(255,255,255,0.2);padding:2px 6px;border-radius:99px;flex-shrink:0;">${escHtml(sch.session)}</div>` : ''}
+          ${cfg.showSession && sch.session ? `<div style="font-size:7.5px;font-weight:800;background:rgba(255,255,255,0.22);padding:2px 6px;border-radius:99px;flex-shrink:0;">${staffMode ? 'STAFF · ' : ''}${escHtml(sch.session)}</div>` : ''}
         </div>
-        <div style="position:relative;z-index:2;flex:1;padding:8px 10px 4px;display:flex;gap:10px;align-items:center;min-height:0;">
-          ${renderPhotoHtml(sch, st, 74, 92, '8px', pri)}
+        <div style="position:relative;z-index:2;flex:1;padding:8px 10px 4px;display:flex;gap:10px;align-items:center;min-height:0;${tpl === 'L9' && !frontBgUrl ? `background:${pri}08;` : ''}">
+          ${renderPhotoHtml(sch, st, 74, 92, landPhotoRadius, pri)}
           <div style="flex:1;min-width:0;">
-            <div style="font-size:11.5px;font-weight:900;color:${pri};margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(st.name || 'STUDENT NAME')}</div>
+            <div style="font-size:11.5px;font-weight:900;color:${pri};margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(st.name || defaultPersonName)}</div>
             ${rowsHtml}
           </div>
         </div>
@@ -3086,17 +4069,85 @@
       </div>`;
     }
 
+    // Pure-JS ISO Code-128B Vector Barcode Generator (1000%+ zoom crisp in SVG & Native PDF)
+    const __BARCODE128 = (() => {
+      const PATS = [
+        '212222','222122','222221','121223','121322','131222','122213','122312','132212','221213',
+        '221312','231212','112232','122132','122231','113222','123122','123221','223211','221132',
+        '221231','213212','223112','312131','311222','321122','321221','312212','322112','322211',
+        '212123','212321','232121','111323','131123','131321','112313','132113','132311','211313',
+        '231113','231311','112133','112331','132131','113123','113321','133121','313121','211331',
+        '231131','213113','213311','213131','311123','311321','331121','312113','312311','332111',
+        '314111','221411','431111','111224','111422','121124','121421','141122','141221','112214',
+        '112412','122114','122411','142112','142211','241211','221114','413111','241112','134111',
+        '111242','121142','121241','114212','124112','124211','411212','421112','421211','212141',
+        '214121','412121','111143','111341','131141','114113','114311','411113','411311','113141',
+        '114131','311141','411131','211412','211214','211232','2331112'
+      ];
+      function encodeModules(rawText) {
+        const clean = String(rawText || 'ID0000').replace(/[^\x20-\x7E]/g, '').slice(0, 22) || 'ID0000';
+        const codes = [104]; // Start B
+        let sum = 104;
+        for (let i = 0; i < clean.length; i++) {
+          const val = clean.charCodeAt(i) - 32;
+          codes.push(val);
+          sum += val * (i + 1);
+        }
+        codes.push(sum % 103);
+        codes.push(106); // Stop
+        const bars = [];
+        let x = 0;
+        for (const c of codes) {
+          const pat = PATS[c];
+          for (let j = 0; j < pat.length; j++) {
+            const w = Number(pat[j]);
+            if (j % 2 === 0) bars.push([x, w]);
+            x += w;
+          }
+        }
+        return { text: clean, totalUnits: x, bars };
+      }
+      function toSvg(rawText, widthPx = 156, heightPx = 28) {
+        const enc = encodeModules(rawText);
+        const pad = 4;
+        const total = enc.totalUnits + pad * 2;
+        const rects = enc.bars.map(([x, w]) => `<rect x="${x + pad}" y="0" width="${w}" height="100" fill="#0f172a"/>`).join('');
+        return `<div style="text-align:center;line-height:1;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} 100" preserveAspectRatio="none" width="${widthPx}" height="${heightPx}" style="display:block;margin:0 auto;max-width:100%;background:#fff;">${rects}</svg><div style="font-size:6.5px;font-weight:800;letter-spacing:1.2px;color:#334155;margin-top:2px;">${escHtml(enc.text)}</div></div>`;
+      }
+      function drawVectorPdf(pdf, rawText, xMm, yMm, wMm, hMm) {
+        const enc = encodeModules(rawText);
+        const unit = wMm / enc.totalUnits;
+        pdf.setFillColor(15, 23, 42);
+        for (const [bx, bw] of enc.bars) {
+          pdf.rect(xMm + bx * unit, yMm, bw * unit, hMm, 'F');
+        }
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(4.8);
+        pdf.setTextColor(51, 65, 85);
+        pdf.text(enc.text, xMm + wMm / 2, yMm + hMm + 2.0, { align: 'center' });
+      }
+      return { toSvg, drawVectorPdf };
+    })();
+
+    function buildStudentBarcodeText(st) {
+      return String(st.sr || st.nic || st.roll || st.id || 'ID0001').trim().toUpperCase().slice(0, 18);
+    }
+
     function renderBackCardHtml(sch, st, cfg) {
       const pri = cfg.primaryColor || '#1e3a8a';
       const isPort = cfg.orientation === 'portrait';
-      const qrSvg = cfg.showQr ? __QR.toSvg(buildStudentQrText(sch, st), isPort ? 78 : 66) : '';
+      const qrSvg = cfg.showQr ? __QR.toSvg(buildStudentQrText(sch, st), isPort ? (cfg.showBarcode ? 60 : 78) : 64) : '';
+      const barcodeHtml = cfg.showBarcode ? __BARCODE128.toSvg(buildStudentBarcodeText(st), isPort ? 148 : 136, 22) : '';
       const rulesLines = String(sch.rules || '1. Carry this ID card daily.\n2. If found, return to school office.').split('\n').filter(Boolean);
 
+      const backBgUrl = getPhotoUrl(photoKeyAsset(sch.id, 'backBg'));
+      const backBgHtml = backBgUrl ? `<img src="${backBgUrl}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none;" />` : '';
       return `<div class="cr80-card ${isPort ? 'cr80-portrait' : 'cr80-landscape'}" data-side="back" data-st-id="${escHtml(st.id)}" style="border:1.5px solid ${pri};display:flex;flex-direction:column;justify-content:space-between;background:#ffffff;">
-        <div style="background:${pri};color:#fff;padding:7px 10px;text-align:center;font-size:9px;font-weight:800;letter-spacing:0.4px;">
+        ${backBgHtml}
+        <div style="position:relative;z-index:2;background:${backBgUrl ? 'rgba(15,23,42,0.72)' : pri};color:#fff;padding:7px 10px;text-align:center;font-size:9px;font-weight:800;letter-spacing:0.4px;">
           IMPORTANT INSTRUCTIONS &amp; VERIFICATION
         </div>
-        <div style="flex:1;padding:8px 11px;display:flex;flex-direction:${isPort ? 'column' : 'row'};gap:8px;align-items:center;justify-content:space-between;">
+        <div style="position:relative;z-index:2;flex:1;padding:8px 11px;display:flex;flex-direction:${isPort ? 'column' : 'row'};gap:8px;align-items:center;justify-content:space-between;">
           <div style="flex:1;font-size:8px;line-height:1.4;color:#334155;">
             ${rulesLines.map((l) => `<div style="margin-bottom:3px;">${escHtml(l)}</div>`).join('')}
             ${st.emergency ? `<div style="margin-top:5px;font-weight:800;color:#b91c1c;">Emergency: ${escHtml(st.emergency)}</div>` : ''}
@@ -3107,6 +4158,7 @@
             <div style="font-size:6.5px;font-weight:800;color:#475569;margin-top:2px;">SCAN TO VERIFY</div>
           </div>` : ''}
         </div>
+        ${barcodeHtml ? `<div style="padding:2px 10px 4px;background:#fff;text-align:center;">${barcodeHtml}</div>` : ''}
         <div style="background:#f8fafc;border-top:1.5px solid ${pri};padding:6px 10px;text-align:center;">
           <div style="font-size:8.5px;font-weight:900;color:${pri};">${escHtml(sch.name)}</div>
           <div style="font-size:7px;color:#475569;margin-top:1px;">${escHtml(sch.address || '')} ${sch.phone ? '• ' + escHtml(sch.phone) : ''}</div>
@@ -3156,7 +4208,28 @@
       attachDirectPhotoTouchHandlers();
     }
 
-    // ==================== DIRECT TOUCH-DRAG & PINCH-ZOOM + MOUSE ON ID CARD PHOTOS ====================
+    // ==================== DIRECT TOUCH-DRAG & PINCH-ZOOM + MOUSE ON ID CARD PHOTOS (ZERO LEAK) ====================
+    let _activePhotoDrag = null;
+    window.addEventListener('mousemove', (e) => {
+      if (!_activePhotoDrag) return;
+      const d = _activePhotoDrag;
+      const st = getActiveStudents().find((s) => s.id === d.stId);
+      if (!st) { _activePhotoDrag = null; return; }
+      st.photoPosX = Math.max(0, Math.min(100, Math.round(d.origPx - (e.clientX - d.startX) * 0.8)));
+      st.photoPosY = Math.max(0, Math.min(100, Math.round(d.origPy - (e.clientY - d.startY) * 0.8)));
+      const img = d.box.querySelector('img');
+      if (img) {
+        img.style.objectPosition = `${st.photoPosX}% ${st.photoPosY}%`;
+        img.style.transform = `scale(${st.photoZoom})`;
+      }
+    });
+    window.addEventListener('mouseup', () => {
+      if (_activePhotoDrag) {
+        _activePhotoDrag = null;
+        persistActiveSchoolData();
+      }
+    });
+
     function attachDirectPhotoTouchHandlers() {
       document.querySelectorAll('#cardsPreviewGrid .id-photo-box').forEach((box) => {
         if (box.dataset.bound === '1') return;
@@ -3176,19 +4249,12 @@
 
         box.addEventListener('mousedown', (e) => {
           const st = findSt(); if (!st) return;
-          dragging = true; startX = e.clientX; startY = e.clientY;
-          origPx = st.photoPosX ?? 50; origPy = st.photoPosY ?? 12;
+          _activePhotoDrag = {
+            box, stId,
+            startX: e.clientX, startY: e.clientY,
+            origPx: st.photoPosX ?? 50, origPy: st.photoPosY ?? 12
+          };
           e.preventDefault();
-        });
-        window.addEventListener('mousemove', (e) => {
-          if (!dragging) return;
-          const st = findSt(); if (!st) return;
-          st.photoPosX = Math.max(0, Math.min(100, Math.round(origPx - (e.clientX - startX) * 0.8)));
-          st.photoPosY = Math.max(0, Math.min(100, Math.round(origPy - (e.clientY - startY) * 0.8)));
-          applyLive(st);
-        });
-        window.addEventListener('mouseup', () => {
-          if (dragging) { dragging = false; persistActiveSchoolData(); }
         });
         box.addEventListener('wheel', (e) => {
           const st = findSt(); if (!st) return;
@@ -3433,7 +4499,7 @@
         reader.onload = () => {
           const img = new Image();
           img.onload = () => {
-            const maxDim = 750;
+            const maxDim = 600;
             const scale = Math.min(maxDim / img.width, maxDim / img.height, 1);
             const cv = document.createElement('canvas');
             cv.width = Math.round(img.width * scale);
@@ -3632,7 +4698,14 @@
           const sch = data.school;
           if (!sch.id) sch.id = uid('sch');
           const idx = app.schools.findIndex((s) => s.id === sch.id);
-          if (idx >= 0) app.schools[idx] = sch; else app.schools.push(sch);
+          if (idx >= 0) {
+            if (!confirm(`School "${app.schools[idx].name}" already exists on this device. Overwrite it with this backup? (An automatic rollback snapshot has been saved.)`)) {
+              return;
+            }
+            app.schools[idx] = sch;
+          } else {
+            app.schools.push(sch);
+          }
           await persistSchoolProfile(sch);
           await idbPut('schoolStudents', { schoolId: sch.id, activeClass: Object.keys(data.classes)[0] || 'Class 1', classes: data.classes, updatedAt: Date.now() });
           if (data.photos && typeof data.photos === 'object') {
@@ -3841,6 +4914,7 @@
     }
 
     function getTargetStudentsForExport() {
+      if (app.activeTab === 'print') return getPrintTargets();
       const list = getActiveStudents();
       if (app.selectedStudentIds.size > 0) return list.filter((s) => app.selectedStudentIds.has(s.id));
       return list;
@@ -3953,40 +5027,71 @@
       const nameScale = Number(cfg.schoolNameScale || 100) / 100;
       const logoMm = Math.max(5.5, Math.min(10.5, Number(cfg.logoSize || 32) * 0.23));
 
-      const rows = [['Class', `${app.activeClass}  |  Roll: ${st.roll || '-'}`]];
-      if (cfg.showFather && st.father) rows.push(['Father', st.father]);
-      if (cfg.showMother && st.mother) rows.push(['Mother', st.mother]);
-      if (cfg.showDob && st.dob) rows.push(['DOB', st.dob + (cfg.showBlood && st.blood ? ` • ${st.blood}` : '')]);
-      else if (cfg.showBlood && st.blood) rows.push(['Blood', st.blood]);
-      if (cfg.showSr && st.sr) rows.push(['SR No', st.sr + (cfg.showNic && st.nic ? ` / ${st.nic}` : '')]);
-      else if (cfg.showNic && st.nic) rows.push(['NIC/PEN', st.nic]);
-      if (cfg.showMobile && st.mobile) rows.push(['Mobile', st.mobile]);
-      if (cfg.showAddress && st.address) rows.push(['Address', st.address]);
+      const staffMode = isStaffCardMode(cfg);
+      const frontBgUrl = getPhotoUrl(photoKeyAsset(sch.id, 'frontBg'));
+      const bleed = cfg.pvcBleed2mm ? 2.0 : 0;
+      const rows = [];
+      if (staffMode) {
+        rows.push(['Desig.', `${st.father || 'Teacher'}  |  ID: ${st.roll || '-'}`]);
+        if (cfg.showMother && st.mother) rows.push(['Dept.', st.mother]);
+        if (cfg.showSr && st.sr) rows.push(['Joining', st.sr]);
+        if (cfg.showDob && st.dob) rows.push(['DOB', st.dob + (cfg.showBlood && st.blood ? ` • ${st.blood}` : '')]);
+        else if (cfg.showBlood && st.blood) rows.push(['Blood', st.blood]);
+        if (cfg.showNic && st.nic) rows.push(['Emp Code', st.nic]);
+        if (cfg.showMobile && st.mobile) rows.push(['Mobile', st.mobile]);
+        if (cfg.showAddress && st.address) rows.push(['Address', st.address]);
+      } else {
+        rows.push(['Class', `${app.activeClass}  |  Roll: ${st.roll || '-'}`]);
+        if (cfg.showFather && st.father) rows.push(['Father', st.father]);
+        if (cfg.showMother && st.mother) rows.push(['Mother', st.mother]);
+        if (cfg.showDob && st.dob) rows.push(['DOB', st.dob + (cfg.showBlood && st.blood ? ` • ${st.blood}` : '')]);
+        else if (cfg.showBlood && st.blood) rows.push(['Blood', st.blood]);
+        if (cfg.showSr && st.sr) rows.push(['SR No', st.sr + (cfg.showNic && st.nic ? ` / ${st.nic}` : '')]);
+        else if (cfg.showNic && st.nic) rows.push(['NIC/PEN', st.nic]);
+        if (cfg.showMobile && st.mobile) rows.push(['Mobile', st.mobile]);
+        if (cfg.showAddress && st.address) rows.push(['Address', st.address]);
+      }
 
-      // Base card (vector rounded rect)
+      // Optional 2mm PVC Bleed outer fill
+      if (bleed > 0) {
+        pdf.setFillColor(255, 255, 255);
+        pdf.rect(x - bleed, y - bleed, w + bleed * 2, h + bleed * 2, 'F');
+      }
+
+      // Base card (vector rounded rect) + optional Custom Front Background
       pdf.setFillColor(255, 255, 255);
-      pdf.setDrawColor(...(tpl === 'P3' ? [180, 83, 9] : pri));
-      pdf.setLineWidth(tpl === 'P3' || tpl === 'L7' ? 0.55 : 0.35);
+      pdf.setDrawColor(...(tpl === 'P3' || tpl === 'P10' ? [180, 83, 9] : pri));
+      pdf.setLineWidth(tpl === 'P3' || tpl === 'P10' || tpl === 'L7' ? 0.55 : 0.35);
       pdf.roundedRect(x, y, w, h, 2.2, 2.2, 'FD');
+      if (frontBgUrl) {
+        _safePdfImg(pdf, frontBgUrl, x - bleed, y - bleed, w + bleed * 2, h + bleed * 2);
+      }
 
       if (isPort) {
         const headH = tpl === 'P7' ? 16.5 : 14.8;
-        if (tpl !== 'P4') {
-          pdf.setFillColor(...pri);
-          pdf.rect(x, y, w, headH, 'F');
-          if (tpl === 'P2' || tpl === 'P6') {
-            pdf.setFillColor(...acc);
-            pdf.triangle(x + w * 0.45, y + headH, x + w, y + headH - 3.2, x + w, y + headH, 'F');
-          } else if (tpl === 'P3') {
-            pdf.setFillColor(245, 158, 11);
-            pdf.rect(x, y + headH - 1.0, w, 1.0, 'F');
-          } else if (tpl === 'P5') {
-            pdf.setFillColor(...acc);
-            pdf.rect(x, y + headH - 1.2, w, 1.2, 'F');
+        if (!frontBgUrl) {
+          if (tpl === 'P4' || tpl === 'P8' || tpl === 'P9') {
+            if (tpl === 'P8') {
+              pdf.setFillColor(...pri); pdf.rect(x - bleed, y - bleed, w + bleed * 2, 1.6 + bleed, 'F');
+            } else if (tpl === 'P9') {
+              pdf.setFillColor(...pri); pdf.rect(x - bleed, y - bleed, 2.6 + bleed, h + bleed * 2, 'F');
+            }
+            pdf.setDrawColor(...(tpl === 'P9' ? acc : pri)); pdf.setLineWidth(0.45);
+            pdf.line(x, y + headH, x + w, y + headH);
+          } else {
+            pdf.setFillColor(...pri);
+            pdf.rect(x - bleed, y - bleed, w + bleed * 2, headH + bleed, 'F');
+            if (tpl === 'P2' || tpl === 'P6') {
+              pdf.setFillColor(...acc);
+              pdf.triangle(x + w * 0.45, y + headH, x + w, y + headH - 3.2, x + w, y + headH, 'F');
+            } else if (tpl === 'P3' || tpl === 'P10') {
+              pdf.setFillColor(245, 158, 11);
+              pdf.rect(x - bleed, y + headH - 1.1, w + bleed * 2, 1.1, 'F');
+            } else if (tpl === 'P5') {
+              pdf.setFillColor(...acc);
+              pdf.rect(x - bleed, y + headH - 1.2, w + bleed * 2, 1.2, 'F');
+            }
           }
-        } else {
-          pdf.setDrawColor(...pri); pdf.setLineWidth(0.45);
-          pdf.line(x, y + headH, x + w, y + headH);
         }
         if (tpl === 'P7') {
           pdf.setFillColor(255, 255, 255);
@@ -4002,7 +5107,7 @@
         const alignH = logoUrl ? 'left' : 'center';
         pdf.setFont('helvetica', 'bold');
         pdf.setFontSize(7.2 * nameScale);
-        pdf.setTextColor(tpl === 'P4' ? pri[0] : 255, tpl === 'P4' ? pri[1] : 255, tpl === 'P4' ? pri[2] : 255);
+        const lightHdrP = frontBgUrl || tpl === 'P4' || tpl === 'P8' || tpl === 'P9'; pdf.setTextColor(lightHdrP ? pri[0] : 255, lightHdrP ? pri[1] : 255, lightHdrP ? pri[2] : 255);
         const sLines = pdf.splitTextToSize(sch.name || '', logoUrl ? w - logoMm - 6 : w - 5).slice(0, 2);
         pdf.text(sLines, tx, hTop + 3.2, { align: alignH });
         if (sch.tagline) {
@@ -4015,7 +5120,7 @@
           pdf.setFillColor(239, 246, 255);
           pdf.roundedRect(x + w / 2 - 15, curY - 1.2, 30, 3.6, 1.8, 1.8, 'F');
           pdf.setFont('helvetica', 'bold'); pdf.setFontSize(5.4); pdf.setTextColor(...pri);
-          pdf.text(`STUDENT ID · ${sch.session}`, x + w / 2, curY + 1.3, { align: 'center' });
+          pdf.text(`${staffMode ? 'STAFF ID' : 'STUDENT ID'} · ${sch.session}`, x + w / 2, curY + 1.3, { align: 'center' });
           curY += 4.0;
         }
 
@@ -4177,8 +5282,17 @@
       const isPort = cfg.orientation === 'portrait';
       const rules = String(sch.rules || '1. Carry this ID card daily.\n2. If found, return to school office.').split('\n').filter(Boolean);
 
-      pdf.setFillColor(255, 255, 255); pdf.setDrawColor(...pri); pdf.setLineWidth(0.35);
+      const backBgUrl = getPhotoUrl(photoKeyAsset(sch.id, 'backBg'));
+      const bleed = cfg.pvcBleed2mm ? 2.0 : 0;
+      if (bleed > 0) {
+        pdf.setFillColor(255, 255, 255);
+        pdf.rect(x - bleed, y - bleed, w + bleed * 2, h + bleed * 2, 'F');
+      }
+      pdf.setFillColor(255, 255, 255);
+      pdf.setDrawColor(...pri);
+      pdf.setLineWidth(0.35);
       pdf.roundedRect(x, y, w, h, 2.2, 2.2, 'FD');
+      if (backBgUrl) _safePdfImg(pdf, backBgUrl, x - bleed, y - bleed, w + bleed * 2, h + bleed * 2);
 
       const headH = 7.2;
       pdf.setFillColor(...pri); pdf.rect(x, y, w, headH, 'F');
@@ -4204,10 +5318,14 @@
           pdf.text(`Valid Upto: ${sch.validUpto}`, x + pad, curY + 1.5);
         }
         if (cfg.showQr) {
-          const qrSz = 20.0;
-          _drawVectorQr(pdf, buildStudentQrText(sch, st), x + (w - qrSz) / 2, y + h - 32.5, qrSz);
-          pdf.setFont('helvetica', 'bold'); pdf.setFontSize(5.0); pdf.setTextColor(71, 85, 105);
-          pdf.text('SCAN TO VERIFY', x + w / 2, y + h - 10.6, { align: 'center' });
+          const qrSz = cfg.showBarcode ? 15.5 : 20.0;
+          const qrY = cfg.showBarcode ? y + h - 35.0 : y + h - 32.5;
+          _drawVectorQr(pdf, buildStudentQrText(sch, st), x + (w - qrSz) / 2, qrY, qrSz);
+          pdf.setFont('helvetica', 'bold'); pdf.setFontSize(4.8); pdf.setTextColor(71, 85, 105);
+          pdf.text('SCAN TO VERIFY', x + w / 2, qrY + qrSz + 1.8, { align: 'center' });
+        }
+        if (cfg.showBarcode) {
+          __BARCODE128.drawVectorPdf(pdf, buildStudentBarcodeText(st), x + 7.0, y + h - 16.4, w - 14.0, 5.2);
         }
       } else {
         let curY = y + headH + 4.6;
@@ -4228,10 +5346,13 @@
           pdf.text(`Valid Upto: ${sch.validUpto}`, x + pad, curY + 1.5);
         }
         if (cfg.showQr) {
-          const qrSz = 18.0;
-          _drawVectorQr(pdf, buildStudentQrText(sch, st), x + w - qrSz - 3.5, y + headH + 5.0, qrSz);
+          const qrSz = 16.5;
+          _drawVectorQr(pdf, buildStudentQrText(sch, st), x + w - qrSz - 3.5, y + headH + 4.2, qrSz);
           pdf.setFont('helvetica', 'bold'); pdf.setFontSize(4.8); pdf.setTextColor(71, 85, 105);
-          pdf.text('SCAN TO VERIFY', x + w - qrSz / 2 - 3.5, y + headH + 25.2, { align: 'center' });
+          pdf.text('SCAN TO VERIFY', x + w - qrSz / 2 - 3.5, y + headH + 22.8, { align: 'center' });
+        }
+        if (cfg.showBarcode) {
+          __BARCODE128.drawVectorPdf(pdf, buildStudentBarcodeText(st), x + pad, y + h - 16.4, cfg.showQr ? w - 26 : w - pad * 2, 5.0);
         }
       }
 
@@ -4433,15 +5554,81 @@
       showToast('New school created!', 'success');
     }
 
+    async function getAllPhotoStoreKeys() {
+      const db = await openDB();
+      return new Promise((res, rej) => {
+        const r = db.transaction('photoStore', 'readonly').objectStore('photoStore').getAllKeys();
+        r.onsuccess = () => res(r.result || []);
+        r.onerror = () => rej(r.error);
+      });
+    }
+
+    async function purgeSchoolPhotos(schoolId) {
+      const prefix = schoolId + '::';
+      const allKeys = await getAllPhotoStoreKeys().catch(() => Array.from(app.photoCache.keys()));
+      const keysToDel = allKeys.filter((k) => String(k).startsWith(prefix));
+      for (const k of keysToDel) {
+        app.photoCache.delete(k);
+        await idbDelete('photoStore', k).catch(() => {});
+      }
+      return keysToDel.length;
+    }
+
+    async function cleanupOrphanPhotos(silent = false) {
+      try {
+        const validSchoolIds = new Set((app.schools || []).map((s) => s.id));
+        const allStudentSets = new Map();
+        const allClassRecs = await idbGetAll('schoolStudents');
+        for (const rec of (allClassRecs || [])) {
+          const stSet = new Set();
+          const clsMap = rec.classes || {};
+          for (const arr of Object.values(clsMap)) {
+            if (Array.isArray(arr)) arr.forEach((st) => st && st.id && stSet.add(st.id));
+          }
+          allStudentSets.set(rec.schoolId, stSet);
+        }
+        let removed = 0;
+        const allKeys = await getAllPhotoStoreKeys().catch(() => Array.from(app.photoCache.keys()));
+        for (const k of allKeys) {
+          const parts = k.split('::');
+          const schId = parts[0];
+          if (!validSchoolIds.has(schId)) {
+            app.photoCache.delete(k);
+            await idbDelete('photoStore', k).catch(() => {});
+            removed++;
+            continue;
+          }
+          if (!silent && parts[1] === 'student' && parts[2]) {
+            const stSet = allStudentSets.get(schId);
+            if (stSet && !stSet.has(parts[2])) {
+              app.photoCache.delete(k);
+              await idbDelete('photoStore', k).catch(() => {});
+              removed++;
+            }
+          }
+        }
+        if (!silent) {
+          if (typeof refreshStorageQuota === 'function') refreshStorageQuota();
+          showToast(removed ? `Cleaned ${removed} orphan photo(s) from storage!` : 'Storage is already clean (0 orphan photos).', 'success');
+        }
+        return removed;
+      } catch (e) {
+        if (!silent) showToast('Cleanup error: ' + e.message, 'error');
+        return 0;
+      }
+    }
+
     async function deleteSchoolById(id) {
-      if (!confirm('Delete this school and its class records permanently?')) return;
+      if (!confirm('Delete this school, its class records, and stored photos permanently?')) return;
       if (app.activeSchoolId === id) await createSafetySnapshot('Pre-Delete-School Auto Backup');
       app.schools = app.schools.filter((s) => s.id !== id);
       await idbDelete('schools', id);
       await idbDelete('schoolStudents', id);
+      const purged = await purgeSchoolPhotos(id);
       if (app.activeSchoolId === id && app.schools.length) await loadSchoolData(app.schools[0].id);
       openSchoolManagerModal();
       renderAll();
+      if (purged > 0) showToast(`School deleted (${purged} stored photo(s) freed).`, 'info');
     }
 
     // ==================== FIREBASE CLOUD SYNC v6 (TOKEN-ONLY AUTH + AUTO-REFRESH + 401 RETRY + CLOUD SNAPSHOTS) ====================
@@ -4609,15 +5796,41 @@
       }
     }
 
-    async function pushSchoolToFirebase(silent = false) {
+    async function pushSchoolToFirebase(silent = false, forceOverwrite = false) {
       if (_idbReadErr) { if (!silent) showToast('Cloud Push locked due to startup storage error.', 'error'); return; }
       const sch = getActiveSchool();
       const status = document.getElementById('fbSyncStatus');
       if (!sch) return;
       try {
+        await _loadSyncMeta();
         if (!silent) await saveFbConfig(true);
-        status.textContent = 'Pushing profile & students...';
         const basePath = `/schools/${encodeURIComponent(sch.id)}`;
+
+        // Conflict Guard: Check lightweight remote updatedAt (~15 bytes) before overwriting!
+        if (!forceOverwrite) {
+          status.textContent = 'Checking cloud version for conflicts...';
+          try {
+            const rChk = await fbFetch(basePath + '/students/updatedAt');
+            if (rChk.ok) {
+              const remTs = Number(await rChk.json()) || 0;
+              const lastSync = Number((app.fbLastSyncMap && app.fbLastSyncMap[sch.id]) || 0);
+              if (remTs > 0 && remTs > lastSync + 1500) {
+                if (silent) {
+                  status.textContent = 'Auto-Push paused: Cloud has newer changes from another device. Pull & Merge first.';
+                  showToast('Cloud has newer changes — Auto-Push skipped. Please Pull first!', 'warn');
+                  return;
+                }
+                const proceed = confirm('⚠️ Cloud has newer changes from another device!\n\nClick CANCEL to Pull & Merge first (recommended so nothing is lost), or click OK to Force Push and overwrite cloud.');
+                if (!proceed) {
+                  status.textContent = 'Push cancelled to protect newer cloud changes. Click "Pull School from Cloud" to merge.';
+                  return;
+                }
+              }
+            }
+          } catch (e) {}
+        }
+
+        status.textContent = 'Pushing profile & students...';
         const now = serverNow();
         const r1 = await fbFetch(basePath + '/profile', {
           method: 'PUT', headers: { 'Content-Type': 'application/json' },
@@ -4630,44 +5843,163 @@
         });
         if (!r2.ok) throw new Error(`Students push HTTP ${r2.status}`);
 
-        // Timestamp-aware photo sync
-        status.textContent = 'Checking cloud photo timestamps...';
-        let remotePhotos = {};
+        // v9 Per-Photo Chunked Sync (handles 500+ HD photos safely without RTDB single-blob limits)
+        const safeFbKey = (k) => k.replace(/[^a-zA-Z0-9_-]/g, '_');
+        status.textContent = 'Checking cloud photo index...';
+        let remoteIdx = {};
         try {
-          const r = await fbFetch(basePath + '/photos');
-          if (r.ok) {
-            const raw = await r.json();
-            if (raw && raw.json) remotePhotos = JSON.parse(raw.json) || {};
+          const rIdx = await fbFetch(basePath + '/photoIndex');
+          if (rIdx.ok) {
+            const raw = await rIdx.json();
+            if (raw && typeof raw === 'object') remoteIdx = raw;
           }
         } catch (e) {}
 
         const prefix = sch.id + '::';
-        let updatedPhotos = 0;
+        const toUpload = [];
         for (const [k, rec] of app.photoCache.entries()) {
           if (!k.startsWith(prefix)) continue;
           const cleanUrl = safeImgUrl(rec.dataUrl);
           if (!cleanUrl) continue;
-          const rem = remotePhotos[k];
-          const remTs = (rem && typeof rem === 'object') ? (rem.updatedAt || 0) : 0;
-          if (!rem || (rec.updatedAt || 0) > remTs) {
-            remotePhotos[k] = { dataUrl: cleanUrl, updatedAt: rec.updatedAt || now };
-            updatedPhotos++;
+          const sk = safeFbKey(k);
+          const remTs = (remoteIdx[sk] && typeof remoteIdx[sk] === 'object') ? (remoteIdx[sk].updatedAt || 0) : 0;
+          const locTs = rec.updatedAt || now;
+          if (!remoteIdx[sk] || locTs > remTs) {
+            toUpload.push({ sk, key: k, dataUrl: cleanUrl, updatedAt: locTs });
           }
         }
-        const r3 = await fbFetch(basePath + '/photos', {
-          method: 'PUT', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ json: JSON.stringify(remotePhotos), updatedAt: now })
-        });
-        if (!r3.ok) throw new Error(`Photos push HTTP ${r3.status}`);
-        status.textContent = `Push complete! Synced school profile, students, and ${updatedPhotos} new/updated photo(s).`;
-        if (!silent) showToast(`Cloud Push complete (${updatedPhotos} updated photos)!`, 'success');
+
+        // Throttle silent Auto-Push to 15 photos per cycle (manual Push uploads full queue in batches of 5)
+        const uploadBatchList = silent ? toUpload.slice(0, 15) : toUpload;
+        let updatedPhotos = 0;
+        const idxPatch = {};
+        const CHUNK_SIZE = 5;
+        for (let i = 0; i < uploadBatchList.length; i += CHUNK_SIZE) {
+          const batch = uploadBatchList.slice(i, i + CHUNK_SIZE);
+          status.textContent = `Pushing photos ${Math.min(i + batch.length, uploadBatchList.length)}/${uploadBatchList.length}...`;
+          await Promise.all(batch.map(async (item) => {
+            const rItem = await fbFetch(`${basePath}/photoItems/${encodeURIComponent(item.sk)}`, {
+              method: 'PUT', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ key: item.key, dataUrl: item.dataUrl, updatedAt: item.updatedAt })
+            });
+            if (!rItem.ok) throw new Error(`Photo chunk push HTTP ${rItem.status}`);
+            idxPatch[item.sk] = { key: item.key, updatedAt: item.updatedAt };
+            remoteIdx[item.sk] = idxPatch[item.sk];
+            updatedPhotos++;
+          }));
+        }
+
+        // Sync local deleted-photo tombstones to Firebase so removed photos never resurrect on Pull
+        let deletedCloudPhotos = 0;
+        const tombEntries = Object.entries(app.deletedPhotos || {}).filter(([k]) => k.startsWith(prefix));
+        for (const [k, delTs] of tombEntries) {
+          const sk = safeFbKey(k);
+          const remMeta = remoteIdx[sk];
+          if (remMeta && (!remMeta.deletedAt || delTs > (remMeta.updatedAt || 0))) {
+            await fbFetch(`${basePath}/photoItems/${encodeURIComponent(sk)}`, { method: 'DELETE' }).catch(() => {});
+            idxPatch[sk] = { key: k, deletedAt: delTs, updatedAt: delTs };
+            remoteIdx[sk] = idxPatch[sk];
+            deletedCloudPhotos++;
+          }
+        }
+
+        // Atomic PATCH on /photoIndex (only changed keys — zero overwrite & tiny bandwidth at 2500+ photos!)
+        if (Object.keys(idxPatch).length > 0) {
+          const rIdxPatch = await fbFetch(basePath + '/photoIndex', {
+            method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(idxPatch)
+          });
+          if (!rIdxPatch.ok) throw new Error(`Photo index patch HTTP ${rIdxPatch.status}`);
+        }
+        app.cloudPhotoIndex[sch.id] = remoteIdx;
+        await _saveCloudPhotoIndex();
+        if (silent && toUpload.length > 15) {
+          // Continue remaining photos gently in background
+          triggerAutoPushIfEnabled();
+        }
+        await _setLastSyncedTs(sch.id, now);
+        status.textContent = `Push complete! Synced profile, students, ${updatedPhotos} photo(s) uploaded, ${deletedCloudPhotos} deleted.`;
+        if (!silent) showToast(`Cloud Push complete (${updatedPhotos} uploaded, ${deletedCloudPhotos} removed)!`, 'success');
       } catch (e) {
         status.textContent = 'Push failed: ' + e.message;
         if (!silent) showToast('Cloud Push failed: ' + e.message, 'error');
       }
     }
 
-    async function pullSchoolFromFirebase() {
+    async function pullScopedPhotosFromIndex(schId, idxData, opts = {}) {
+      const { allClasses = false, className = app.activeClass, silent = false } = opts;
+      if (!idxData || typeof idxData !== 'object') return { syncedPhotos: 0, removedLocalPhotos: 0, skippedOtherClasses: 0 };
+      const status = document.getElementById('fbSyncStatus');
+      const basePath = `/schools/${encodeURIComponent(schId)}`;
+      const allowedKeys = new Set();
+      if (!allClasses) {
+        for (const aType of ['logo', 'sign', 'watermark', 'frontBg', 'backBg']) {
+          allowedKeys.add(photoKeyAsset(schId, aType));
+        }
+        for (const st of (app.studentsByClass[className] || [])) {
+          if (st && st.id) allowedKeys.add(photoKeyStudent(schId, st.id));
+        }
+      }
+      let syncedPhotos = 0, removedLocalPhotos = 0, skippedOtherClasses = 0;
+      const toFetch = [];
+      for (const [sk, meta] of Object.entries(idxData)) {
+        if (!meta || !meta.key) continue;
+        const loc = app.photoCache.get(meta.key);
+        const locDelTs = Number((app.deletedPhotos && app.deletedPhotos[meta.key]) || 0);
+        if (meta.deletedAt) {
+          if (loc && Number(meta.deletedAt) > Number(loc.updatedAt || 0)) {
+            app.photoCache.delete(meta.key);
+            await idbDelete('photoStore', meta.key).catch(() => {});
+            removedLocalPhotos++;
+          }
+          continue;
+        }
+        if (locDelTs >= Number(meta.updatedAt || 0)) continue;
+        if (!allClasses && !allowedKeys.has(meta.key)) {
+          if (!loc || (meta.updatedAt || 0) > (loc.updatedAt || 0)) skippedOtherClasses++;
+          continue;
+        }
+        if (!loc || (meta.updatedAt || 0) > (loc.updatedAt || 0)) {
+          toFetch.push({ sk, key: meta.key, updatedAt: meta.updatedAt || 0 });
+        }
+      }
+      const CHUNK_SIZE = 5;
+      for (let i = 0; i < toFetch.length; i += CHUNK_SIZE) {
+        const batch = toFetch.slice(i, i + CHUNK_SIZE);
+        if (!silent && status) status.textContent = `Downloading ${allClasses ? 'all' : className} photos ${Math.min(i + batch.length, toFetch.length)}/${toFetch.length}...`;
+        await Promise.all(batch.map(async (item) => {
+          const r = await fbFetch(`${basePath}/photoItems/${encodeURIComponent(item.sk)}`);
+          if (!r.ok) return;
+          const obj = await r.json();
+          const url = safeImgUrl(obj && obj.dataUrl);
+          if (url) {
+            const rec = { key: obj.key || item.key, dataUrl: url, updatedAt: obj.updatedAt || item.updatedAt || serverNow() };
+            app.photoCache.set(rec.key, rec);
+            await idbPut('photoStore', rec);
+            syncedPhotos++;
+          }
+        }));
+      }
+      return { syncedPhotos, removedLocalPhotos, skippedOtherClasses };
+    }
+
+    async function autoPullActiveClassPhotosIfNeeded() {
+      const sch = getActiveSchool();
+      if (!sch || !app.fbConfig || !app.fbConfig.dbUrl) return;
+      const idxData = app.cloudPhotoIndex && app.cloudPhotoIndex[sch.id];
+      if (!idxData) return;
+      try {
+        const res = await pullScopedPhotosFromIndex(sch.id, idxData, { allClasses: false, className: app.activeClass, silent: true });
+        if (res.syncedPhotos > 0) {
+          renderStudentsTab();
+          renderIdCardsGrid();
+          if (app.activeTab === 'print') renderPrintA4Preview();
+          showToast(`Loaded ${res.syncedPhotos} cloud photo(s) for ${app.activeClass}.`, 'success');
+        }
+      } catch (e) {}
+    }
+
+    async function pullSchoolFromFirebase(pullAllPhotos = false) {
       const sch = getActiveSchool();
       const status = document.getElementById('fbSyncStatus');
       if (!sch) return;
@@ -4675,14 +6007,14 @@
         await saveFbConfig(true);
         status.textContent = 'Pulling from Firebase...';
         const basePath = `/schools/${encodeURIComponent(sch.id)}`;
-        const [pRes, sRes, phRes] = await Promise.all([
+        const [pRes, sRes, idxRes] = await Promise.all([
           fbFetch(basePath + '/profile'),
           fbFetch(basePath + '/students'),
-          fbFetch(basePath + '/photos')
+          fbFetch(basePath + '/photoIndex')
         ]);
         const pData = pRes.ok ? await pRes.json() : null;
         const sData = sRes.ok ? await sRes.json() : null;
-        const phData = phRes.ok ? await phRes.json() : null;
+        const idxData = idxRes.ok ? await idxRes.json() : null;
         if (!pData && !sData) { status.textContent = 'No cloud data found for this school ID.'; return; }
 
         await createSafetySnapshot('Pre-Cloud-Pull Auto Backup');
@@ -4694,30 +6026,70 @@
         }
         if (sData && sData.json) {
           const pulledSt = JSON.parse(sData.json);
-          app.studentsByClass = pulledSt.classes || { 'Class 1': [] };
-          app.activeClass = pulledSt.activeClass || Object.keys(app.studentsByClass)[0];
+          const remClasses = pulledSt.classes || {};
+          const mergedClasses = ensureStandardClasses(app.studentsByClass);
+          for (const [clsName, remList] of Object.entries(remClasses)) {
+            if (!Array.isArray(remList)) continue;
+            const locList = Array.isArray(mergedClasses[clsName]) ? mergedClasses[clsName] : [];
+            const byId = new Map(locList.map((s) => [s.id, s]));
+            for (const rs of remList) {
+              if (!rs || !rs.id) continue;
+              const ls = byId.get(rs.id);
+              if (!ls) {
+                byId.set(rs.id, rs);
+              } else {
+                const rTs = Number(rs.updatedAt || sData.updatedAt || 0);
+                const lTs = Number(ls.updatedAt || 0);
+                byId.set(rs.id, rTs >= lTs ? Object.assign({}, ls, rs) : Object.assign({}, rs, ls));
+              }
+            }
+            mergedClasses[clsName] = Array.from(byId.values());
+          }
+          app.studentsByClass = mergedClasses;
+          if (!app.studentsByClass[app.activeClass]) {
+            app.activeClass = pulledSt.activeClass || Object.keys(app.studentsByClass)[0];
+          }
           await persistActiveSchoolData();
         }
+
+        await _loadSyncMeta();
         let syncedPhotos = 0;
-        if (phData && phData.json) {
-          const remPhotos = JSON.parse(phData.json) || {};
-          for (const [k, val] of Object.entries(remPhotos)) {
-            const rawUrl = typeof val === 'string' ? val : val?.dataUrl;
-            const url = safeImgUrl(rawUrl);
-            const remTs = typeof val === 'object' ? (val.updatedAt || 0) : 0;
-            const loc = app.photoCache.get(k);
-            if (url && (!loc || remTs > (loc.updatedAt || 0))) {
-              const rec = { key: k, dataUrl: url, updatedAt: remTs || serverNow() };
-              app.photoCache.set(k, rec);
-              await idbPut('photoStore', rec);
-              syncedPhotos++;
+        let removedLocalPhotos = 0;
+        let skippedOtherClasses = 0;
+        if (idxData && typeof idxData === 'object' && Object.keys(idxData).length > 0) {
+          app.cloudPhotoIndex[sch.id] = idxData;
+          await _saveCloudPhotoIndex();
+          const rPh = await pullScopedPhotosFromIndex(sch.id, idxData, { allClasses: !!pullAllPhotos, className: app.activeClass, silent: false });
+          syncedPhotos = rPh.syncedPhotos;
+          removedLocalPhotos = rPh.removedLocalPhotos;
+          skippedOtherClasses = rPh.skippedOtherClasses;
+        } else {
+          // Backward compatibility with legacy single-blob /photos node
+          const phRes = await fbFetch(basePath + '/photos');
+          const phData = phRes.ok ? await phRes.json() : null;
+          if (phData && phData.json) {
+            const remPhotos = JSON.parse(phData.json) || {};
+            for (const [k, val] of Object.entries(remPhotos)) {
+              const rawUrl = typeof val === 'string' ? val : val?.dataUrl;
+              const url = safeImgUrl(rawUrl);
+              const remTs = typeof val === 'object' ? (val.updatedAt || 0) : 0;
+              const loc = app.photoCache.get(k);
+              if (url && (!loc || remTs > (loc.updatedAt || 0))) {
+                const rec = { key: k, dataUrl: url, updatedAt: remTs || serverNow() };
+                app.photoCache.set(k, rec);
+                await idbPut('photoStore', rec);
+                syncedPhotos++;
+              }
             }
           }
         }
+        const latestCloudTs = Math.max(Number(sData?.updatedAt || 0), Number(pData?.updatedAt || 0), serverNow());
+        await _setLastSyncedTs(sch.id, latestCloudTs);
         applyActiveSchoolTheme();
         renderAll();
-        status.textContent = `Pull complete! Updated ${syncedPhotos} photo(s) by timestamp.`;
-        showToast(`Cloud Pull complete (${syncedPhotos} photos updated)!`, 'success');
+        const lazyNote = skippedOtherClasses > 0 ? ` (${skippedOtherClasses} other-class photos deferred — auto-load when you open those classes!)` : '';
+        status.textContent = `Smart Merge Pull complete! ${syncedPhotos} photo(s) synced, ${removedLocalPhotos} removed.${lazyNote}`;
+        showToast(`Cloud Pull complete (${syncedPhotos} photos synced for ${pullAllPhotos ? 'All Classes' : app.activeClass})!`, 'success');
       } catch (e) {
         status.textContent = 'Pull failed: ' + e.message;
         showToast('Cloud Pull failed: ' + e.message, 'error');
@@ -5170,13 +6542,33 @@
     }
 
     // ==================== TAB & SETTING ACTIONS ====================
+    function syncStudioTabSlider() {
+      const track = document.getElementById('studioTabTrack');
+      const slider = document.getElementById('studioTabSlider');
+      if (!track || !slider) return;
+      const activeBtn = track.querySelector('.tab-btn.active');
+      if (!activeBtn) return;
+      const padLeft = 4;
+      const x = Math.max(0, activeBtn.offsetLeft - padLeft);
+      const w = activeBtn.offsetWidth;
+      if (w > 0) {
+        slider.style.width = w + 'px';
+        slider.style.transform = `translateX(${x}px)`;
+      }
+    }
+    window.addEventListener('resize', () => requestAnimationFrame(syncStudioTabSlider));
+
     function switchTab(tab) {
       app.activeTab = tab;
-      document.getElementById('tabBtnStudents').classList.toggle('active', tab === 'students');
-      document.getElementById('tabBtnCards').classList.toggle('active', tab === 'cards');
-      document.getElementById('panelStudents').classList.toggle('active', tab === 'students');
-      document.getElementById('panelCards').classList.toggle('active', tab === 'cards');
+      document.getElementById('tabBtnStudents')?.classList.toggle('active', tab === 'students');
+      document.getElementById('tabBtnCards')?.classList.toggle('active', tab === 'cards');
+      document.getElementById('tabBtnPrint')?.classList.toggle('active', tab === 'print');
+      document.getElementById('panelStudents')?.classList.toggle('active', tab === 'students');
+      document.getElementById('panelCards')?.classList.toggle('active', tab === 'cards');
+      document.getElementById('panelPrint')?.classList.toggle('active', tab === 'print');
+      requestAnimationFrame(syncStudioTabSlider);
       if (tab === 'cards') renderIdCardsGrid();
+      if (tab === 'print') renderPrintA4Preview();
     }
 
     async function updateIdSetting(patch) {
@@ -5241,12 +6633,11 @@
       // Request Persistent Storage on mobile/desktop to prevent browser eviction
       try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
 
-      // Load IndexedDB state with Startup Read-Error Guard
-      let schools = [], photos = [], activeRec = null, pinRec = null, fbRec = null;
+      // Load IndexedDB state with Startup Read-Error Guard (photos loaded per-school to save RAM at 2500+ photos)
+      let schools = [], activeRec = null, pinRec = null, fbRec = null;
       try {
-        [schools, photos, activeRec, pinRec, fbRec] = await Promise.all([
+        [schools, activeRec, pinRec, fbRec] = await Promise.all([
           idbGetAll('schools'),
-          idbGetAll('photoStore'),
           idbGet('meta', 'activeSchoolId'),
           idbGet('meta', 'pinMeta'),
           idbGet('meta', 'fbConfig')
@@ -5258,10 +6649,6 @@
         return;
       }
       app.schools = schools || [];
-      for (const p of (photos || [])) {
-        const clean = safeImgUrl(p.dataUrl);
-        if (clean) app.photoCache.set(p.key, { key: p.key, dataUrl: clean, updatedAt: p.updatedAt || 0 });
-      }
       app.pinMeta = pinRec ? pinRec.value : null;
       const rawFb = fbRec ? (fbRec.value || {}) : {};
       app.fbConfig = {
@@ -5326,6 +6713,7 @@
       app.selectedStudentIds.clear();
       await persistActiveSchoolData();
       renderAll();
+      autoPullActiveClassPhotosIfNeeded();
     });
     document.getElementById('btnAddClass').addEventListener('click', async () => {
       const name = prompt('Enter New Class Name (e.g. Class 6 or 10-A):');
@@ -5342,6 +6730,12 @@
       if (classes.length <= 1) { showToast('Cannot delete the only class.', 'warn'); return; }
       if (!confirm(`Delete "${app.activeClass}" and its students?`)) return;
       pushUndo('Delete Class');
+      const schDel = getActiveSchool();
+      if (schDel) {
+        for (const st of getActiveStudents()) {
+          await deletePhotoRecord(photoKeyStudent(schDel.id, st.id));
+        }
+      }
       delete app.studentsByClass[app.activeClass];
       app.activeClass = Object.keys(app.studentsByClass)[0];
       await persistActiveSchoolData();
@@ -5532,7 +6926,8 @@
     document.getElementById('btnSaveFbConfig').addEventListener('click', () => saveFbConfig(false).catch((e) => showToast(e.message, 'error')));
     document.getElementById('btnTestFbConnection').addEventListener('click', testFbConnection);
     document.getElementById('btnFbPush').addEventListener('click', () => pushSchoolToFirebase(false));
-    document.getElementById('btnFbPull').addEventListener('click', pullSchoolFromFirebase);
+    document.getElementById('btnFbPull').addEventListener('click', () => pullSchoolFromFirebase(false));
+    document.getElementById('btnFbPullAllPhotos')?.addEventListener('click', () => pullSchoolFromFirebase(true));
     document.getElementById('btnFbSignOut').addEventListener('click', signOutFirebase);
     document.getElementById('btnSaveCloudSnap').addEventListener('click', saveCloudSnapshot);
     document.getElementById('btnLoadCloudSnaps').addEventListener('click', renderCloudSnapshotsList);
@@ -6238,6 +7633,453 @@
 
     window.openWaPreview = openWaPreview;
     window.updatePromoteSelectedCount = updatePromoteSelectedCount;
+        // ==================== v9 AUDIT & BUSINESS HELPERS ====================
+    document.getElementById('btnCleanOrphanPhotos')?.addEventListener('click', () => cleanupOrphanPhotos(false));
+
+    function shareMissingListWhatsApp() {
+      const sch = getActiveSchool();
+      const list = getActiveStudents();
+      if (!sch || !list.length) { showToast('No students in active class.', 'warn'); return; }
+      const missingLines = [];
+      for (const st of list) {
+        const flags = [];
+        if (!getPhotoUrl(photoKeyStudent(sch.id, st.id))) flags.push('Photo');
+        if (!String(st.father || '').trim()) flags.push('Father');
+        if (!String(st.dob || '').trim()) flags.push('DOB');
+        if (!/^[6-9]\d{9}$/.test(String(st.mobile || '').replace(/\D/g, ''))) flags.push('Mobile');
+        if (flags.length) {
+          missingLines.push(`${missingLines.length + 1}. Roll ${st.roll || '-'} — ${st.name || 'Unnamed'} (${flags.join(', ')})`);
+        }
+      }
+      if (!missingLines.length) {
+        showToast('All students in this class have complete photos & details!', 'success');
+        return;
+      }
+      const msg = `*${sch.name}*\n*Missing ID Card Data — ${app.activeClass}*\nTotal pending: ${missingLines.length}/${list.length}\n\n${missingLines.join('\n')}\n\nPlease share the missing details/photos so we can finalize printing.`;
+      closeModal('modalExport');
+      openWaPreview(sch.phone || '', msg, `Missing Data List — ${app.activeClass}`);
+      logActivity('WhatsApp Missing List', `${app.activeClass} (${missingLines.length} pending)`);
+    }
+    document.getElementById('btnShareMissingWa')?.addEventListener('click', shareMissingListWhatsApp);
+
+    // Silent startup sweep for photos of already-deleted schools (preserves active schools & in-session Undo)
+    setTimeout(() => { cleanupOrphanPhotos(true); }, 3500);
+
+    
+    // ==================== v10 STUDIO: 3-TAB PRINT A4 LIVE PREVIEW, STAFF MODE, CUSTOM BG & 2MM BLEED ====================
+    let _printPreviewPage = 0;
+    let _printPreviewSide = 'front'; // 'front' | 'back'
+
+    function getPrintTargets() {
+      const list = getActiveStudents();
+      const scope = document.getElementById('printScopeSelect')?.value || 'selected_or_all';
+      if (scope === 'ready') return list.filter(isStudentReady);
+      if (scope === 'all') return list;
+      if (app.selectedStudentIds.size > 0) {
+        const sel = list.filter((s) => app.selectedStudentIds.has(s.id));
+        if (sel.length) return sel;
+      }
+      return list;
+    }
+
+    function refreshCustomBgStatus() {
+      const sch = getActiveSchool();
+      const el = document.getElementById('customBgStatus');
+      if (!el || !sch) return;
+      const hasF = !!getPhotoUrl(photoKeyAsset(sch.id, 'frontBg'));
+      const hasB = !!getPhotoUrl(photoKeyAsset(sch.id, 'backBg'));
+      if (!hasF && !hasB) el.textContent = 'Optional: Upload your own Canva/CorelDraw front or back design.';
+      else el.textContent = `Active Custom BG: ${hasF ? 'Front ✓' : 'Front —'}  |  ${hasB ? 'Back ✓' : 'Back —'}`;
+    }
+
+    function syncPrintTabControls() {
+      const cfg = getIdSettings();
+      const selMode = document.getElementById('selCardMode');
+      if (selMode) selMode.value = cfg.cardMode || 'auto';
+      const chkBleed = document.getElementById('chkPvcBleed2mm');
+      if (chkBleed) chkBleed.checked = !!cfg.pvcBleed2mm;
+      const bleedBadge = document.getElementById('printBleedBadge');
+      if (bleedBadge) bleedBadge.style.display = cfg.pvcBleed2mm ? 'inline-flex' : 'none';
+      document.getElementById('btnPrintSideFront')?.classList.toggle('btn-primary', cfg.side === 'front');
+      document.getElementById('btnPrintSideBack')?.classList.toggle('btn-primary', cfg.side === 'back');
+      document.getElementById('btnPrintSideBoth')?.classList.toggle('btn-primary', cfg.side === 'both');
+      refreshCustomBgStatus();
+    }
+
+    function renderPrintA4Preview() {
+      syncPrintTabControls();
+      const sch = getActiveSchool();
+      const sheet = document.getElementById('printA4SheetPaper');
+      if (!sch || !sheet) return;
+      const cfg = getIdSettings();
+      const targets = getPrintTargets();
+      const isPort = cfg.orientation === 'portrait';
+      const cw = isPort ? 54.0 : 85.6;
+      const ch = isPort ? 85.6 : 54.0;
+      const cols = isPort ? 3 : 2;
+      const rows = isPort ? 3 : 5;
+      const perPage = cols * rows;
+      const gapX = isPort ? 6 : 8;
+      const gapY = isPort ? 6 : 4;
+      const startX = (210 - (cols * cw + (cols - 1) * gapX)) / 2;
+      const startY = (297 - (rows * ch + (rows - 1) * gapY)) / 2;
+
+      const totalPages = Math.max(1, Math.ceil(targets.length / perPage));
+      if (_printPreviewPage >= totalPages) _printPreviewPage = totalPages - 1;
+      if (_printPreviewPage < 0) _printPreviewPage = 0;
+
+      const metaEl = document.getElementById('printSheetMeta');
+      if (metaEl) {
+        metaEl.textContent = `A4 Sheet (${isPort ? '3×3 = 9 Portrait' : '2×5 = 10 Landscape'} / page) · ${targets.length} card(s) · ${_printPreviewSide === 'front' ? 'FRONT' : 'BACK (MIRRORED)'}`;
+      }
+      const ctr = document.getElementById('printPageCounter');
+      if (ctr) ctr.textContent = `Page ${_printPreviewPage + 1} / ${totalPages}`;
+      document.getElementById('btnPreviewFrontSheet')?.classList.toggle('btn-primary', _printPreviewSide === 'front');
+      document.getElementById('btnPreviewBackSheet')?.classList.toggle('btn-primary', _printPreviewSide === 'back');
+
+      if (!targets.length) {
+        sheet.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#64748b;font-weight:700;font-size:14px;padding:24px;text-align:center;">No cards match the current print scope in ${escHtml(app.activeClass)}.</div>`;
+        fitPrintA4SheetScale();
+        return;
+      }
+
+      // Scale 210mm x 297mm sheet to 560px x 792px (2.6667 px per mm)
+      const pxPerMm = 560 / 210;
+      const cardDomW = isPort ? 216 : 342;
+      const cardDomH = isPort ? 342 : 216;
+      const targetPxW = cw * pxPerMm;
+      const scale = targetPxW / cardDomW;
+
+      const chunk = targets.slice(_printPreviewPage * perPage, (_printPreviewPage + 1) * perPage);
+      let out = '';
+      for (let i = 0; i < chunk.length; i++) {
+        const st = chunk[i];
+        const r = Math.floor(i / cols);
+        const c = _printPreviewSide === 'back' ? (cols - 1) - (i % cols) : (i % cols);
+        const ox = _printPreviewSide === 'back' ? Number(cfg.backOffsetX || 0) : 0;
+        const oy = _printPreviewSide === 'back' ? Number(cfg.backOffsetY || 0) : 0;
+        const leftPx = (startX + c * (cw + gapX) + ox) * pxPerMm;
+        const topPx = (startY + r * (ch + gapY) + oy) * pxPerMm;
+        const cardHtml = _printPreviewSide === 'front' ? renderFrontCardHtml(sch, st, cfg) : renderBackCardHtml(sch, st, cfg);
+        out += `<div class="a4-card-mount ${cfg.pvcBleed2mm ? 'has-bleed' : ''}" style="left:${leftPx.toFixed(1)}px;top:${topPx.toFixed(1)}px;width:${cardDomW}px;height:${cardDomH}px;transform:scale(${scale.toFixed(4)});">${cardHtml}</div>`;
+        if (cfg.cropMarks) {
+          out += `<div class="a4-crop-box" style="left:${leftPx.toFixed(1)}px;top:${topPx.toFixed(1)}px;width:${(cw * pxPerMm).toFixed(1)}px;height:${(ch * pxPerMm).toFixed(1)}px;"></div>`;
+        }
+      }
+      sheet.innerHTML = out;
+      fitPrintA4SheetScale();
+    }
+
+    function fitPrintA4SheetScale() {
+      const outer = document.getElementById('printA4PreviewOuter');
+      const sheet = document.getElementById('printA4SheetPaper');
+      if (!outer || !sheet) return;
+      const availW = outer.clientWidth - 20;
+      if (availW > 0 && availW < 560) {
+        const fitScale = Math.max(0.42, Math.min(1, availW / 560));
+        sheet.style.transformOrigin = 'top center';
+        sheet.style.transform = `scale(${fitScale.toFixed(4)})`;
+        sheet.style.marginBottom = `-${Math.round(792 * (1 - fitScale))}px`;
+      } else {
+        sheet.style.transform = '';
+        sheet.style.marginBottom = '';
+      }
+    }
+    window.addEventListener('resize', () => {
+      if (app.activeTab === 'print') fitPrintA4SheetScale();
+    });
+
+    // Wire Tab 3 button & Print Studio controls
+    document.getElementById('tabBtnPrint')?.addEventListener('click', () => switchTab('print'));
+    document.getElementById('btnGoToPrintTab')?.addEventListener('click', () => switchTab('print'));
+    document.getElementById('printScopeSelect')?.addEventListener('change', () => { _printPreviewPage = 0; renderPrintA4Preview(); });
+    document.getElementById('btnPrintSideFront')?.addEventListener('click', () => { updateIdSetting({ side: 'front' }); _printPreviewSide = 'front'; renderPrintA4Preview(); });
+    document.getElementById('btnPrintSideBack')?.addEventListener('click', () => { updateIdSetting({ side: 'back' }); _printPreviewSide = 'back'; renderPrintA4Preview(); });
+    document.getElementById('btnPrintSideBoth')?.addEventListener('click', () => { updateIdSetting({ side: 'both' }); renderPrintA4Preview(); });
+    document.getElementById('chkPvcBleed2mm')?.addEventListener('change', (e) => { updateIdSetting({ pvcBleed2mm: e.target.checked }); renderPrintA4Preview(); });
+    document.getElementById('btnPreviewFrontSheet')?.addEventListener('click', () => { _printPreviewSide = 'front'; renderPrintA4Preview(); });
+    document.getElementById('btnPreviewBackSheet')?.addEventListener('click', () => { _printPreviewSide = 'back'; renderPrintA4Preview(); });
+    document.getElementById('btnPrintPrevPage')?.addEventListener('click', () => { _printPreviewPage = Math.max(0, _printPreviewPage - 1); renderPrintA4Preview(); });
+    document.getElementById('btnPrintNextPage')?.addEventListener('click', () => { _printPreviewPage++; renderPrintA4Preview(); });
+    document.getElementById('btnPrintTabProofSheet')?.addEventListener('click', () => document.getElementById('btnOpenProofSheet')?.click());
+    document.getElementById('btnPrintTabDirectoryPdf')?.addEventListener('click', () => document.getElementById('btnExportDirectoryPdf')?.click());
+    document.getElementById('btnPrintTabMissingWa')?.addEventListener('click', () => shareMissingListWhatsApp());
+
+    // Wire Staff / Student Card Mode selector
+    document.getElementById('selCardMode')?.addEventListener('change', (e) => {
+      updateIdSetting({ cardMode: e.target.value });
+      if (app.activeTab === 'print') renderPrintA4Preview();
+    });
+
+    // Wire Custom Front & Back Background Image Uploads (Canva / CorelDraw)
+    async function handleCustomBgUpload(file, assetKey, label) {
+      const sch = getActiveSchool();
+      if (!sch || !file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const clean = safeImgUrl(reader.result);
+        if (!clean) { showToast('Invalid image file.', 'error'); return; }
+        await setPhotoRecord(photoKeyAsset(sch.id, assetKey), clean);
+        refreshCustomBgStatus();
+        renderIdCardsGrid();
+        if (app.activeTab === 'print') renderPrintA4Preview();
+        showToast(`${label} background applied!`, 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+    document.getElementById('inpCustomFrontBg')?.addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f) handleCustomBgUpload(f, 'frontBg', 'Custom Front');
+      e.target.value = '';
+    });
+    document.getElementById('inpCustomBackBg')?.addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f) handleCustomBgUpload(f, 'backBg', 'Custom Back');
+      e.target.value = '';
+    });
+    document.getElementById('btnClearFrontBg')?.addEventListener('click', async () => {
+      const sch = getActiveSchool(); if (!sch) return;
+      await deletePhotoRecord(photoKeyAsset(sch.id, 'frontBg'));
+      refreshCustomBgStatus(); renderIdCardsGrid();
+      if (app.activeTab === 'print') renderPrintA4Preview();
+      showToast('Custom Front background removed.', 'info');
+    });
+    document.getElementById('btnClearBackBg')?.addEventListener('click', async () => {
+      const sch = getActiveSchool(); if (!sch) return;
+      await deletePhotoRecord(photoKeyAsset(sch.id, 'backBg'));
+      refreshCustomBgStatus(); renderIdCardsGrid();
+      if (app.activeTab === 'print') renderPrintA4Preview();
+      showToast('Custom Back background removed.', 'info');
+    });
+
+    
+    // ==================== v11 PHONE-GALLERY STYLE CARD PICKER & VISUAL LAYOUT GALLERY ====================
+    let _galTempSelected = new Set();
+
+    function openGalleryCardPicker() {
+      const list = getActiveStudents();
+      if (!list.length) { showToast('No students/staff in active class yet.', 'warn'); return; }
+      _galTempSelected = new Set(app.selectedStudentIds);
+      const inp = document.getElementById('galSearchInput');
+      if (inp) inp.value = '';
+      renderGalleryCardGrid();
+      openModal('modalGalleryCardPicker');
+    }
+
+    function renderGalleryCardGrid() {
+      const sch = getActiveSchool();
+      const grid = document.getElementById('galCardGrid');
+      const badge = document.getElementById('galSelectedCountBadge');
+      if (!sch || !grid) return;
+      const q = (document.getElementById('galSearchInput')?.value || '').trim().toLowerCase();
+      const list = getActiveStudents().filter((st) => {
+        if (!q) return true;
+        return `${st.name || ''} ${st.roll || ''} ${st.father || ''} ${st.sr || ''}`.toLowerCase().includes(q);
+      });
+      if (badge) badge.textContent = `${_galTempSelected.size} selected`;
+      const btnApply = document.getElementById('btnGalApplyOnly');
+      const btnPrint = document.getElementById('btnGalApplyAndPrint');
+      if (btnApply) btnApply.textContent = `Apply Selection (${_galTempSelected.size})`;
+      if (btnPrint) btnPrint.textContent = `🖨️ Apply & Preview A4 (${_galTempSelected.size})`;
+
+      const selOrder = Array.from(_galTempSelected);
+      grid.innerHTML = list.map((st) => {
+        const isSel = _galTempSelected.has(st.id);
+        const selIdx = isSel ? selOrder.indexOf(st.id) + 1 : '';
+        const phUrl = getPhotoUrl(photoKeyStudent(sch.id, st.id));
+        const initials = String(st.name || 'S').trim().split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase() || 'ID';
+        return `<div class="gal-tile ${isSel ? 'selected' : ''}" data-gal-id="${escHtml(st.id)}" onclick="toggleGalleryCardTile('${escHtml(st.id)}')">
+          <div class="gal-thumb">
+            <span class="gal-roll-pill">#${escHtml(st.roll || '-')}</span>
+            <span class="gal-check">${isSel ? selIdx : ''}</span>
+            ${phUrl
+              ? `<img src="${phUrl}" alt="" style="object-position:${st.photoPosX ?? 50}% ${st.photoPosY ?? 12}%;" />`
+              : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#cbd5e1,#94a3b8);color:#fff;font-size:24px;font-weight:900;">${escHtml(initials)}</div>`
+            }
+          </div>
+          <div class="gal-caption">
+            <div class="gal-name">${escHtml(st.name || 'Unnamed')}</div>
+            <div class="gal-sub">
+              <span>${escHtml((st.father || '').slice(0, 14) || app.activeClass)}</span>
+              <span class="${phUrl ? 'gal-dot-ok' : 'gal-dot-no'}">${phUrl ? '● Ready' : '● No Pic'}</span>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function toggleGalleryCardTile(stId) {
+      if (_galTempSelected.has(stId)) _galTempSelected.delete(stId);
+      else _galTempSelected.add(stId);
+      renderGalleryCardGrid();
+    }
+    window.toggleGalleryCardTile = toggleGalleryCardTile;
+
+    function applyGallerySelection(goToPrint = false) {
+      app.selectedStudentIds = new Set(_galTempSelected);
+      const scopeSel = document.getElementById('printScopeSelect');
+      if (scopeSel && app.selectedStudentIds.size > 0) scopeSel.value = 'selected_or_all';
+      closeModal('modalGalleryCardPicker');
+      renderIdCardsGrid();
+      if (goToPrint) {
+        _printPreviewPage = 0;
+        switchTab('print');
+      } else if (app.activeTab === 'print') {
+        _printPreviewPage = 0;
+        renderPrintA4Preview();
+      }
+      showToast(`${app.selectedStudentIds.size} card(s) selected from gallery!`, 'success');
+    }
+
+    document.getElementById('btnOpenCardGalleryTab2')?.addEventListener('click', openGalleryCardPicker);
+    document.getElementById('btnOpenCardGalleryTab3')?.addEventListener('click', openGalleryCardPicker);
+    document.getElementById('galSearchInput')?.addEventListener('input', renderGalleryCardGrid);
+    document.getElementById('btnGalSelectAll')?.addEventListener('click', () => {
+      getActiveStudents().forEach((s) => _galTempSelected.add(s.id));
+      renderGalleryCardGrid();
+    });
+    document.getElementById('btnGalSelectReady')?.addEventListener('click', () => {
+      _galTempSelected.clear();
+      getActiveStudents().filter(isStudentReady).forEach((s) => _galTempSelected.add(s.id));
+      renderGalleryCardGrid();
+    });
+    document.getElementById('btnGalClearAll')?.addEventListener('click', () => {
+      _galTempSelected.clear();
+      renderGalleryCardGrid();
+    });
+    document.getElementById('btnGalApplyOnly')?.addEventListener('click', () => applyGallerySelection(false));
+    document.getElementById('btnGalApplyAndPrint')?.addEventListener('click', () => applyGallerySelection(true));
+
+    // Visual Layout Gallery Picker
+    function renderLayoutGallery(orientOverride) {
+      const sch = getActiveSchool();
+      const grid = document.getElementById('layoutGalGrid');
+      if (!sch || !grid) return;
+      const cfg = getIdSettings();
+      const orient = orientOverride || cfg.orientation || 'portrait';
+      const isPort = orient === 'portrait';
+      const badge = document.getElementById('layoutGalOrientBadge');
+      if (badge) badge.textContent = isPort ? 'Portrait (10 Layouts)' : 'Landscape (9 Layouts)';
+      document.getElementById('btnLayoutGalPort')?.classList.toggle('btn-primary', isPort);
+      document.getElementById('btnLayoutGalLand')?.classList.toggle('btn-primary', !isPort);
+
+      const sampleSt = getActiveStudents()[0] || {
+        id: 'sample_preview', name: 'AARAV SHARMA', roll: '101', father: 'RAJESH SHARMA',
+        dob: '15-08-2014', blood: 'B+', sr: 'SR-204', mobile: '9876543210', address: 'Main Road, City'
+      };
+      const tpls = TEMPLATES.filter((t) => t.orient === orient);
+      const rawW = isPort ? 216 : 342;
+      const rawH = isPort ? 342 : 216;
+      const boxW = isPort ? 126 : 152;
+      const scale = boxW / rawW;
+      const boxH = Math.round(rawH * scale);
+
+      grid.innerHTML = tpls.map((t) => {
+        const isSel = cfg.template === t.id;
+        const previewCfg = Object.assign({}, cfg, { orientation: orient, template: t.id });
+        const cardHtml = renderFrontCardHtml(sch, sampleSt, previewCfg);
+        return `<div class="layout-gal-tile ${isSel ? 'selected' : ''}" onclick="pickLayoutFromGallery('${t.id}', '${orient}')">
+          <span class="gal-check" style="top:8px;right:8px;">${isSel ? '✓' : ''}</span>
+          <div class="layout-mini-stage" style="width:${boxW}px;height:${boxH}px;">
+            <div class="layout-mini-inner" style="width:${rawW}px;height:${rawH}px;transform:scale(${scale.toFixed(4)});">${cardHtml}</div>
+          </div>
+          <div style="text-align:center;line-height:1.2;">
+            <div style="font-size:12px;font-weight:800;color:var(--text);">${t.id} · ${escHtml(t.name)}</div>
+            <div style="font-size:10px;color:var(--text-muted);">${escHtml(t.sub)}</div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function pickLayoutFromGallery(tplId, orient) {
+      updateIdSetting({ orientation: orient, template: tplId });
+      renderLayoutGallery(orient);
+      showToast(`Layout ${tplId} applied!`, 'success');
+    }
+    window.pickLayoutFromGallery = pickLayoutFromGallery;
+
+    document.getElementById('btnOpenLayoutGallery')?.addEventListener('click', () => {
+      renderLayoutGallery(getIdSettings().orientation);
+      openModal('modalLayoutGallery');
+    });
+    document.getElementById('btnLayoutGalPort')?.addEventListener('click', () => renderLayoutGallery('portrait'));
+    document.getElementById('btnLayoutGalLand')?.addEventListener('click', () => renderLayoutGallery('landscape'));
+
+    
+    // ==================== v12 LOAD SCHOOLS FROM CLOUD (SYNC EXACT SCHOOL ID ACROSS DEVICES) ====================
+    async function loadCloudSchoolsList() {
+      const box = document.getElementById('cloudSchoolsList');
+      if (!box) return;
+      try {
+        await saveFbConfig(true);
+        box.textContent = 'Scanning cloud schools...';
+        const r = await fbFetch('/schools?shallow=true');
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const keysObj = await r.json();
+        const ids = keysObj && typeof keysObj === 'object' ? Object.keys(keysObj) : [];
+        if (!ids.length) {
+          box.textContent = 'No schools found in Firebase yet. Push a school first.';
+          return;
+        }
+        const items = await Promise.all(ids.map(async (sid) => {
+          try {
+            const rp = await fbFetch(`/schools/${encodeURIComponent(sid)}/profile`);
+            const pObj = rp.ok ? await rp.json() : null;
+            const parsed = pObj && pObj.json ? JSON.parse(pObj.json) : null;
+            return {
+              id: sid,
+              name: parsed?.name || sid,
+              session: parsed?.session || '',
+              updatedAt: pObj?.updatedAt || parsed?.updatedAt || 0,
+              existsLocal: app.schools.some((s) => s.id === sid)
+            };
+          } catch (e) {
+            return { id: sid, name: sid, session: '', updatedAt: 0, existsLocal: app.schools.some((s) => s.id === sid) };
+          }
+        }));
+        box.innerHTML = items.map((it) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 9px;border:1px solid var(--border);border-radius:9px;margin-bottom:6px;background:var(--surface);">
+            <div style="min-width:0;">
+              <div style="font-weight:800;font-size:12.5px;color:var(--text);">${escHtml(it.name)} ${it.existsLocal ? '<span class="badge badge-ok" style="font-size:10px;">Linked</span>' : ''}</div>
+              <div style="font-size:11px;color:var(--text-muted);">${it.session ? 'Session ' + escHtml(it.session) + ' · ' : ''}ID: ${escHtml(it.id)}</div>
+            </div>
+            <button class="btn btn-xs btn-primary" type="button" onclick="linkAndPullCloudSchool('${escHtml(it.id)}')">${it.existsLocal ? 'Pull & Merge' : '☁️ Import & Link'}</button>
+          </div>
+        `).join('');
+      } catch (e) {
+        box.textContent = 'Failed to load cloud schools: ' + e.message;
+        showToast('Could not list cloud schools: ' + e.message, 'error');
+      }
+    }
+
+    async function linkAndPullCloudSchool(schoolId) {
+      try {
+        let sch = app.schools.find((s) => s.id === schoolId);
+        if (!sch) {
+          const rp = await fbFetch(`/schools/${encodeURIComponent(schoolId)}/profile`);
+          const pObj = rp.ok ? await rp.json() : null;
+          const parsed = pObj && pObj.json ? JSON.parse(pObj.json) : null;
+          sch = parsed || {
+            id: schoolId, name: 'CLOUD SCHOOL', tagline: '', address: '', phone: '',
+            session: '2026-27', validUpto: '', rules: '1. Carry this ID card daily.\n2. If found, return to school office.',
+            idSettings: DEFAULT_ID_SETTINGS(), updatedAt: serverNow()
+          };
+          sch.id = schoolId;
+          app.schools.push(sch);
+          await persistSchoolProfile(sch);
+        }
+        await loadSchoolData(schoolId);
+        await pullSchoolFromFirebase();
+        loadCloudSchoolsList();
+      } catch (e) {
+        showToast('Cloud school link failed: ' + e.message, 'error');
+      }
+    }
+    window.linkAndPullCloudSchool = linkAndPullCloudSchool;
+
+    document.getElementById('btnLoadCloudSchools')?.addEventListener('click', loadCloudSchoolsList);
+    setTimeout(() => { _loadSyncMeta(); }, 400);
+
     window.__IDCARD_V7__ = { applyDarkMode, logActivity, renderAuditLog, formatTelHref, openWaPreview, computeAutoRollPlan, renderProofSheetPage, exportStudentsDirectoryPdf, __ocrFixDigits, __ocrParseLines };
 
     bootApp();
