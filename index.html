@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1e3a8a" id="metaThemeColor" />
-  <meta name="app-version" content="2026.12.14-v20.3" />
+  <meta name="app-version" content="2026.12.14-v20.4" />
   <meta name="description" content="ID Card Studio Pro — Offline-First Multi-School CR80 ID Card Maker PWA with 22 Templates, Smart Face-Fit, Duplex A4 PDF & Batch PNG ZIP Export." />
   <title>ID Card Studio Pro</title>
   <link rel="manifest" href="./manifest.json?v=13" />
@@ -1691,7 +1691,7 @@
           <div class="brand-title" id="headerAppTitle">ID Card Studio Pro</div>
           <div class="brand-sub">
             <span id="headerSchoolSub">Multi-School Edition</span>
-            <span class="version-pill v8-pill">v20.3 Studio</span>
+            <span class="version-pill v8-pill" id="headerVersionPill">v20.4 Studio</span>
           </div>
         </div>
       </div>
@@ -2403,7 +2403,7 @@
         <div class="card" style="margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
-              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.14-v20.3</span></div>
+              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.14-v20.4</span></div>
               <div style="font-size:12px;color:var(--text-muted);">Check GitHub Pages / server for newer version without losing offline data.</div>
             </div>
             <button class="btn btn-soft btn-sm" id="btnCheckUpdateLive">Check for Updates</button>
@@ -2860,7 +2860,7 @@
   <script>
     'use strict';
 
-    const APP_VERSION = '2026.12.14-v20.3';
+    const APP_VERSION = (document.querySelector('meta[name="app-version"]')?.content || '2026.12.14-v20.4').trim();
     const IDB_NAME = 'MultiSchoolIDCardDB';
     const IDB_VERSION = 1;
     const PHOTO_JPEG_QUALITY = 0.88;
@@ -2930,7 +2930,8 @@
       return new Promise((resolve, reject) => {
         const s = document.createElement('script');
         s.src = src;
-        if (integrity) { s.integrity = integrity; s.crossOrigin = 'anonymous'; }
+        s.crossOrigin = 'anonymous';
+        if (integrity) { s.integrity = integrity; }
         s.onload = () => { _loadedScripts.add(src); resolve(); };
         s.onerror = () => reject(new Error('Failed to load ' + src + '. Please check internet connection.'));
         document.head.appendChild(s);
@@ -2947,7 +2948,12 @@
 
     // ==================== SECURITY: STRICT IMAGE SANITIZER & CLOCK-SKEW GUARD ====================
     let _idbReadErr = false;
-    let _clockOffsetMs = 0;
+    let _clockOffsetMs = (() => {
+      try {
+        const saved = Number(localStorage.getItem('idcard_clock_offset_ms') || 0);
+        return Number.isFinite(saved) && Math.abs(saved) < 365 * 86400000 ? saved : 0;
+      } catch (e) { return 0; }
+    })();
     function serverNow() { return Date.now() + _clockOffsetMs; }
     function syncClockFromResponse(res) {
       try {
@@ -2956,7 +2962,11 @@
         const srv = Date.parse(hdr);
         if (!isNaN(srv)) {
           const diff = srv - Date.now();
-          if (Math.abs(diff) > 300000) _clockOffsetMs = diff; // >5 min drift -> auto-adjust
+          _clockOffsetMs = Math.abs(diff) > 300000 ? diff : 0; // >5 min drift -> auto-adjust, else reset
+          try {
+            if (_clockOffsetMs) localStorage.setItem('idcard_clock_offset_ms', String(_clockOffsetMs));
+            else localStorage.removeItem('idcard_clock_offset_ms');
+          } catch (_) {}
         }
       } catch (e) {}
     }
@@ -4143,7 +4153,7 @@
         const hi = app.highlightStudentId === st.id ? 'row-highlight' : '';
         return `<tr class="${hi}" data-st-id="${escHtml(st.id)}">
           <td>
-            <div class="st-thumb" onclick="openStudentModal('${escHtml(st.id)}')" title="Click to edit photo">
+            <div class="st-thumb" data-act="edit-st" data-st-id="${escHtml(st.id)}" title="Click to edit photo">
               ${hasPh ? `<img src="${phUrl}" alt="" style="object-position:${st.photoPosX ?? 50}% ${st.photoPosY ?? 12}%;" />` : `<span class="no-ph">ADD</span>`}
             </div>
           </td>
@@ -4167,8 +4177,8 @@
           <td style="white-space:nowrap;">${escHtml(st.mobile || '-')}${formatTelHref(st.mobile) ? `<a class="call-chip" href="${formatTelHref(st.mobile)}" title="Call Parent">Call</a>` : ''}</td>
           <td>${statusBadge}</td>
           <td style="text-align:right;white-space:nowrap;">
-            <button class="btn btn-xs btn-soft" onclick="openStudentModal('${escHtml(st.id)}')">Edit</button>
-            <button class="btn btn-xs" onclick="deleteStudent('${escHtml(st.id)}')" style="color:var(--danger);">Del</button>
+            <button class="btn btn-xs btn-soft" type="button" data-act="edit-st" data-st-id="${escHtml(st.id)}">Edit</button>
+            <button class="btn btn-xs" type="button" data-act="del-st" data-st-id="${escHtml(st.id)}" style="color:var(--danger);">Del</button>
           </td>
         </tr>`;
       }).join('');
@@ -4940,16 +4950,16 @@
         return `<div class="card-slot ${isSel ? 'selected' : ''}" data-slot-st="${escHtml(st.id)}">
           <div class="card-slot-head">
             <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
-              <input type="checkbox" ${isSel ? 'checked' : ''} onchange="toggleCardSelection('${escHtml(st.id)}', this.checked)" />
+              <input type="checkbox" ${isSel ? 'checked' : ''} data-act="sel-card" data-st-id="${escHtml(st.id)}" />
               <span>#${escHtml(st.roll || '-')} ${escHtml(st.name || 'Unnamed')}</span>
             </label>
             ${ready ? `<span class="badge badge-ok">Ready</span>` : `<span class="badge badge-bad">No Photo</span>`}
           </div>
           <div class="card-pair">${frontHtml}${backHtml}</div>
           <div class="card-slot-actions">
-            <button class="btn btn-xs btn-soft" onclick="resetStudentPhotoFraming('${escHtml(st.id)}')" title="Reset Photo Position & Zoom">Reset Fit</button>
-            <button class="btn btn-xs btn-soft" onclick="autoFitSingleStudent('${escHtml(st.id)}')" title="Auto Face-Fit">Auto-Fit</button>
-            <button class="btn btn-xs btn-success" onclick="openShareCardModal('${escHtml(st.id)}')">PNG / Share</button>
+            <button class="btn btn-xs btn-soft" type="button" data-act="reset-fit" data-st-id="${escHtml(st.id)}" title="Reset Photo Position & Zoom">Reset Fit</button>
+            <button class="btn btn-xs btn-soft" type="button" data-act="auto-fit" data-st-id="${escHtml(st.id)}" title="Auto Face-Fit">Auto-Fit</button>
+            <button class="btn btn-xs btn-success" type="button" data-act="share-card" data-st-id="${escHtml(st.id)}">PNG / Share</button>
           </div>
         </div>`;
       }).join('');
@@ -5323,46 +5333,10 @@
     // ==================== IMPORT (EXCEL / CSV / RESULT SHEET JSON / STUDIO JSON) ====================
     async function handleExcelCsvImport(file) {
       try {
-        await ensureXLSX();
-        const buf = await file.arrayBuffer();
-        const wb = XLSX.read(buf, { type: 'array' });
-        const ws = wb.Sheets[wb.SheetNames[0]];
-        const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
-        if (!rows.length) { showToast('No rows found in file.', 'warn'); return; }
-        pushUndo('Import Excel/CSV');
-        const list = app.studentsByClass[app.activeClass] || (app.studentsByClass[app.activeClass] = []);
-        let added = 0;
-        const pick = (r, keys) => {
-          for (const k of Object.keys(r)) {
-            const lk = k.toLowerCase().replace(/[^a-z0-9]/g, '');
-            if (keys.some((t) => lk.includes(t))) return String(r[k] ?? '').trim();
-          }
-          return '';
-        };
-        for (const r of rows) {
-          const name = normUpper(pick(r, ['studentname', 'name']));
-          if (!name) continue;
-          list.push({
-            id: uid('st'),
-            roll: pick(r, ['roll']) || String(list.length + 1).padStart(2, '0'),
-            name,
-            father: normUpper(pick(r, ['father'])),
-            mother: normUpper(pick(r, ['mother'])),
-            dob: pick(r, ['dob', 'birth']),
-            blood: normUpper(pick(r, ['blood'])),
-            sr: pick(r, ['srno', 'sr', 'admission']),
-            nic: normUpper(pick(r, ['nic', 'pen', 'apaar'])),
-            mobile: pick(r, ['mobile', 'phone', 'contact']).replace(/[^\d+]/g, ''),
-            emergency: pick(r, ['emergency']).replace(/[^\d+]/g, ''),
-            address: normUpper(pick(r, ['address', 'village', 'city'])),
-            photoZoom: 1, photoPosX: 50, photoPosY: 12, updatedAt: serverNow()
-          });
-          added++;
-        }
-        await persistActiveSchoolData();
+        if (!file) return;
         closeModal('modalImport');
-        renderAll();
-        showToast(`Imported ${added} student(s) into ${app.activeClass}!`, 'success');
+        openAllStudentsModal(false);
+        await handleAllStudentsFiles([file]);
       } catch (e) {
         showToast('Excel import failed: ' + e.message, 'error');
       }
@@ -5419,7 +5393,7 @@
             ? [data.activeClass]
             : Object.keys(data.classStore);
 
-          let totalImported = 0, photoCount = 0;
+          let totalImported = 0, totalUpdated = 0, photoCount = 0;
           for (const clsName of srcClasses) {
             const clsObj = data.classStore[clsName];
             const srcStudents = Array.isArray(clsObj) ? clsObj : (clsObj && Array.isArray(clsObj.students) ? clsObj.students : []);
@@ -5428,9 +5402,7 @@
             for (const s of srcStudents) {
               const name = normUpper(s.name || s.studentName);
               if (!name) continue;
-              const newId = uid('st');
-              targetList.push({
-                id: newId,
+              const incoming = {
                 roll: String(s.roll ?? s.rollNo ?? '').trim(),
                 name,
                 father: normUpper(s.father || s.fatherName),
@@ -5441,18 +5413,48 @@
                 nic: normUpper(s.nic || s.nicNo || s.pen),
                 mobile: String(s.mobile || s.phone || '').replace(/[^\d+]/g, ''),
                 emergency: String(s.emergency || '').replace(/[^\d+]/g, ''),
-                address: normUpper(s.address || ''),
-                photoZoom: Number(s.photoZoom || 1),
-                photoPosX: Number(s.photoPosX ?? 50),
-                photoPosY: Number(s.photoPosY ?? 12),
-                updatedAt: serverNow()
+                address: normUpper(s.address || '')
+              };
+              const existing = targetList.find((ex) => {
+                if (incoming.sr && ex.sr && String(ex.sr).trim().toLowerCase() === incoming.sr.toLowerCase()) return true;
+                if (normUpper(ex.name) === incoming.name) {
+                  if (incoming.father && normUpper(ex.father) === incoming.father) return true;
+                  if (incoming.roll && String(ex.roll || '').trim() === incoming.roll) return true;
+                }
+                return false;
               });
+              let targetId;
+              if (existing) {
+                targetId = existing.id;
+                if (incoming.roll) existing.roll = incoming.roll;
+                if (incoming.father) existing.father = incoming.father;
+                if (incoming.mother) existing.mother = incoming.mother;
+                if (incoming.dob) existing.dob = incoming.dob;
+                if (incoming.blood) existing.blood = incoming.blood;
+                if (incoming.sr) existing.sr = incoming.sr;
+                if (incoming.nic) existing.nic = incoming.nic;
+                if (incoming.mobile) existing.mobile = incoming.mobile;
+                if (incoming.emergency) existing.emergency = incoming.emergency;
+                if (incoming.address) existing.address = incoming.address;
+                existing.updatedAt = serverNow();
+                totalUpdated++;
+              } else {
+                targetId = uid('st');
+                targetList.push({
+                  id: targetId,
+                  ...incoming,
+                  photoZoom: Number(s.photoZoom || 1),
+                  photoPosX: Number(s.photoPosX ?? 50),
+                  photoPosY: Number(s.photoPosY ?? 12),
+                  updatedAt: serverNow()
+                });
+                totalImported++;
+              }
               const cleanPhoto = safeImgUrl(s.photo);
               if (cleanPhoto) {
-                await setPhotoRecord(photoKeyStudent(sch.id, newId), cleanPhoto);
+                await setPhotoRecord(photoKeyStudent(sch.id, targetId), cleanPhoto);
                 photoCount++;
               }
-              totalImported++;
             }
           }
           if (!app.studentsByClass[app.activeClass]) app.activeClass = Object.keys(app.studentsByClass)[0] || 'Class 1';
@@ -5460,7 +5462,7 @@
           applyActiveSchoolTheme();
           closeModal('modalImport');
           renderAll();
-          showToast(`Result Sheet imported: ${totalImported} student(s) & ${photoCount} photo(s) across ${srcClasses.length} class(es)!`, 'success');
+          showToast(`Result Sheet synced: ${totalImported} added, ${totalUpdated} updated & ${photoCount} photo(s) across ${srcClasses.length} class(es)!`, 'success');
           return;
         }
 
@@ -6503,8 +6505,8 @@
             <div style="font-size:11px;color:var(--text-muted);">${escHtml(s.session || '')} ${s.address ? '· ' + escHtml(s.address) : ''}</div>
           </div>
           <div style="display:flex;gap:5px;">
-            ${s.id !== app.activeSchoolId ? `<button class="btn btn-xs btn-primary" onclick="loadSchoolData('${escHtml(s.id)}');openSchoolManagerModal();">Switch</button>` : `<span class="badge badge-ok">Active</span>`}
-            ${app.schools.length > 1 ? `<button class="btn btn-xs" style="color:var(--danger);" onclick="deleteSchoolById('${escHtml(s.id)}')">Del</button>` : ''}
+            ${s.id !== app.activeSchoolId ? `<button class="btn btn-xs btn-primary" type="button" data-act="switch-sch" data-sch-id="${escHtml(s.id)}">Switch</button>` : `<span class="badge badge-ok">Active</span>`}
+            ${app.schools.length > 1 ? `<button class="btn btn-xs" type="button" style="color:var(--danger);" data-act="del-sch" data-sch-id="${escHtml(s.id)}">Del</button>` : ''}
           </div>
         </div>
       `).join('');
@@ -6911,7 +6913,7 @@
           for (let attempt = 0; attempt < 3; attempt++) {
             const headers = { 'Content-Type': 'application/json', 'X-Firebase-ETag': 'true' };
             const curEtag = app.fbClassEtags[sch.id][cKey];
-            if (!forceOverwrite && curEtag) headers['If-Match'] = curEtag;
+            if (!forceOverwrite) headers['If-Match'] = curEtag || 'null_etag';
 
             const clsStudents = Array.isArray(app.studentsByClass[clsName]) ? app.studentsByClass[clsName] : [];
             const rCls = await fbFetch(`${basePath}/classes/${encodeURIComponent(cKey)}`, {
@@ -7421,7 +7423,7 @@
               <div style="font-weight:700;">☁️ Cloud Backup (${Number(sn.studentCount || 0)} students)</div>
               <div style="font-size:11px;color:var(--text-muted);">${new Date(sn.createdAt).toLocaleString()} · ${escHtml(sn.version || '')}</div>
             </div>
-            <button class="btn btn-xs btn-warning" onclick="restoreCloudSnapshot('${escHtml(sn.id)}')">Restore</button>
+            <button class="btn btn-xs btn-warning" type="button" data-act="restore-cloud-snap" data-snap-id="${escHtml(sn.id)}">Restore</button>
           </div>
         `).join('');
       } catch (e) {
@@ -7620,7 +7622,7 @@
             <div style="font-weight:700;">${escHtml(sn.note || 'Snapshot')}</div>
             <div style="font-size:11px;color:var(--text-muted);">${new Date(sn.createdAt).toLocaleString()}</div>
           </div>
-          <button class="btn btn-xs btn-warning" onclick="restoreSnapshot('${escHtml(sn.id)}')">Restore</button>
+          <button class="btn btn-xs btn-warning" type="button" data-act="restore-snap" data-snap-id="${escHtml(sn.id)}">Restore</button>
         </div>
       `).join('');
     }
@@ -7915,7 +7917,8 @@
       closeModal('modalGlobalSearch');
       renderAll();
       setTimeout(() => {
-        const row = document.querySelector(`tr[data-st-id="${stId}"]`);
+        const escId = (window.CSS && typeof CSS.escape === 'function') ? CSS.escape(String(stId)) : String(stId).replace(/["\\]/g, '\\$&');
+        const row = document.querySelector(`tr[data-st-id="${escId}"]`);
         row?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }, 60);
     }
@@ -7994,7 +7997,7 @@
     let _waitingSw = null;
     function initServiceWorker() {
       if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
-      navigator.serviceWorker.register('./sw.js').then((reg) => {
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
         if (reg.waiting) { _waitingSw = reg.waiting; document.getElementById('updateBanner').classList.add('show'); }
         reg.addEventListener('updatefound', () => {
           const nw = reg.installing;
@@ -8023,6 +8026,20 @@
 
     // ==================== INITIALIZATION & EVENT WIRING ====================
     async function bootApp() {
+      // Sync visible version labels from single source of truth (<meta name="app-version">)
+      try {
+        const shortVer = (APP_VERSION.match(/v[\d.]+/i) || [APP_VERSION])[0];
+        const pill = document.getElementById('headerVersionPill');
+        if (pill) pill.textContent = `${shortVer} Studio`;
+        const sv = document.getElementById('settingsVersionText');
+        if (sv) sv.textContent = APP_VERSION;
+        if (location.search && /[?&]refresh=/.test(location.search)) {
+          const cleanUrl = new URL(location.href);
+          cleanUrl.searchParams.delete('refresh');
+          history.replaceState(null, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+        }
+      } catch (_) {}
+
       // Restore Large Text toggle
       if (localStorage.getItem('idcard_large_text') === '1') {
         document.body.classList.add('large-text-mode');
@@ -8141,7 +8158,55 @@
           await Promise.all(keys.filter((k) => k.startsWith('idcard-studio-pwa-')).map((k) => caches.delete(k)));
         }
       } catch (_) {}
-      location.reload();
+      const u = new URL(location.href);
+      u.searchParams.set('refresh', String(Date.now()));
+      location.replace(u.toString());
+    });
+
+    // Delegated secure event handlers (eliminates inline onclick/onchange XSS vectors)
+    document.getElementById('studentsTableBody')?.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-act]');
+      if (!el) return;
+      const stId = el.dataset.stId;
+      if (!stId) return;
+      if (el.dataset.act === 'edit-st') openStudentModal(stId);
+      else if (el.dataset.act === 'del-st') deleteStudent(stId);
+    });
+    document.getElementById('cardsPreviewGrid')?.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-act]');
+      if (!el || el.dataset.act === 'sel-card') return;
+      const stId = el.dataset.stId;
+      if (!stId) return;
+      if (el.dataset.act === 'reset-fit') resetStudentPhotoFraming(stId);
+      else if (el.dataset.act === 'auto-fit') autoFitSingleStudent(stId);
+      else if (el.dataset.act === 'share-card') openShareCardModal(stId);
+    });
+    document.getElementById('cardsPreviewGrid')?.addEventListener('change', (e) => {
+      const el = e.target.closest('input[data-act="sel-card"]');
+      if (!el || !el.dataset.stId) return;
+      toggleCardSelection(el.dataset.stId, el.checked);
+    });
+    document.getElementById('schoolListContainer')?.addEventListener('click', async (e) => {
+      const el = e.target.closest('[data-act]');
+      if (!el || !el.dataset.schId) return;
+      if (el.dataset.act === 'switch-sch') {
+        await loadSchoolData(el.dataset.schId);
+        openSchoolManagerModal();
+      } else if (el.dataset.act === 'del-sch') {
+        deleteSchoolById(el.dataset.schId);
+      }
+    });
+    document.getElementById('cloudSnapshotsList')?.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-act="restore-cloud-snap"]');
+      if (el && el.dataset.snapId) restoreCloudSnapshot(el.dataset.snapId);
+    });
+    document.getElementById('snapshotsList')?.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-act="restore-snap"]');
+      if (el && el.dataset.snapId) restoreSnapshot(el.dataset.snapId);
+    });
+    document.getElementById('galCardGrid')?.addEventListener('click', (e) => {
+      const tile = e.target.closest('.gal-tile[data-gal-id]');
+      if (tile && tile.dataset.galId) toggleGalleryCardTile(tile.dataset.galId);
     });
     document.getElementById('tabBtnStudents').addEventListener('click', () => switchTab('students'));
     document.getElementById('tabBtnCards').addEventListener('click', () => switchTab('cards'));
@@ -10591,7 +10656,7 @@
         const selIdx = isSel ? selOrder.indexOf(st.id) + 1 : '';
         const phUrl = getPhotoUrl(photoKeyStudent(sch.id, st.id));
         const initials = String(st.name || 'S').trim().split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase() || 'ID';
-        return `<div class="gal-tile ${isSel ? 'selected' : ''}" data-gal-id="${escHtml(st.id)}" onclick="toggleGalleryCardTile('${escHtml(st.id)}')">
+        return `<div class="gal-tile ${isSel ? 'selected' : ''}" data-gal-id="${escHtml(st.id)}">
           <div class="gal-thumb">
             <span class="gal-roll-pill">#${escHtml(st.roll || '-')}</span>
             <span class="gal-check">${isSel ? selIdx : ''}</span>

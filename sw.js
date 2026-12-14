@@ -1,11 +1,12 @@
-// Multi-School ID Card Studio Pro — Hardened Offline-First Service Worker (2026.12.14-v20.3)
+// Multi-School ID Card Studio Pro — Hardened Offline-First Service Worker (2026.12.14-v20.4)
 // Independent GitHub Pages & Firebase ready (zero hardcoded school branding)
-const APP_VERSION = '2026.12.14-v20.3';
+const APP_VERSION = '2026.12.14-v20.4';
 const CACHE_PREFIX = 'idcard-studio-pwa-';
 const CACHE_NAME = `${CACHE_PREFIX}${APP_VERSION}`;
 // Long-lived cache ONLY for verifiable CORS 200 OK CDN responses (never opaque errors)
 const LIB_CACHE = 'idcard-studio-libs-v3';
 const ASSET_TIMEOUT_MS = 6000;
+const NAV_TIMEOUT_MS = 12000;
 const CDN_TIMEOUT_MS = 10000;
 
 const APP_SHELL = [
@@ -174,11 +175,13 @@ self.addEventListener('fetch', (event) => {
           ? url.pathname.slice(scope.length)
           : url.pathname;
         const isNav = req.mode === 'navigate' || relPath === '' || relPath === '/' || relPath === '/index.html';
+        const isForceRefresh = isNav && url.searchParams.has('refresh');
         const acceptsHtml = (req.headers.get('accept') || '').includes('text/html');
         const cacheKey = isNav ? './index.html' : req;
-        const cached = (await cache.match(cacheKey)) || (await cache.match(cacheKey, { ignoreSearch: true }));
+        const cached = isForceRefresh ? null : ((await cache.match(cacheKey)) || (await cache.match(cacheKey, { ignoreSearch: true })));
 
-        const networkPromise = fetchWithTimeout(req, ASSET_TIMEOUT_MS)
+        const netReq = isForceRefresh ? new Request('./index.html', { cache: 'reload' }) : req;
+        const networkPromise = fetchWithTimeout(netReq, isNav ? NAV_TIMEOUT_MS : ASSET_TIMEOUT_MS)
           .then((res) => {
             if (!res || res.type === 'opaqueredirect') return res;
             if (isNav) {
