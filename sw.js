@@ -1,9 +1,9 @@
-// Multi-School ID Card Studio Pro — Offline-First Service Worker (2026.12.13-v15.3)
+// Multi-School ID Card Studio Pro — Offline-First Service Worker (2026.12.14-v18)
 // Independent GitHub Pages & Firebase ready (zero hardcoded school branding)
-const APP_VERSION = '2026.12.13-v15.3';
+const APP_VERSION = '2026.12.14-v18';
 const CACHE_PREFIX = 'idcard-studio-pwa-';
 const CACHE_NAME = `${CACHE_PREFIX}${APP_VERSION}`;
-const LIB_CACHE = 'idcard-studio-libs-v1';
+const LIB_CACHE = 'idcard-studio-libs-v2';
 const NAV_TIMEOUT_MS = 3500;
 
 const APP_SHELL = [
@@ -19,6 +19,12 @@ const CDN_HOSTS = [
   'cdn.jsdelivr.net',
   'unpkg.com',
   'cdnjs.cloudflare.com',
+  'fonts.googleapis.com',
+  'fonts.gstatic.com',
+  'tessdata.projectnaptha.com'
+];
+
+const OPAQUE_ALLOWED_HOSTS = [
   'fonts.googleapis.com',
   'fonts.gstatic.com',
   'tessdata.projectnaptha.com'
@@ -66,7 +72,10 @@ self.addEventListener('install', (event) => {
     caches.open(CACHE_NAME).then((cache) =>
       Promise.allSettled(
         APP_SHELL.map((url) =>
-          cache.add(new Request(url, { cache: 'reload' })).catch(() => null)
+          cache.add(new Request(url, { cache: 'reload' })).catch((err) => {
+            console.warn('[SW] Precache skipped:', url, err && err.message ? err.message : err);
+            return null;
+          })
         )
       )
     )
@@ -79,7 +88,7 @@ self.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME)
+            .filter((k) => (k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME) || k === 'idcard-studio-libs-v1')
             .map((k) => caches.delete(k))
         )
       )
@@ -114,15 +123,17 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Persistent LIB_CACHE for CDN libraries & Google Fonts (survives app version bumps)
+  // Persistent LIB_CACHE for CDN libraries & Google Fonts (strict 200 OK; opaque only for fonts/tessdata)
   if (CDN_HOSTS.some((h) => url.hostname === h || url.hostname.endsWith('.' + h))) {
+    const allowOpaque = OPAQUE_ALLOWED_HOSTS.some((h) => url.hostname === h || url.hostname.endsWith('.' + h));
     event.respondWith(
       caches.open(LIB_CACHE).then(async (cache) => {
         const cached = await cache.match(req);
         if (cached) return cached;
         try {
           const res = await fetchWithTimeout(req, 8000);
-          if (res && (res.ok || res.type === 'opaque')) {
+          const isCacheable = res && ((res.ok && res.status === 200) || (allowOpaque && res.type === 'opaque'));
+          if (isCacheable) {
             cache.put(req, res.clone()).catch(() => {});
           }
           return res;
@@ -143,12 +154,13 @@ self.addEventListener('fetch', (event) => {
           ? url.pathname.slice(scope.length)
           : url.pathname;
         const isNav = req.mode === 'navigate' || relPath === '' || relPath === '/' || relPath === '/index.html';
+        const acceptsHtml = (req.headers.get('accept') || '').includes('text/html');
         const cacheKey = isNav ? './index.html' : req;
         const cached = (await cache.match(cacheKey, { ignoreSearch: true })) || (await cache.match(req, { ignoreSearch: true }));
 
         const networkPromise = fetchWithTimeout(req, isNav ? NAV_TIMEOUT_MS : 5000)
           .then((res) => {
-            if (res && res.ok) {
+            if (res && res.ok && res.status === 200) {
               cache.put(cacheKey, res.clone()).catch(() => {});
             }
             return res;
@@ -161,11 +173,16 @@ self.addEventListener('fetch', (event) => {
         }
         const net = await networkPromise;
         if (net) return net;
-        const fallback = await cache.match('./index.html');
-        return fallback || new Response(
-          '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline - ID Card Studio Pro</title><body style="font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#f1f5f9;text-align:center;padding:24px"><div style="max-width:340px;background:#fff;padding:24px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.08)"><h2>Offline Mode</h2><p style="color:#475569;font-size:14px">Reconnect once to load ID Card Studio Pro, then it works 100% offline.</p><button onclick="location.reload()" style="background:#1e3a8a;color:#fff;border:0;padding:10px 18px;border-radius:9px;font-weight:700;cursor:pointer">Retry</button></div></body>',
-          { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
-        );
+
+        // Only return HTML fallback for navigation / HTML requests; never for missing JS/JSON/PNG assets
+        if (isNav || acceptsHtml) {
+          const fallback = await cache.match('./index.html');
+          return fallback || new Response(
+            '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline - ID Card Studio Pro</title><body style="font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#f1f5f9;text-align:center;padding:24px"><div style="max-width:340px;background:#fff;padding:24px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.08)"><h2>Offline Mode</h2><p style="color:#475569;font-size:14px">Reconnect once to load ID Card Studio Pro, then it works 100% offline.</p><button onclick="location.reload()" style="background:#1e3a8a;color:#fff;border:0;padding:10px 18px;border-radius:9px;font-weight:700;cursor:pointer">Retry</button></div></body>',
+            { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+          );
+        }
+        return new Response('Offline', { status: 503, statusText: 'Offline' });
       })
     );
   }

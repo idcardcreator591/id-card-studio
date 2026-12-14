@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1e3a8a" id="metaThemeColor" />
-  <meta name="app-version" content="2026.12.13-v15.3" />
+  <meta name="app-version" content="2026.12.14-v18" />
   <meta name="description" content="ID Card Studio Pro — Offline-First Multi-School CR80 ID Card Maker PWA with 19 Templates, Smart Face-Fit, Duplex A4 PDF & Batch PNG ZIP Export." />
   <title>ID Card Studio Pro</title>
   <link rel="manifest" href="./manifest.json?v=13" />
@@ -1662,7 +1662,7 @@
           <div class="brand-title" id="headerAppTitle">ID Card Studio Pro</div>
           <div class="brand-sub">
             <span id="headerSchoolSub">Multi-School Edition</span>
-            <span class="version-pill v8-pill">v15.3 Studio</span>
+            <span class="version-pill v8-pill">v18 Studio</span>
           </div>
         </div>
       </div>
@@ -2308,7 +2308,7 @@
           <button class="btn btn-danger btn-sm" id="btnFbArchiveDeleteCloud" type="button" title="Downloads a safe JSON backup first, then deletes this school from Firebase Cloud to free storage">📦 Backup &amp; Free Cloud Space</button>
         </div>
         <div id="fbSyncStatus" style="font-size:12px;color:var(--text-muted);background:var(--surface-2);padding:10px;border-radius:8px;border:1px solid var(--border);margin-bottom:12px;">
-          Ready. Auto-refresh token auth + server clock-skew guard + timestamp-aware photo sync active.
+          Ready. 10+ Phone Per-Class Sharded Sync + Atomic ETag Auto-Merge + Per-Photo Chunked Sync active.
         </div>
         <div style="border-top:1px solid var(--border);padding-top:10px;margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
@@ -2345,7 +2345,7 @@
         <div class="card" style="margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
-              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.13-v15.3</span></div>
+              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.14-v18</span></div>
               <div style="font-size:12px;color:var(--text-muted);">Check GitHub Pages / server for newer version without losing offline data.</div>
             </div>
             <button class="btn btn-soft btn-sm" id="btnCheckUpdateLive">Check for Updates</button>
@@ -2720,7 +2720,7 @@
   <script>
     'use strict';
 
-    const APP_VERSION = '2026.12.13-v15.3';
+    const APP_VERSION = '2026.12.14-v18';
     const IDB_NAME = 'MultiSchoolIDCardDB';
     const IDB_VERSION = 1;
     const PHOTO_JPEG_QUALITY = 0.88;
@@ -3493,6 +3493,28 @@
     async function _saveDeletedPhotoTombstones() {
       try { await idbPut('meta', { key: 'deletedPhotos', value: app.deletedPhotos || {} }); } catch (e) {}
     }
+    async function _saveDeletedStudents() {
+      try { await idbPut('meta', { key: 'deletedStudents', value: app.deletedStudents || {} }); } catch (e) {}
+    }
+    async function _saveStudentsEtagMap() {
+      try { await idbPut('meta', { key: 'fbStudentsEtag', value: app.fbStudentsEtag || {} }); } catch (e) {}
+    }
+    function _pruneOldTombstones(mapObj, maxAgeMs = 90 * 24 * 60 * 60 * 1000) {
+      const cutoff = Date.now() - maxAgeMs;
+      const out = {};
+      for (const [id, ts] of Object.entries(mapObj || {})) {
+        const n = Number(ts) || 0;
+        if (n > cutoff) out[id] = n;
+      }
+      return out;
+    }
+    async function _recordDeletedStudent(schoolId, stId) {
+      if (!schoolId || !stId) return;
+      app.deletedStudents = app.deletedStudents || {};
+      app.deletedStudents[schoolId] = app.deletedStudents[schoolId] || {};
+      app.deletedStudents[schoolId][stId] = serverNow();
+      await _saveDeletedStudents();
+    }
     async function _saveCloudPhotoIndex() {
       try { await idbPut('meta', { key: 'cloudPhotoIndex', value: app.cloudPhotoIndex || {} }); } catch (e) {}
     }
@@ -3500,17 +3522,65 @@
       try {
         const dRec = await idbGet('meta', 'deletedPhotos');
         app.deletedPhotos = (dRec && dRec.value && typeof dRec.value === 'object') ? dRec.value : {};
+        const dsRec = await idbGet('meta', 'deletedStudents');
+        app.deletedStudents = (dsRec && dsRec.value && typeof dsRec.value === 'object') ? dsRec.value : {};
         const sRec = await idbGet('meta', 'fbLastSyncMap');
         app.fbLastSyncMap = (sRec && sRec.value && typeof sRec.value === 'object') ? sRec.value : {};
+        const eRec = await idbGet('meta', 'fbStudentsEtag');
+        app.fbStudentsEtag = (eRec && eRec.value && typeof eRec.value === 'object') ? eRec.value : {};
+        const ceRec = await idbGet('meta', 'fbClassEtags');
+        app.fbClassEtags = (ceRec && ceRec.value && typeof ceRec.value === 'object') ? ceRec.value : {};
+        const csRec = await idbGet('meta', 'fbClassSyncTs');
+        app.fbClassSyncTs = (csRec && csRec.value && typeof csRec.value === 'object') ? csRec.value : {};
+        const dcRec = await idbGet('meta', 'dirtyClasses');
+        app.dirtyClasses = (dcRec && dcRec.value && typeof dcRec.value === 'object') ? Object.assign({}, dcRec.value, app.dirtyClasses || {}) : (app.dirtyClasses || {});
+        const dpRec = await idbGet('meta', 'dirtyProfiles');
+        app.dirtyProfiles = (dpRec && dpRec.value && typeof dpRec.value === 'object') ? Object.assign({}, dpRec.value, app.dirtyProfiles || {}) : (app.dirtyProfiles || {});
         const cRec = await idbGet('meta', 'cloudPhotoIndex');
         if (cRec && cRec.value && typeof cRec.value === 'object') {
           app.cloudPhotoIndex = Object.assign({}, cRec.value, app.cloudPhotoIndex || {});
         }
       } catch (e) {
         app.deletedPhotos = app.deletedPhotos || {};
+        app.deletedStudents = app.deletedStudents || {};
         app.fbLastSyncMap = app.fbLastSyncMap || {};
+        app.fbStudentsEtag = app.fbStudentsEtag || {};
+        app.fbClassEtags = app.fbClassEtags || {};
+        app.fbClassSyncTs = app.fbClassSyncTs || {};
+        app.dirtyClasses = app.dirtyClasses || {};
+        app.dirtyProfiles = app.dirtyProfiles || {};
         app.cloudPhotoIndex = app.cloudPhotoIndex || {};
       }
+    }
+    async function _saveShardedSyncMeta() {
+      try {
+        await Promise.all([
+          idbPut('meta', { key: 'fbClassEtags', value: app.fbClassEtags || {} }),
+          idbPut('meta', { key: 'fbClassSyncTs', value: app.fbClassSyncTs || {} }),
+          idbPut('meta', { key: 'dirtyClasses', value: app.dirtyClasses || {} }),
+          idbPut('meta', { key: 'dirtyProfiles', value: app.dirtyProfiles || {} })
+        ]);
+      } catch (e) {}
+    }
+    function _mergeClassStudentList(localList, remoteList, delMap, fallbackRemTs = 0) {
+      const byId = new Map((Array.isArray(localList) ? localList : []).filter((s) => s && s.id).map((s) => [s.id, s]));
+      for (const rs of (Array.isArray(remoteList) ? remoteList : [])) {
+        if (!rs || !rs.id) continue;
+        const ls = byId.get(rs.id);
+        if (!ls) {
+          byId.set(rs.id, rs);
+        } else {
+          const rTs = Number(rs.updatedAt || fallbackRemTs || 0);
+          const lTs = Number(ls.updatedAt || 0);
+          byId.set(rs.id, rTs >= lTs ? Object.assign({}, ls, rs) : Object.assign({}, rs, ls));
+        }
+      }
+      const dMap = delMap || {};
+      return Array.from(byId.values()).filter((st) => {
+        const delTs = Number(dMap[st.id] || 0);
+        if (!delTs) return true;
+        return Number(st.updatedAt || 0) > delTs;
+      });
     }
     async function _setLastSyncedTs(schoolId, ts) {
       app.fbLastSyncMap = app.fbLastSyncMap || {};
@@ -3571,9 +3641,23 @@
       }
       app.studentsByClass = snap.studentsByClass;
       app.activeClass = snap.activeClass;
+      const _uSch = getActiveSchool();
+      if (_uSch && app.deletedStudents && app.deletedStudents[_uSch.id]) {
+        let _clearedAny = false;
+        for (const list of Object.values(app.studentsByClass || {})) {
+          if (!Array.isArray(list)) continue;
+          for (const s of list) {
+            if (s && s.id && app.deletedStudents[_uSch.id][s.id]) {
+              delete app.deletedStudents[_uSch.id][s.id];
+              _clearedAny = true;
+            }
+          }
+        }
+        if (_clearedAny) _saveDeletedStudents();
+      }
       const idx = app.schools.findIndex((s) => s.id === snap.schoolId);
       if (idx !== -1) app.schools[idx] = snap.schoolSnapshot;
-      await persistActiveSchoolData();
+      await persistActiveSchoolData({ allClasses: true });
       await idbPut('schools', snap.schoolSnapshot);
       applyActiveSchoolTheme();
       renderAll();
@@ -3581,7 +3665,28 @@
     }
 
     // ==================== PERSISTENCE ====================
-    async function persistActiveSchoolData() {
+    function safeClassFbKey(clsName) {
+      return String(clsName || 'default').trim().replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'default';
+    }
+    function _markClassDirty(schoolId, clsName) {
+      if (!schoolId || !clsName) return;
+      app.dirtyClasses = app.dirtyClasses || {};
+      app.dirtyClasses[schoolId] = app.dirtyClasses[schoolId] || {};
+      app.dirtyClasses[schoolId][clsName] = true;
+      idbPut('meta', { key: 'dirtyClasses', value: app.dirtyClasses }).catch(() => {});
+    }
+    function _markAllClassesDirty(schoolId) {
+      if (!schoolId) return;
+      for (const c of Object.keys(app.studentsByClass || {})) _markClassDirty(schoolId, c);
+    }
+    function _markProfileDirty(schoolId) {
+      if (!schoolId) return;
+      app.dirtyProfiles = app.dirtyProfiles || {};
+      app.dirtyProfiles[schoolId] = true;
+      idbPut('meta', { key: 'dirtyProfiles', value: app.dirtyProfiles }).catch(() => {});
+    }
+
+    async function persistActiveSchoolData(opts = {}) {
       if (_idbReadErr) { showToast('Saves locked due to startup storage error. Reload first.', 'error'); return; }
       const sch = getActiveSchool();
       if (!sch) return;
@@ -3591,14 +3696,21 @@
         classes: app.studentsByClass,
         updatedAt: serverNow()
       });
-      broadcastMutation();
-      triggerAutoPushIfEnabled();
+      if (!opts || (!opts.fromCloud && !opts.skipDirty)) {
+        if (opts && opts.allClasses) _markAllClassesDirty(sch.id);
+        else _markClassDirty(sch.id, (opts && opts.className) || app.activeClass);
+        broadcastMutation();
+        triggerAutoPushIfEnabled();
+      }
     }
-    async function persistSchoolProfile(sch) {
+    async function persistSchoolProfile(sch, opts = {}) {
       if (_idbReadErr) { showToast('Saves locked due to startup storage error. Reload first.', 'error'); return; }
-      sch.updatedAt = serverNow();
+      if (!opts || !opts.fromCloud) {
+        sch.updatedAt = serverNow();
+        _markProfileDirty(sch.id);
+      }
       await idbPut('schools', sch);
-      broadcastMutation();
+      if (!opts || !opts.fromCloud) broadcastMutation();
     }
 
     async function loadSchoolPhotosFromIdb(schoolId) {
@@ -4292,8 +4404,10 @@
         img.style.transform = `scale(${st.photoZoom})`;
       }
     });
+    let _wheelSaveTimer = null;
     window.addEventListener('mouseup', () => {
       if (_activePhotoDrag) {
+        if (_activePhotoDrag.st) _activePhotoDrag.st.updatedAt = serverNow();
         _activePhotoDrag = null;
         persistActiveSchoolData();
       }
@@ -4330,8 +4444,10 @@
           e.preventDefault();
           const cur = st.photoZoom ?? 1;
           st.photoZoom = Number(Math.max(1, Math.min(2.5, cur + (e.deltaY < 0 ? 0.08 : -0.08))).toFixed(2));
+          st.updatedAt = serverNow();
           applyLive(st);
-          persistActiveSchoolData();
+          clearTimeout(_wheelSaveTimer);
+          _wheelSaveTimer = setTimeout(() => persistActiveSchoolData(), 450);
         }, { passive: false });
 
         box.addEventListener('touchstart', (e) => {
@@ -4361,7 +4477,7 @@
           }
         }, { passive: false });
         box.addEventListener('touchend', () => {
-          if (dragging || pinchDist0) { dragging = false; pinchDist0 = 0; persistActiveSchoolData(); }
+          if (dragging || pinchDist0) { const stEnd = findSt(); if (stEnd) stEnd.updatedAt = serverNow(); dragging = false; pinchDist0 = 0; persistActiveSchoolData(); }
         });
       });
     }
@@ -4369,7 +4485,7 @@
     async function resetStudentPhotoFraming(stId) {
       const st = getActiveStudents().find((s) => s.id === stId);
       if (!st) return;
-      st.photoPosX = 50; st.photoPosY = 12; st.photoZoom = 1;
+      st.photoPosX = 50; st.photoPosY = 12; st.photoZoom = 1; st.updatedAt = serverNow();
       await persistActiveSchoolData();
       renderIdCardsGrid();
       showToast('Photo framing reset.', 'info');
@@ -4381,7 +4497,7 @@
       const url = getPhotoUrl(photoKeyStudent(sch.id, st.id));
       if (!url) { showToast('No photo uploaded for this student.', 'warn'); return; }
       const fit = await autoDetectPhotoFraming(url);
-      st.photoPosX = fit.photoPosX; st.photoPosY = fit.photoPosY; st.photoZoom = fit.photoZoom;
+      st.photoPosX = fit.photoPosX; st.photoPosY = fit.photoPosY; st.photoZoom = fit.photoZoom; st.updatedAt = serverNow();
       await persistActiveSchoolData();
       renderIdCardsGrid();
       showToast(`Auto-Fit applied (${fit.method}).`, 'success');
@@ -4396,7 +4512,7 @@
         const url = getPhotoUrl(photoKeyStudent(sch.id, st.id));
         if (!url) continue;
         const fit = await autoDetectPhotoFraming(url);
-        st.photoPosX = fit.photoPosX; st.photoPosY = fit.photoPosY; st.photoZoom = fit.photoZoom;
+        st.photoPosX = fit.photoPosX; st.photoPosY = fit.photoPosY; st.photoZoom = fit.photoZoom; st.updatedAt = serverNow();
         count++;
       }
       await persistActiveSchoolData();
@@ -4468,6 +4584,7 @@
       st.sr = String(document.getElementById('stSr').value || '').trim();
       st.nic = normUpper(document.getElementById('stNic').value);
       st.mobile = String(document.getElementById('stMobile').value || '').replace(/[^\d+]/g, '');
+      st.updatedAt = serverNow();
       st.emergency = String(document.getElementById('stEmergency').value || '').replace(/[^\d+]/g, '');
       st.address = normUpper(document.getElementById('stAddress').value);
 
@@ -4492,6 +4609,7 @@
       pushUndo('Delete Student');
       app.studentsByClass[app.activeClass] = getActiveStudents().filter((s) => s.id !== stId);
       app.selectedStudentIds.delete(stId);
+      await _recordDeletedStudent(sch.id, stId);
       await persistActiveSchoolData();
       renderAll();
       showToast('Student deleted. Press Undo to restore.', 'info');
@@ -4609,7 +4727,7 @@
           const dataUrl = await compressImageToPortraitJpeg(file);
           await setPhotoRecord(photoKeyStudent(sch.id, st.id), dataUrl);
           const fit = await autoDetectPhotoFraming(dataUrl);
-          st.photoPosX = fit.photoPosX; st.photoPosY = fit.photoPosY; st.photoZoom = fit.photoZoom;
+          st.photoPosX = fit.photoPosX; st.photoPosY = fit.photoPosY; st.photoZoom = fit.photoZoom; st.updatedAt = serverNow();
           matched++;
         } else {
           unmatched.push(file.name);
@@ -4659,7 +4777,7 @@
             mobile: pick(r, ['mobile', 'phone', 'contact']).replace(/[^\d+]/g, ''),
             emergency: pick(r, ['emergency']).replace(/[^\d+]/g, ''),
             address: normUpper(pick(r, ['address', 'village', 'city'])),
-            photoZoom: 1, photoPosX: 50, photoPosY: 12
+            photoZoom: 1, photoPosX: 50, photoPosY: 12, updatedAt: serverNow()
           });
           added++;
         }
@@ -4758,7 +4876,7 @@
             }
           }
           if (!app.studentsByClass[app.activeClass]) app.activeClass = Object.keys(app.studentsByClass)[0] || 'Class 1';
-          await persistActiveSchoolData();
+          await persistActiveSchoolData({ allClasses: true });
           applyActiveSchoolTheme();
           closeModal('modalImport');
           renderAll();
@@ -4856,7 +4974,7 @@
             totalImported++;
           }
           if (!app.studentsByClass[app.activeClass]) app.activeClass = Object.keys(app.studentsByClass)[0] || 'Class 1';
-          await persistActiveSchoolData();
+          await persistActiveSchoolData({ allClasses: true });
           applyActiveSchoolTheme();
           closeModal('modalImport');
           renderAll();
@@ -5869,52 +5987,147 @@
       }
     }
 
+    let _fbSyncInFlight = false;
+    let _fbPushQueued = false;
+
     async function pushSchoolToFirebase(silent = false, forceOverwrite = false) {
       if (_idbReadErr) { if (!silent) showToast('Cloud Push locked due to startup storage error.', 'error'); return; }
       const sch = getActiveSchool();
       const status = document.getElementById('fbSyncStatus');
       if (!sch) return;
+      if (_fbSyncInFlight) {
+        if (silent) { _fbPushQueued = true; return; }
+        showToast('Cloud sync already in progress — please wait a second.', 'info');
+        return;
+      }
+      _fbSyncInFlight = true;
       try {
         await _loadSyncMeta();
         if (!silent) await saveFbConfig(true);
         const basePath = `/schools/${encodeURIComponent(sch.id)}`;
 
-        // Conflict Guard: Check lightweight remote updatedAt (~15 bytes) before overwriting!
-        if (!forceOverwrite) {
-          status.textContent = 'Checking cloud version for conflicts...';
-          try {
-            const rChk = await fbFetch(basePath + '/students/updatedAt');
-            if (rChk.ok) {
-              const remTs = Number(await rChk.json()) || 0;
-              const lastSync = Number((app.fbLastSyncMap && app.fbLastSyncMap[sch.id]) || 0);
-              if (remTs > 0 && remTs > lastSync + 1500) {
-                if (silent) {
-                  status.textContent = 'Auto-Push paused: Cloud has newer changes from another device. Pull & Merge first.';
-                  showToast('Cloud has newer changes — Auto-Push skipped. Please Pull first!', 'warn');
-                  return;
-                }
-                const proceed = confirm('⚠️ Cloud has newer changes from another device!\n\nClick CANCEL to Pull & Merge first (recommended so nothing is lost), or click OK to Force Push and overwrite cloud.');
-                if (!proceed) {
-                  status.textContent = 'Push cancelled to protect newer cloud changes. Click "Pull School from Cloud" to merge.';
-                  return;
-                }
-              }
+        const now = serverNow();
+        app.deletedStudents = app.deletedStudents || {};
+        app.deletedStudents[sch.id] = _pruneOldTombstones(app.deletedStudents[sch.id] || {});
+        await _saveDeletedStudents();
+
+        app.fbClassEtags = app.fbClassEtags || {};
+        app.fbClassEtags[sch.id] = app.fbClassEtags[sch.id] || {};
+        app.fbClassSyncTs = app.fbClassSyncTs || {};
+        app.fbClassSyncTs[sch.id] = app.fbClassSyncTs[sch.id] || {};
+        app.dirtyClasses = app.dirtyClasses || {};
+        const dirtyMap = app.dirtyClasses[sch.id] || {};
+
+        // Determine which classes to push:
+        // - Silent Auto-Push: ONLY dirty classes (usually just the 1 class this phone is editing!)
+        // - Manual Push: dirty classes + any non-empty classes not yet synced in sharded format
+        const allClassNames = Object.keys(app.studentsByClass || {});
+        let classesToPush = allClassNames.filter((c) => !!dirtyMap[c]);
+        if (!silent) {
+          for (const c of allClassNames) {
+            const cKey = safeClassFbKey(c);
+            const hasStudents = Array.isArray(app.studentsByClass[c]) && app.studentsByClass[c].length > 0;
+            if ((hasStudents && !app.fbClassSyncTs[sch.id][cKey]) || c === app.activeClass) {
+              if (!classesToPush.includes(c)) classesToPush.push(c);
             }
-          } catch (e) {}
+          }
+        } else if (!classesToPush.length && app.activeClass) {
+          classesToPush = [app.activeClass];
         }
 
-        status.textContent = 'Pushing profile & students...';
-        const now = serverNow();
-        const r1 = await fbFetch(basePath + '/profile', {
-          method: 'PUT', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ json: JSON.stringify(sch), updatedAt: now })
-        });
-        if (!r1.ok) throw new Error(`Profile push HTTP ${r1.status}`);
-        const r2 = await fbFetch(basePath + '/students', {
-          method: 'PUT', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ json: JSON.stringify({ activeClass: app.activeClass, classes: app.studentsByClass }), updatedAt: now })
-        });
-        if (!r2.ok) throw new Error(`Students push HTTP ${r2.status}`);
+        const classIndexPatch = {};
+        let autoMergedClasses = 0;
+        let pushedClassesCount = 0;
+
+        // Atomic Per-Class Sharded Push with Automatic 412 Merge-and-Retry (10+ phones safe!)
+        for (const clsName of classesToPush) {
+          const cKey = safeClassFbKey(clsName);
+          status.textContent = `Syncing ${clsName} (atomic ETag)...`;
+          let pushed = false;
+          for (let attempt = 0; attempt < 3; attempt++) {
+            const headers = { 'Content-Type': 'application/json', 'X-Firebase-ETag': 'true' };
+            const curEtag = app.fbClassEtags[sch.id][cKey];
+            if (!forceOverwrite && curEtag) headers['If-Match'] = curEtag;
+
+            const clsStudents = Array.isArray(app.studentsByClass[clsName]) ? app.studentsByClass[clsName] : [];
+            const rCls = await fbFetch(`${basePath}/classes/${encodeURIComponent(cKey)}`, {
+              method: 'PUT',
+              headers,
+              body: JSON.stringify({
+                className: clsName,
+                json: JSON.stringify({ students: clsStudents, deletedStudents: app.deletedStudents[sch.id] || {} }),
+                updatedAt: now
+              })
+            });
+
+            if (rCls.status === 412) {
+              // Another phone updated this EXACT class at the same instant -> Auto-Pull, Merge & Retry!
+              const rFresh = await fbFetch(`${basePath}/classes/${encodeURIComponent(cKey)}`, {
+                headers: { 'X-Firebase-ETag': 'true' }
+              });
+              const freshEtag = rFresh.ok && rFresh.headers ? rFresh.headers.get('ETag') : null;
+              if (freshEtag) app.fbClassEtags[sch.id][cKey] = freshEtag;
+              const freshData = rFresh.ok ? await rFresh.json() : null;
+              if (freshData && freshData.json) {
+                const parsed = JSON.parse(freshData.json);
+                const remDel = (parsed.deletedStudents && typeof parsed.deletedStudents === 'object') ? parsed.deletedStudents : {};
+                for (const [sid, rDelTs] of Object.entries(remDel)) {
+                  app.deletedStudents[sch.id][sid] = Math.max(Number(app.deletedStudents[sch.id][sid] || 0), Number(rDelTs || 0));
+                }
+                app.studentsByClass[clsName] = _mergeClassStudentList(
+                  app.studentsByClass[clsName],
+                  parsed.students || [],
+                  app.deletedStudents[sch.id],
+                  freshData.updatedAt || 0
+                );
+                await persistActiveSchoolData({ fromCloud: true });
+                await _saveDeletedStudents();
+                autoMergedClasses++;
+              }
+              continue;
+            }
+
+            if (!rCls.ok) throw new Error(`Class ${clsName} push HTTP ${rCls.status}`);
+            const newEtag = rCls.headers && rCls.headers.get('ETag');
+            if (newEtag) app.fbClassEtags[sch.id][cKey] = newEtag;
+            app.fbClassSyncTs[sch.id][cKey] = now;
+            if (app.dirtyClasses[sch.id]) delete app.dirtyClasses[sch.id][clsName];
+            classIndexPatch[cKey] = {
+              className: clsName,
+              updatedAt: now,
+              count: (app.studentsByClass[clsName] || []).length
+            };
+            pushedClassesCount++;
+            pushed = true;
+            break;
+          }
+          if (!pushed) {
+            throw new Error(`High contention on ${clsName} after 3 auto-merge retries — please try Push again.`);
+          }
+        }
+
+        // Atomic PATCH on /classIndex (only modified classes — zero conflict across 10+ phones!)
+        if (Object.keys(classIndexPatch).length > 0) {
+          const rIdxCls = await fbFetch(basePath + '/classIndex', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(classIndexPatch)
+          });
+          if (!rIdxCls.ok) throw new Error(`Class index patch HTTP ${rIdxCls.status}`);
+        }
+
+        // Only push /profile if profile/template settings were actually edited (or manual Push / first Push)
+        const shouldPushProfile = !!(app.dirtyProfiles && app.dirtyProfiles[sch.id]) || !silent || !(app.fbLastSyncMap && app.fbLastSyncMap[sch.id]);
+        if (shouldPushProfile) {
+          const r1 = await fbFetch(basePath + '/profile', {
+            method: 'PUT', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ json: JSON.stringify(sch), updatedAt: now })
+          });
+          if (!r1.ok) throw new Error(`Profile push HTTP ${r1.status}`);
+          if (app.dirtyProfiles) delete app.dirtyProfiles[sch.id];
+        }
+        await _saveShardedSyncMeta();
+        if (autoMergedClasses > 0) renderAll();
 
         // v9 Per-Photo Chunked Sync (handles 500+ HD photos safely without RTDB single-blob limits)
         const safeFbKey = (k) => k.replace(/[^a-zA-Z0-9_-]/g, '_');
@@ -5991,11 +6204,17 @@
           triggerAutoPushIfEnabled();
         }
         await _setLastSyncedTs(sch.id, now);
-        status.textContent = `Push complete! Synced profile, students, ${updatedPhotos} photo(s) uploaded, ${deletedCloudPhotos} deleted.`;
+        status.textContent = `Push complete! Synced ${pushedClassesCount} class(es)${autoMergedClasses ? ` (${autoMergedClasses} auto-merged)` : ''}, ${updatedPhotos} photo(s) uploaded, ${deletedCloudPhotos} deleted.`;
         if (!silent) showToast(`Cloud Push complete (${updatedPhotos} uploaded, ${deletedCloudPhotos} removed)!`, 'success');
       } catch (e) {
         status.textContent = 'Push failed: ' + e.message;
         if (!silent) showToast('Cloud Push failed: ' + e.message, 'error');
+      } finally {
+        _fbSyncInFlight = false;
+        if (_fbPushQueued) {
+          _fbPushQueued = false;
+          setTimeout(() => pushSchoolToFirebase(true), 600);
+        }
       }
     }
 
@@ -6076,53 +6295,135 @@
       const sch = getActiveSchool();
       const status = document.getElementById('fbSyncStatus');
       if (!sch) return;
+      if (_fbSyncInFlight) {
+        showToast('Cloud sync already in progress — please wait a second.', 'info');
+        return;
+      }
+      _fbSyncInFlight = true;
       try {
         await saveFbConfig(true);
         status.textContent = 'Pulling from Firebase...';
         const basePath = `/schools/${encodeURIComponent(sch.id)}`;
-        const [pRes, sRes, idxRes] = await Promise.all([
+        await _loadSyncMeta();
+        const [pRes, ciRes, idxRes] = await Promise.all([
           fbFetch(basePath + '/profile'),
-          fbFetch(basePath + '/students'),
+          fbFetch(basePath + '/classIndex'),
           fbFetch(basePath + '/photoIndex')
         ]);
         const pData = pRes.ok ? await pRes.json() : null;
-        const sData = sRes.ok ? await sRes.json() : null;
+        const ciData = ciRes.ok ? await ciRes.json() : null;
         const idxData = idxRes.ok ? await idxRes.json() : null;
-        if (!pData && !sData) { status.textContent = 'No cloud data found for this school ID.'; return; }
+        const hasShardedClasses = !!(ciData && typeof ciData === 'object' && Object.keys(ciData).length > 0);
+
+        let sData = null;
+        if (!hasShardedClasses) {
+          const sRes = await fbFetch(basePath + '/students', { headers: { 'X-Firebase-ETag': 'true' } });
+          sData = sRes.ok ? await sRes.json() : null;
+        }
+        if (!pData && !hasShardedClasses && !sData) {
+          status.textContent = 'No cloud data found for this school ID.';
+          return;
+        }
 
         await createSafetySnapshot('Pre-Cloud-Pull Auto Backup');
         if (pData && pData.json) {
           const pulledSch = JSON.parse(pData.json);
-          const idx = app.schools.findIndex((x) => x.id === sch.id);
-          if (idx >= 0) app.schools[idx] = pulledSch;
-          await persistSchoolProfile(pulledSch);
+          const lastSync = Number((app.fbLastSyncMap && app.fbLastSyncMap[sch.id]) || 0);
+          const locProfTs = Number(sch.updatedAt || 0);
+          const remProfTs = Number(pData.updatedAt || pulledSch.updatedAt || 0);
+          let applyCloudProfile = true;
+          if ((app.dirtyProfiles && app.dirtyProfiles[sch.id]) && locProfTs > lastSync + 1500 && locProfTs > remProfTs) {
+            applyCloudProfile = confirm('You have newer unsynced local school/template settings.\n\nClick OK to replace them with Cloud settings, or CANCEL to keep your local design settings (students & photos will still merge).');
+          }
+          if (applyCloudProfile) {
+            const idx = app.schools.findIndex((x) => x.id === sch.id);
+            if (idx >= 0) app.schools[idx] = pulledSch;
+            if (app.dirtyProfiles) delete app.dirtyProfiles[sch.id];
+            await persistSchoolProfile(pulledSch, { fromCloud: true });
+          }
         }
-        if (sData && sData.json) {
+
+        app.deletedStudents = app.deletedStudents || {};
+        app.deletedStudents[sch.id] = app.deletedStudents[sch.id] || {};
+        app.fbClassEtags = app.fbClassEtags || {};
+        app.fbClassEtags[sch.id] = app.fbClassEtags[sch.id] || {};
+        app.fbClassSyncTs = app.fbClassSyncTs || {};
+        app.fbClassSyncTs[sch.id] = app.fbClassSyncTs[sch.id] || {};
+
+        if (hasShardedClasses) {
+          const mergedClasses = ensureStandardClasses(app.studentsByClass);
+          const entries = Object.entries(ciData).filter(([, meta]) => meta && typeof meta === 'object');
+          // Pull only classes whose cloud updatedAt is newer than local sync (or missing locally)
+          const toPull = entries.filter(([cKey, meta]) => {
+            const locTs = Number(app.fbClassSyncTs[sch.id][cKey] || 0);
+            const clsName = meta.className || cKey;
+            const localEmpty = !Array.isArray(mergedClasses[clsName]) || mergedClasses[clsName].length === 0;
+            return (Number(meta.updatedAt || 0) > locTs) || (localEmpty && Number(meta.count || 0) > 0) || !app.fbClassEtags[sch.id][cKey];
+          });
+
+          const BATCH = 5;
+          for (let i = 0; i < toPull.length; i += BATCH) {
+            const slice = toPull.slice(i, i + BATCH);
+            status.textContent = `Pulling classes ${Math.min(i + slice.length, toPull.length)}/${toPull.length}...`;
+            await Promise.all(slice.map(async ([cKey, meta]) => {
+              const rC = await fbFetch(`${basePath}/classes/${encodeURIComponent(cKey)}`, {
+                headers: { 'X-Firebase-ETag': 'true' }
+              });
+              if (!rC.ok) return;
+              const cEtag = rC.headers ? rC.headers.get('ETag') : null;
+              if (cEtag) app.fbClassEtags[sch.id][cKey] = cEtag;
+              const cData = await rC.json();
+              if (!cData || !cData.json) return;
+              const parsed = JSON.parse(cData.json);
+              const clsName = cData.className || meta.className || cKey;
+              const remDel = (parsed.deletedStudents && typeof parsed.deletedStudents === 'object') ? parsed.deletedStudents : {};
+              for (const [sid, rDelTs] of Object.entries(remDel)) {
+                app.deletedStudents[sch.id][sid] = Math.max(Number(app.deletedStudents[sch.id][sid] || 0), Number(rDelTs || 0));
+              }
+              mergedClasses[clsName] = _mergeClassStudentList(
+                mergedClasses[clsName],
+                parsed.students || [],
+                app.deletedStudents[sch.id],
+                cData.updatedAt || meta.updatedAt || 0
+              );
+              app.fbClassSyncTs[sch.id][cKey] = Number(cData.updatedAt || meta.updatedAt || serverNow());
+            }));
+          }
+
+          app.deletedStudents[sch.id] = _pruneOldTombstones(app.deletedStudents[sch.id]);
+          await _saveDeletedStudents();
+          // Re-apply merged tombstones across all classes
+          for (const [clsName, list] of Object.entries(mergedClasses)) {
+            if (!Array.isArray(list)) continue;
+            mergedClasses[clsName] = _mergeClassStudentList(list, [], app.deletedStudents[sch.id], 0);
+          }
+          app.studentsByClass = mergedClasses;
+          if (!app.studentsByClass[app.activeClass]) {
+            app.activeClass = Object.keys(app.studentsByClass)[0];
+          }
+          await persistActiveSchoolData({ fromCloud: true });
+          await _saveShardedSyncMeta();
+        } else if (sData && sData.json) {
+          // Legacy single-blob /students fallback (auto-upgrades to sharded on next Push)
           const pulledSt = JSON.parse(sData.json);
           const remClasses = pulledSt.classes || {};
+          const remDelSt = (pulledSt.deletedStudents && typeof pulledSt.deletedStudents === 'object') ? pulledSt.deletedStudents : {};
+          for (const [sid, rDelTs] of Object.entries(remDelSt)) {
+            app.deletedStudents[sch.id][sid] = Math.max(Number(app.deletedStudents[sch.id][sid] || 0), Number(rDelTs || 0));
+          }
+          app.deletedStudents[sch.id] = _pruneOldTombstones(app.deletedStudents[sch.id]);
+          await _saveDeletedStudents();
+
           const mergedClasses = ensureStandardClasses(app.studentsByClass);
           for (const [clsName, remList] of Object.entries(remClasses)) {
             if (!Array.isArray(remList)) continue;
-            const locList = Array.isArray(mergedClasses[clsName]) ? mergedClasses[clsName] : [];
-            const byId = new Map(locList.map((s) => [s.id, s]));
-            for (const rs of remList) {
-              if (!rs || !rs.id) continue;
-              const ls = byId.get(rs.id);
-              if (!ls) {
-                byId.set(rs.id, rs);
-              } else {
-                const rTs = Number(rs.updatedAt || sData.updatedAt || 0);
-                const lTs = Number(ls.updatedAt || 0);
-                byId.set(rs.id, rTs >= lTs ? Object.assign({}, ls, rs) : Object.assign({}, rs, ls));
-              }
-            }
-            mergedClasses[clsName] = Array.from(byId.values());
+            mergedClasses[clsName] = _mergeClassStudentList(mergedClasses[clsName], remList, app.deletedStudents[sch.id], sData.updatedAt || 0);
           }
           app.studentsByClass = mergedClasses;
           if (!app.studentsByClass[app.activeClass]) {
             app.activeClass = pulledSt.activeClass || Object.keys(app.studentsByClass)[0];
           }
-          await persistActiveSchoolData();
+          await persistActiveSchoolData({ fromCloud: true });
         }
 
         await _loadSyncMeta();
@@ -6166,6 +6467,12 @@
       } catch (e) {
         status.textContent = 'Pull failed: ' + e.message;
         showToast('Cloud Pull failed: ' + e.message, 'error');
+      } finally {
+        _fbSyncInFlight = false;
+        if (_fbPushQueued) {
+          _fbPushQueued = false;
+          setTimeout(() => pushSchoolToFirebase(true), 600);
+        }
       }
     }
 
@@ -6257,7 +6564,7 @@
         if (parsed.classes) {
           app.studentsByClass = parsed.classes;
           app.activeClass = parsed.activeClass || Object.keys(app.studentsByClass)[0];
-          await persistActiveSchoolData();
+          await persistActiveSchoolData({ allClasses: true });
         }
         applyActiveSchoolTheme();
         renderAll();
@@ -6404,6 +6711,7 @@
         const list = app.studentsByClass[cls] || [];
         for (const st of list) if (map[st.id] !== undefined) st.roll = map[st.id];
         if (mode === 'alpha') list.sort((a, b) => (parseInt(a.roll, 10) || 0) - (parseInt(b.roll, 10) || 0));
+        const _tsR = serverNow(); list.forEach((s) => { s.updatedAt = _tsR; });
       }
       await persistActiveSchoolData();
       renderAll();
@@ -6443,7 +6751,7 @@
       await persistSchoolProfile(sn.school);
       app.studentsByClass = sn.classes || { 'Class 1': [] };
       app.activeClass = sn.activeClass || Object.keys(app.studentsByClass)[0];
-      await persistActiveSchoolData();
+      await persistActiveSchoolData({ allClasses: true });
       applyActiveSchoolTheme();
       renderAll();
       await renderSnapshotsList();
@@ -6839,7 +7147,7 @@
     document.getElementById('classSelect').addEventListener('change', async (e) => {
       app.activeClass = e.target.value;
       app.selectedStudentIds.clear();
-      await persistActiveSchoolData();
+      await persistActiveSchoolData({ skipDirty: true });
       renderAll();
       autoPullActiveClassPhotosIfNeeded();
     });
@@ -6862,6 +7170,7 @@
       if (schDel) {
         for (const st of getActiveStudents()) {
           await deletePhotoRecord(photoKeyStudent(schDel.id, st.id));
+          await _recordDeletedStudent(schDel.id, st.id);
         }
       }
       delete app.studentsByClass[app.activeClass];
@@ -7265,10 +7574,11 @@
       app.studentsByClass[app.activeClass] = srcList.filter((s) => !ids.has(s.id));
       if (action === 'move') {
         if (!app.studentsByClass[targetCls]) app.studentsByClass[targetCls] = [];
+        const _tsP = serverNow(); moving.forEach((s) => { s.updatedAt = _tsP; });
         app.studentsByClass[targetCls].push(...moving);
         app.activeClass = targetCls;
       }
-      await persistActiveSchoolData();
+      await persistActiveSchoolData({ allClasses: true });
       renderAll();
       closeModal('modalPromote');
       logActivity(action === 'move' ? 'Promote Class' : 'Passed Out', `${moving.length} student(s) ${action === 'move' ? '→ ' + targetCls : 'removed'}`);
@@ -7750,7 +8060,7 @@
           mobile: String(r.mobile || '').replace(/[^\d+]/g, ''),
           emergency: '',
           address: '',
-          photoZoom: 1, photoPosX: 50, photoPosY: 12
+          photoZoom: 1, photoPosX: 50, photoPosY: 12, updatedAt: serverNow()
         });
       }
       await persistActiveSchoolData();
