@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1e3a8a" id="metaThemeColor" />
-  <meta name="app-version" content="2026.12.14-v18" />
+  <meta name="app-version" content="2026.12.14-v18.1" />
   <meta name="description" content="ID Card Studio Pro — Offline-First Multi-School CR80 ID Card Maker PWA with 19 Templates, Smart Face-Fit, Duplex A4 PDF & Batch PNG ZIP Export." />
   <title>ID Card Studio Pro</title>
   <link rel="manifest" href="./manifest.json?v=13" />
@@ -1662,7 +1662,7 @@
           <div class="brand-title" id="headerAppTitle">ID Card Studio Pro</div>
           <div class="brand-sub">
             <span id="headerSchoolSub">Multi-School Edition</span>
-            <span class="version-pill v8-pill">v18 Studio</span>
+            <span class="version-pill v8-pill">v18.1 Studio</span>
           </div>
         </div>
       </div>
@@ -1792,9 +1792,13 @@
             <input type="text" id="studentSearchInput" class="input" placeholder="Filter by Name, Roll, SR, Father, Mobile..." />
           </div>
           <div class="toolbar-group studio-actions">
-            <button class="btn btn-primary act-btn" id="btnAddStudent">
+            <button class="btn btn-primary act-btn" id="btnAddStudent" title="Add a new Student record">
               <span class="act-ico"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
               <span id="btnAddStudentLbl">Add Student</span>
+            </button>
+            <button class="btn btn-accent act-btn" id="btnAddStaff" title="Add a new Teacher / Staff member to Staff / Teachers">
+              <span class="act-ico"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+              <span>Add Teacher / Staff</span>
             </button>
             <button class="btn btn-soft act-btn" id="btnOcrScan" title="Scan Admission Register Photo or PDF via Offline OCR">
               <span class="act-ico ico-pill-cyan"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg></span>
@@ -2345,7 +2349,7 @@
         <div class="card" style="margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
-              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.14-v18</span></div>
+              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.14-v18.1</span></div>
               <div style="font-size:12px;color:var(--text-muted);">Check GitHub Pages / server for newer version without losing offline data.</div>
             </div>
             <button class="btn btn-soft btn-sm" id="btnCheckUpdateLive">Check for Updates</button>
@@ -2720,7 +2724,7 @@
   <script>
     'use strict';
 
-    const APP_VERSION = '2026.12.14-v18';
+    const APP_VERSION = '2026.12.14-v18.1';
     const IDB_NAME = 'MultiSchoolIDCardDB';
     const IDB_VERSION = 1;
     const PHOTO_JPEG_QUALITY = 0.88;
@@ -3417,8 +3421,7 @@
       const setTxt = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
       const setPh = (id, t) => { const el = document.getElementById(id); if (el) el.placeholder = t; };
 
-      // Tab 1 button & table headers
-      setTxt('btnAddStudentLbl', staff ? 'Add Staff' : 'Add Student');
+      // Tab 1 table headers (both Add Student & Add Teacher / Staff buttons stay visible)
       setTxt('thRoll', staff ? 'Emp ID' : 'Roll');
       setTxt('thName', staff ? 'Staff Name' : 'Student Name');
       setTxt('thParents', staff ? 'Designation / Dept' : 'Father / Mother');
@@ -4564,7 +4567,7 @@
       const sch = getActiveSchool();
       if (!sch) return;
       const name = normUpper(document.getElementById('stName').value);
-      if (!name) { showToast('Student Name is required.', 'warn'); return; }
+      if (!name) { showToast(isStaffCardMode(getIdSettings()) ? 'Teacher / Staff Name is required.' : 'Student Name is required.', 'warn'); return; }
       const existingId = document.getElementById('stFormId').value;
       pushUndo(existingId ? 'Edit Student' : 'Add Student');
 
@@ -7236,7 +7239,28 @@
       app.searchQuery = e.target.value;
       renderStudentsTab();
     });
-    document.getElementById('btnAddStudent').addEventListener('click', () => openStudentModal());
+    document.getElementById('btnAddStudent').addEventListener('click', async () => {
+      if (/staff|teacher|faculty/i.test(String(app.activeClass || ''))) {
+        const studentCls = getClassList().find((c) => !/staff|teacher|faculty/i.test(c)) || 'Class 1';
+        if (!app.studentsByClass[studentCls]) app.studentsByClass[studentCls] = [];
+        app.activeClass = studentCls;
+        app.selectedStudentIds.clear();
+        await persistActiveSchoolData({ skipDirty: true });
+        renderAll();
+      }
+      openStudentModal();
+    });
+    document.getElementById('btnAddStaff')?.addEventListener('click', async () => {
+      const staffCls = 'Staff / Teachers';
+      if (!app.studentsByClass[staffCls]) app.studentsByClass[staffCls] = [];
+      if (app.activeClass !== staffCls) {
+        app.activeClass = staffCls;
+        app.selectedStudentIds.clear();
+        await persistActiveSchoolData({ skipDirty: true });
+        renderAll();
+      }
+      openStudentModal();
+    });
     document.getElementById('btnSaveStudent').addEventListener('click', saveStudentFromModal);
     document.getElementById('stPhotoFileInput').addEventListener('change', (e) => {
       if (e.target.files && e.target.files[0]) openCropperWithFile(e.target.files[0]);
