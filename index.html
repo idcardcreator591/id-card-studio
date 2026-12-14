@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1e3a8a" id="metaThemeColor" />
-  <meta name="app-version" content="2026.12.14-v20.4" />
+  <meta name="app-version" content="2026.12.14-v20.5" />
   <meta name="description" content="ID Card Studio Pro — Offline-First Multi-School CR80 ID Card Maker PWA with 22 Templates, Smart Face-Fit, Duplex A4 PDF & Batch PNG ZIP Export." />
   <title>ID Card Studio Pro</title>
   <link rel="manifest" href="./manifest.json?v=13" />
@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="./icon-192.png?v=13" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
 
   <style>
     :root {
@@ -1691,7 +1691,7 @@
           <div class="brand-title" id="headerAppTitle">ID Card Studio Pro</div>
           <div class="brand-sub">
             <span id="headerSchoolSub">Multi-School Edition</span>
-            <span class="version-pill v8-pill" id="headerVersionPill">v20.4 Studio</span>
+            <span class="version-pill v8-pill" id="headerVersionPill">v20.5 Studio</span>
           </div>
         </div>
       </div>
@@ -2138,6 +2138,7 @@
           <div class="field"><label id="lblStSr">SR / Admission No</label><input type="text" id="stSr" class="input" placeholder="e.g. 1024" /></div>
           <div class="field"><label id="lblStDob">Date of Birth</label><input type="text" id="stDob" class="input" placeholder="DD/MM/YYYY" /></div>
           <div class="field"><label id="lblStBlood">Blood Group</label><input type="text" id="stBlood" class="input" placeholder="e.g. B+" /></div>
+          <div class="field"><label id="lblStGender">Gender</label><select id="stGender" class="input"><option value="">— Optional —</option><option value="Female">Female</option><option value="Male">Male</option><option value="Other">Other</option></select></div>
           <div class="field" id="fieldStNic"><label id="lblStNic">NIC / PEN / APAAR</label><input type="text" id="stNic" class="input" placeholder="Optional ID" /></div>
           <div class="field"><label>Mobile Number</label><input type="tel" id="stMobile" class="input" placeholder="10-digit mobile" /></div>
           <div class="field"><label>Emergency Contact</label><input type="tel" id="stEmergency" class="input" placeholder="Optional" /></div>
@@ -2227,6 +2228,8 @@
             <div class="field"><label>Tagline / Sub-heading</label><input type="text" id="schTagline" class="input" placeholder="e.g. ENGLISH MEDIUM SCHOOL" /></div>
             <div class="field"><label>Address</label><input type="text" id="schAddress" class="input" /></div>
             <div class="field"><label>Phone / Helpline</label><input type="text" id="schPhone" class="input" /></div>
+            <div class="field"><label>School Email (Optional)</label><input type="email" id="schEmail" class="input" placeholder="e.g. school@gmail.com" /></div>
+            <div class="field"><label>Website (Optional)</label><input type="text" id="schWebsite" class="input" placeholder="e.g. www.school.in" /></div>
             <div class="field"><label>Session</label><input type="text" id="schSession" class="input" placeholder="2026-27" /></div>
             <div class="field"><label>Valid Upto</label><input type="text" id="schValid" class="input" placeholder="March 2027" /></div>
             <div class="field" style="grid-column:1 / -1;"><label>Back Card Instructions (1 per line)</label><textarea id="schRules" class="input" rows="3"></textarea></div>
@@ -2403,7 +2406,7 @@
         <div class="card" style="margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
-              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.14-v20.4</span></div>
+              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.14-v20.5</span></div>
               <div style="font-size:12px;color:var(--text-muted);">Check GitHub Pages / server for newer version without losing offline data.</div>
             </div>
             <button class="btn btn-soft btn-sm" id="btnCheckUpdateLive">Check for Updates</button>
@@ -2860,7 +2863,7 @@
   <script>
     'use strict';
 
-    const APP_VERSION = (document.querySelector('meta[name="app-version"]')?.content || '2026.12.14-v20.4').trim();
+    const APP_VERSION = (document.querySelector('meta[name="app-version"]')?.content || '2026.12.14-v20.5').trim();
     const IDB_NAME = 'MultiSchoolIDCardDB';
     const IDB_VERSION = 1;
     const PHOTO_JPEG_QUALITY = 0.88;
@@ -3530,9 +3533,9 @@
       { id: 'P8', orient: 'portrait', name: 'Soft Pastel Easy', sub: 'Light Ink + Round Photo' },
       { id: 'P9', orient: 'portrait', name: 'Executive Stripe', sub: 'Left Color Accent Bar' },
       { id: 'P10', orient: 'portrait', name: 'Royal Gold Frame', sub: 'Double Gold Ribbon' },
-      { id: 'P11', orient: 'portrait', name: 'Royal Gold Curve', sub: 'Navy Side Rail + Gold Pill' },
-      { id: 'P12', orient: 'portrait', name: 'Executive Split Wave', sub: 'Side Photo + Wave Footer' },
-      { id: 'P13', orient: 'portrait', name: 'Imperial Ribbon Crest', sub: 'Gold Crest + Corner Wave' },
+      { id: 'P11', orient: 'portrait', name: 'Royal Peacock Gold', sub: 'Navy Rail + Peacock + Gold' },
+      { id: 'P12', orient: 'portrait', name: 'Royal Sky-Wave', sub: 'Blue Header + Sky Wave' },
+      { id: 'P13', orient: 'portrait', name: 'Heritage Ivory Gold', sub: 'Serif + Feather + Gold Wave' },
       { id: 'L1', orient: 'landscape', name: 'Corporate Classic', sub: 'Top Bar + Left Photo' },
       { id: 'L2', orient: 'landscape', name: 'Wave Horizon', sub: 'SVG Curved Header' },
       { id: 'L3', orient: 'landscape', name: 'Split Sidebar', sub: 'Colored Left Panel' },
@@ -4330,203 +4333,303 @@
 
         // Crisp monochrome vector SVG icons (zero cartoon emojis!)
         const _ico = {
-          user: '<svg viewBox="0 0 24 24" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0"/></svg>',
+          user: '<svg viewBox="0 0 24 24" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0"/></svg>',
           cap: '<svg viewBox="0 0 24 24" width="7.5" height="7.5" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>',
-          hash: '<svg viewBox="0 0 24 24" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M5 9h14M5 15h14M10 4L8 20M16 4l-2 16"/></svg>',
-          cal: '<svg viewBox="0 0 24 24" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>',
-          phone: '<svg viewBox="0 0 24 24" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
-          pin: '<svg viewBox="0 0 24 24" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 21s-6-5.5-6-10a6 6 0 1 1 12 0c0 4.5-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg>',
-          leaf: '<svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 21V9"/><path d="M12 13c-4 0-6-3-6-6 3 0 6 2 6 6z"/><path d="M12 10c4 0 6-3 6-6-3 0-6 2-6 6z"/></svg>',
-          star: '<svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.1"><polygon points="12 2 15 9 22 9.5 16.5 14 18 21 12 17.5 6 21 7.5 14 2 9.5 9 9"/></svg>',
-          capLg: '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>',
-          book: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 6c3-1 7-1 10 1 3-2 7-2 10-1v13c-3-1-7-1-10 1-3-2-7-2-10-1z"/><path d="M12 7v13"/></svg>'
+          hash: '<svg viewBox="0 0 24 24" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2.7"><path d="M5 9h14M5 15h14M10 4L8 20M16 4l-2 16"/></svg>',
+          cal: '<svg viewBox="0 0 24 24" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>',
+          gender: '<svg viewBox="0 0 24 24" width="7.2" height="7.2" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="10" cy="10" r="4.5"/><path d="M10 14.5V21M7.5 18h5M14 6l5-3M16 3h3v3"/></svg>',
+          phone: '<svg viewBox="0 0 24 24" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
+          pin: '<svg viewBox="0 0 24 24" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 21s-6-5.5-6-10a6 6 0 1 1 12 0c0 4.5-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg>',
+          leaf: '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 21V9"/><path d="M12 13c-4 0-6-3-6-6 3 0 6 2 6 6z"/><path d="M12 10c4 0 6-3 6-6-3 0-6 2-6 6z"/></svg>',
+          star: '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="12 2 15 9 22 9.5 16.5 14 18 21 12 17.5 6 21 7.5 14 2 9.5 9 9"/></svg>',
+          capLg: '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>',
+          book: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6c3-1 7-1 10 1 3-2 7-2 10-1v13c-3-1-7-1-10 1-3-2-7-2-10-1z"/><path d="M12 7v13"/></svg>'
         };
-        const iconDot = (svgStr) => `<span style="display:inline-flex;align-items:center;justify-content:center;width:11.5px;height:11.5px;border-radius:50%;background:${deepNavy};color:#fff;flex-shrink:0;">${svgStr}</span>`;
+        const iconDot = (svgStr, bgCol = deepNavy) => `<span style="display:inline-flex;align-items:center;justify-content:center;width:11px;height:11px;border-radius:50%;background:${bgCol};color:#fff;flex-shrink:0;">${svgStr}</span>`;
         const rowIconSvg = (k) => {
           const kl = String(k || '').toLowerCase();
           if (kl.includes('class') || kl.includes('desig') || kl.includes('qual')) return _ico.cap;
-          if (kl.includes('roll') || kl.includes('id') || kl.includes('sr') || kl.includes('code')) return _ico.hash;
-          if (kl.includes('dob') || kl.includes('join')) return _ico.cal;
+          if (kl.includes('roll') || kl.includes('id') || kl.includes('code')) return _ico.hash;
+          if (kl.includes('admission') || kl.includes('sr') || kl.includes('dob') || kl.includes('join')) return _ico.cal;
+          if (kl.includes('gender')) return _ico.gender;
           if (kl.includes('mobile') || kl.includes('phone')) return _ico.phone;
           if (kl.includes('addr')) return _ico.pin;
           return _ico.user;
         };
+
+        // Detailed multi-barbed Peacock Feather SVG (color or soft watermark)
         const featherSvg = (w, h, colorMode = 'gold') => colorMode === 'gold'
-          ? `<svg viewBox="0 0 80 150" width="${w}" height="${h}" style="display:block;pointer-events:none;">
-              <path d="M44,146 Q38,94 42,16" fill="none" stroke="${gold}" stroke-width="1.8"/>
-              <path d="M42,20 C16,36 10,74 36,118 C48,92 68,66 64,34 C60,22 50,16 42,20 Z" fill="${deepNavy}" opacity="0.14"/>
-              <path d="M42,24 C22,42 18,76 38,112" fill="none" stroke="${deepNavy}" stroke-width="1.5"/>
-              <path d="M42,24 C60,40 62,74 40,114" fill="none" stroke="${acc}" stroke-width="1.5"/>
-              <path d="M38,44 C26,56 26,76 38,94" fill="none" stroke="${gold}" stroke-width="1.3"/>
-              <path d="M44,44 C56,56 56,76 42,96" fill="none" stroke="${gold}" stroke-width="1.3"/>
-              <ellipse cx="42" cy="54" rx="11" ry="15" fill="${deepNavy}"/>
-              <ellipse cx="42" cy="53" rx="7.5" ry="10.5" fill="${gold}"/>
-              <ellipse cx="42" cy="52" rx="4.5" ry="6.5" fill="${acc}"/>
-              <ellipse cx="42" cy="51" rx="2.2" ry="3.2" fill="#07162e"/>
+          ? `<svg viewBox="0 0 90 170" width="${w}" height="${h}" style="display:block;pointer-events:none;">
+              <defs>
+                <linearGradient id="pfGold_${_svgGradSeq}" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#f3d27a"/><stop offset="50%" stop-color="#d4a234"/><stop offset="100%" stop-color="#9e6d14"/>
+                </linearGradient>
+                <linearGradient id="pfBlue_${_svgGradSeq}" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#08203e"/><stop offset="55%" stop-color="#0e5a8a"/><stop offset="100%" stop-color="#1d85b8"/>
+                </linearGradient>
+              </defs>
+              <path d="M56,164 Q44,108 46,16" fill="none" stroke="url(#pfGold_${_svgGradSeq})" stroke-width="2" stroke-linecap="round"/>
+              <!-- Outer blue & gold plumes -->
+              <path d="M46,16 C28,30 16,58 24,96 C30,118 40,136 52,154" fill="none" stroke="url(#pfBlue_${_svgGradSeq})" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M46,16 C64,30 78,58 70,98 C64,120 58,138 54,154" fill="none" stroke="#08203e" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M45,26 C22,44 10,74 28,112" fill="none" stroke="#1b75b0" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M47,26 C68,44 82,74 62,114" fill="none" stroke="#0b3b6e" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M45,38 C16,58 10,88 32,126" fill="none" stroke="url(#pfGold_${_svgGradSeq})" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M47,38 C74,58 80,88 58,128" fill="none" stroke="url(#pfGold_${_svgGradSeq})" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M45,54 C14,76 14,106 38,138" fill="none" stroke="#0e5a8a" stroke-width="2.1" stroke-linecap="round"/>
+              <path d="M47,54 C76,76 74,106 54,138" fill="none" stroke="#1b75b0" stroke-width="2.1" stroke-linecap="round"/>
+              <path d="M45,74 C18,94 22,122 44,148" fill="none" stroke="#08203e" stroke-width="1.9" stroke-linecap="round"/>
+              <path d="M47,74 C72,94 68,122 52,148" fill="none" stroke="url(#pfGold_${_svgGradSeq})" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M46,96 C26,112 30,132 48,154" fill="none" stroke="#1d85b8" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M48,96 C66,112 64,134 54,154" fill="none" stroke="#08203e" stroke-width="1.8" stroke-linecap="round"/>
+              <!-- Peacock eye -->
+              <ellipse cx="46" cy="56" rx="16" ry="22" fill="#08203e" opacity="0.92"/>
+              <ellipse cx="46" cy="55" rx="12.5" ry="17.5" fill="url(#pfGold_${_svgGradSeq})"/>
+              <ellipse cx="46" cy="54" rx="9" ry="13" fill="#0e6ba8"/>
+              <ellipse cx="46" cy="53" rx="6" ry="9" fill="#17a2b8"/>
+              <ellipse cx="46" cy="52" rx="3.4" ry="5.2" fill="#061428"/>
+              <circle cx="44.5" cy="49.5" r="1.2" fill="#ffffff" opacity="0.85"/>
             </svg>`
-          : `<svg viewBox="0 0 80 150" width="${w}" height="${h}" style="display:block;pointer-events:none;opacity:0.17;">
-              <path d="M44,146 Q38,94 42,16" fill="none" stroke="${deepNavy}" stroke-width="1.8"/>
-              <path d="M42,20 C16,38 12,76 38,118 C52,92 68,66 64,34 C60,22 50,16 42,20 Z" fill="${deepNavy}" opacity="0.45"/>
-              <ellipse cx="42" cy="54" rx="10" ry="14" fill="${deepNavy}"/>
-              <ellipse cx="42" cy="53" rx="6" ry="9" fill="#ffffff"/>
-              <ellipse cx="42" cy="52" rx="3" ry="4.5" fill="${deepNavy}"/>
+          : `<svg viewBox="0 0 90 170" width="${w}" height="${h}" style="display:block;pointer-events:none;opacity:0.16;">
+              <path d="M52,164 Q42,108 46,16" fill="none" stroke="${deepNavy}" stroke-width="2"/>
+              <path d="M46,16 C22,36 12,72 32,122 C44,102 68,72 68,38 C64,22 54,14 46,16 Z" fill="${deepNavy}" opacity="0.55"/>
+              <path d="M45,32 C18,54 14,88 34,130 M47,32 C72,54 76,88 56,130 M45,60 C20,82 22,112 42,144 M47,60 C70,82 68,112 52,144" fill="none" stroke="${deepNavy}" stroke-width="1.7" stroke-linecap="round"/>
+              <ellipse cx="46" cy="56" rx="13" ry="18" fill="${deepNavy}"/>
+              <ellipse cx="46" cy="55" rx="8.5" ry="12" fill="#ffffff"/>
+              <ellipse cx="46" cy="54" rx="4.5" ry="6.5" fill="${deepNavy}"/>
             </svg>`;
 
-        const luxRowsHtml = (maxN = 6, fontSize = 7.3) => rows.slice(0, maxN).map(([k, v]) => `
-          <div style="display:flex;align-items:flex-start;gap:4px;font-size:${fontSize}px;line-height:1.25;margin-bottom:2.1px;">
-            ${iconDot(rowIconSvg(k))}
-            <span style="min-width:44px;color:${deepNavy};font-weight:800;flex-shrink:0;">${escHtml(k)}</span>
-            <span style="color:#0f172a;font-weight:700;word-break:break-word;">: ${escHtml(v)}</span>
+        // Exact 6-row layout for P11/P12/P13 matching the 3 studio reference cards
+        const buildStudioRows = () => {
+          if (staffMode) {
+            const out = [
+              ['Name', st.name || defaultPersonName],
+              ['Desig.', st.father || 'Teacher'],
+              ['ID No.', st.roll || '-'],
+              ['Dept.', st.mother || (app.activeClass || 'Staff')],
+              ['DOB', st.dob || '-']
+            ];
+            if (st.gender) out.push(['Gender', st.gender]);
+            else if (st.mobile) out.push(['Mobile', st.mobile]);
+            else if (st.sr) out.push(['Joining', st.sr]);
+            return out;
+          }
+          const out = [
+            ['Name', st.name || defaultPersonName],
+            ['Class', app.activeClass || '-'],
+            ['Roll No.', st.roll || '-'],
+            ['Admission No.', st.sr || st.nic || '-'],
+            ['DOB', st.dob || '-']
+          ];
+          if (st.gender) out.push(['Gender', st.gender]);
+          else if (cfg.showFather && st.father) out.push(['Father', st.father]);
+          else if (cfg.showMobile && st.mobile) out.push(['Mobile', st.mobile]);
+          else if (cfg.showBlood && st.blood) out.push(['Blood', st.blood]);
+          return out;
+        };
+
+        const studioRows = buildStudioRows();
+        const luxRowsHtml = (fontSize = 7.1, dotBg = deepNavy, lblW = 54) => studioRows.slice(0, 6).map(([k, v]) => `
+          <div style="display:flex;align-items:center;gap:4px;font-size:${fontSize}px;line-height:1.22;margin-bottom:2.3px;">
+            ${iconDot(rowIconSvg(k), dotBg)}
+            <span style="min-width:${lblW}px;color:${dotBg};font-weight:800;flex-shrink:0;">${escHtml(k)}</span>
+            <span style="color:#0f172a;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">: ${escHtml(v)}</span>
           </div>`).join('');
 
-        // ==================== P11: ROYAL GOLD CURVE (Exact Luxury Front) ====================
+        const serifFont = "'Playfair Display', Georgia, 'Times New Roman', serif";
+        const scriptFont = "'Dancing Script', Georgia, cursive";
+
+        // ==================== P11: ROYAL PEACOCK GOLD (Exact 1001017039 Front) ====================
         if (tpl === 'P11') {
           const gid = `p11_${++_svgGradSeq}`;
-          return `<div class="cr80-card cr80-portrait" data-side="front" data-st-id="${escHtml(st.id)}" style="border:1.5px solid ${deepNavy};display:flex;flex-direction:column;background:#f8fafc;position:relative;overflow:hidden;">
+          const gg = `p11g_${_svgGradSeq}`;
+          const navy11 = '#08203e';
+          return `<div class="cr80-card cr80-portrait" data-side="front" data-st-id="${escHtml(st.id)}" style="border:1.2px solid ${navy11};display:flex;flex-direction:column;background:#f8fafc;position:relative;overflow:hidden;">
             ${frontBgHtml}${wmHtml}
             ${!frontBgUrl ? `<svg viewBox="0 0 216 342" width="216" height="342" style="position:absolute;inset:0;z-index:0;pointer-events:none;">
-              <defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${deepNavy}"/><stop offset="100%" stop-color="#07162e"/></linearGradient></defs>
-              <path d="M0,0 L70,0 Q34,22 0,32 Z" fill="url(#${gid})"/>
-              <path d="M0,74 Q31,100 35,156 Q37,196 0,214 Z" fill="url(#${gid})"/>
-              <path d="M0,74 Q33,100 37,156 Q39,196 0,214" fill="none" stroke="${gold}" stroke-width="2.1"/>
-              <path d="M0,312 Q64,334 138,322 Q186,315 216,319 L216,342 L0,342 Z" fill="url(#${gid})"/>
-              <path d="M0,309 Q64,331 138,319 Q186,312 216,316" fill="none" stroke="${gold}" stroke-width="2.1"/>
+              <defs>
+                <linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0a2a52"/><stop offset="100%" stop-color="#051326"/></linearGradient>
+                <linearGradient id="${gg}" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#b88420"/><stop offset="45%" stop-color="#f3d27a"/><stop offset="100%" stop-color="#c9932c"/></linearGradient>
+              </defs>
+              <!-- Top-left dark navy corner swoosh -->
+              <path d="M0,0 L76,0 Q42,20 0,34 Z" fill="url(#${gid})"/>
+              <!-- Subtle silky marble curves top-right -->
+              <path d="M126,0 Q168,26 216,14 L216,0 Z" fill="#e2e8f0" opacity="0.55"/>
+              <path d="M148,0 Q186,34 216,28 L216,0 Z" fill="#cbd5e1" opacity="0.32"/>
+              <!-- Curved left dark-navy rail with gold trim -->
+              <path d="M0,66 Q30,96 34,154 Q36,196 0,218 Z" fill="url(#${gid})"/>
+              <path d="M0,66 Q32,96 36,154 Q38,196 0,218" fill="none" stroke="url(#${gg})" stroke-width="2.2"/>
+              <!-- Bottom sweeping navy & gold wave -->
+              <path d="M0,308 Q64,335 138,320 Q186,312 216,318 L216,342 L0,342 Z" fill="url(#${gid})"/>
+              <path d="M0,304 Q64,332 138,317 Q186,309 216,315" fill="none" stroke="url(#${gg})" stroke-width="2.8"/>
             </svg>` : ''}
-            <div style="position:absolute;right:4px;top:148px;z-index:1;pointer-events:none;">${featherSvg(48, 92, 'gold')}</div>
-            <div style="position:relative;z-index:2;padding:8px 8px 3px 10px;display:flex;align-items:center;gap:6px;">
-              ${logoUrl ? `<img src="${logoUrl}" alt="Logo" style="width:${Math.max(34, Math.min(44, logoSz + 6))}px;height:${Math.max(34, Math.min(44, logoSz + 6))}px;object-fit:contain;border-radius:50%;background:#fff;border:1.5px solid ${gold};padding:1.5px;flex-shrink:0;" />` : ''}
+            <!-- Vibrant Blue & Gold Peacock Feather right -->
+            <div style="position:absolute;right:2px;top:140px;z-index:1;pointer-events:none;">${featherSvg(56, 114, 'gold')}</div>
+            <!-- Header -->
+            <div style="position:relative;z-index:2;padding:8px 8px 2px 9px;display:flex;align-items:center;gap:6px;">
+              ${logoUrl ? `<img src="${logoUrl}" alt="Logo" style="width:${Math.max(38, Math.min(46, logoSz + 8))}px;height:${Math.max(38, Math.min(46, logoSz + 8))}px;object-fit:contain;border-radius:50%;background:#fff;border:1.8px solid ${gold};padding:1.5px;flex-shrink:0;box-shadow:0 2px 5px rgba(0,0,0,0.16);" />` : ''}
               <div style="min-width:0;flex:1;text-align:left;">
-                <div style="font-size:${schoolFontPx}px;font-weight:900;color:${deepNavy};line-height:1.06;letter-spacing:-0.15px;word-break:break-word;">${escHtml(sch.name)}</div>
-                ${sch.tagline ? `<div style="font-size:6.7px;font-weight:800;color:${deepNavy};margin-top:1px;">— ${escHtml(sch.tagline)} —</div>` : ''}
-                ${sch.address ? `<div style="font-size:5.9px;font-weight:700;color:#334155;margin-top:1px;">${escHtml(sch.address)}</div>` : ''}
+                <div style="font-size:${schoolFontPx}px;font-weight:900;color:${navy11};line-height:1.05;letter-spacing:-0.15px;word-break:break-word;">${escHtml(sch.name)}</div>
+                ${sch.tagline ? `<div style="font-size:6.6px;font-weight:800;color:${navy11};margin-top:1.5px;">— ${escHtml(sch.tagline)}</div>` : ''}
+                ${sch.address ? `<div style="font-size:5.7px;font-weight:700;color:#1e293b;margin-top:1.5px;">${escHtml(sch.address)}</div>` : ''}
               </div>
             </div>
-            <div style="position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:3px 7px 3px 3px;">
-              <div style="width:28px;display:flex;flex-direction:column;align-items:center;gap:7px;color:#fff;font-size:5px;font-weight:800;letter-spacing:0.35px;text-align:center;">
+            <!-- Middle row: LEARN/GROW/EXCEL rail + Gold-Framed Photo + Script Quote -->
+            <div style="position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:4px 6px 2px 2px;">
+              <div style="width:27px;display:flex;flex-direction:column;align-items:center;gap:7px;color:#fff;font-size:4.9px;font-weight:800;letter-spacing:0.3px;text-align:center;">
                 <div style="display:flex;flex-direction:column;align-items:center;gap:1px;">${_ico.capLg}<span>LEARN</span></div>
                 <div style="display:flex;flex-direction:column;align-items:center;gap:1px;">${_ico.leaf}<span>GROW</span></div>
                 <div style="display:flex;flex-direction:column;align-items:center;gap:1px;">${_ico.star}<span>EXCEL</span></div>
               </div>
-              <div class="id-photo-box" data-st-id="${escHtml(st.id)}" title="Drag to pan · Scroll/Pinch to zoom" style="width:82px;height:94px;border-radius:10px;border:2.4px solid ${gold};box-shadow:0 4px 10px rgba(15,23,42,0.22);background:#e2e8f0;flex-shrink:0;">
+              <div class="id-photo-box" data-st-id="${escHtml(st.id)}" title="Drag to pan · Scroll/Pinch to zoom" style="width:80px;height:94px;border-radius:9px;border:2.4px solid ${gold};box-shadow:0 4px 10px rgba(8,32,62,0.22);background:#e2e8f0;flex-shrink:0;">
                 ${photoUrl ? `<img src="${photoUrl}" alt="" style="object-position:${st.photoPosX ?? 50}% ${st.photoPosY ?? 12}%;transform:scale(${st.photoZoom ?? 1});" /><div class="id-photo-hint">Drag / Pinch</div>` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:8px;color:#94a3b8;font-weight:700;">PHOTO</div>`}
               </div>
-              <div style="width:52px;text-align:center;color:${deepNavy};font-family:Georgia,serif;font-style:italic;font-weight:700;font-size:8.8px;line-height:1.12;margin-top:-18px;">
-                Small<br/>Steps<br/>Big<br/>Dreams
-                <div style="height:1.5px;background:${gold};margin:3px 6px 0;border-radius:9px;"></div>
+              <div style="width:54px;text-align:center;color:${navy11};font-family:${scriptFont};font-weight:700;font-size:11.5px;line-height:0.96;margin-top:-12px;">
+                Small<br/>Steps<br/><span style="font-size:7px;color:${navy11};">♥</span> Big <span style="font-size:7px;color:${gold};">♥</span><br/>Dreams
+                <svg viewBox="0 0 60 8" width="44" height="6" style="display:block;margin:2px auto 0;"><path d="M4,6 Q30,1 56,3" fill="none" stroke="${gold}" stroke-width="1.8" stroke-linecap="round"/></svg>
               </div>
             </div>
-            <div style="position:relative;z-index:2;margin:1px 15px 4px;background:${deepNavy};border:1.5px solid ${gold};border-radius:999px;padding:3.5px 10px;text-align:center;box-shadow:0 3px 8px rgba(15,23,42,0.18);">
-              <div style="font-size:10.2px;font-weight:900;color:#ffffff;letter-spacing:0.3px;line-height:1.1;word-break:break-word;"><span style="color:${gold};font-size:8px;margin-right:4px;">→</span>${escHtml(st.name || defaultPersonName)}<span style="color:${gold};font-size:8px;margin-left:4px;">←</span></div>
-              <div style="font-size:6.2px;font-weight:800;color:${gold};letter-spacing:0.7px;margin-top:1px;">${badgeFullTitle}${cfg.showSession && sch.session ? ' · ' + escHtml(sch.session) : ''}</div>
+            <!-- Gold-bordered Navy Name Pill -->
+            <div style="position:relative;z-index:2;margin:1px 22px 4px;background:${navy11};border:1.5px solid ${gold};border-radius:999px;padding:3px 10px;text-align:center;box-shadow:0 3px 8px rgba(8,32,62,0.2);">
+              <div style="font-size:10px;font-weight:900;color:#ffffff;letter-spacing:0.4px;line-height:1.1;word-break:break-word;"><span style="color:${gold};font-size:8px;margin-right:5px;">→</span>${escHtml(st.name || defaultPersonName)}<span style="color:${gold};font-size:8px;margin-left:5px;">←</span></div>
+              <div style="font-size:6px;font-weight:800;color:#f3d27a;letter-spacing:0.8px;margin-top:1px;">${badgeFullTitle}</div>
             </div>
-            <div style="position:relative;z-index:2;flex:1;padding:1px 11px 0;max-width:176px;">
-              ${luxRowsHtml(6, 7.2)}
+            <!-- 6 Detail Rows -->
+            <div style="position:relative;z-index:2;flex:1;padding:1px 10px 0;max-width:166px;">
+              ${luxRowsHtml(6.9, navy11, 52)}
             </div>
-            <div style="position:relative;z-index:2;padding:2px 10px 15px;display:flex;align-items:flex-end;justify-content:space-between;gap:6px;">
+            <!-- Barcode + Signature -->
+            <div style="position:relative;z-index:2;padding:1px 10px 16px;display:flex;align-items:flex-end;justify-content:space-between;gap:6px;">
               <div style="text-align:center;line-height:1;">
                 ${frontBarcodeSvg}
-                <div style="font-size:6.1px;font-weight:800;color:#0f172a;letter-spacing:0.4px;margin-top:1px;">${escHtml(bcCodeText)}</div>
+                <div style="font-size:6px;font-weight:800;color:#0f172a;letter-spacing:0.45px;margin-top:1px;">${escHtml(bcCodeText)}</div>
               </div>
-              ${signBlock}
+              ${cfg.showSign ? `<div style="text-align:center;line-height:1;">
+                ${signUrl ? `<img src="${signUrl}" alt="Sign" style="height:17px;max-width:54px;object-fit:contain;display:block;margin:0 auto;" />` : `<div style="font-family:${scriptFont};font-size:11px;color:${navy11};font-weight:700;height:14px;">${escHtml(String(st.name || '').split(' ')[0] || 'Sign')}</div>`}
+                <div style="font-size:5.8px;font-weight:800;color:${navy11};border-top:0.9px solid ${navy11};padding-top:1.5px;min-width:48px;">${signUrl ? 'Principal Sign' : 'Student Signature'}</div>
+              </div>` : ''}
             </div>
           </div>`;
         }
 
-        // ==================== P12: EXECUTIVE SPLIT WAVE (Exact Luxury Front) ====================
+        // ==================== P12: ROYAL SKY-WAVE (Exact 1001017007 Front) ====================
         if (tpl === 'P12') {
-          return `<div class="cr80-card cr80-portrait" data-side="front" data-st-id="${escHtml(st.id)}" style="border:1.5px solid ${deepNavy};display:flex;flex-direction:column;background:#ffffff;position:relative;overflow:hidden;">
+          const royal12 = '#0a3670';
+          return `<div class="cr80-card cr80-portrait" data-side="front" data-st-id="${escHtml(st.id)}" style="border:1.2px solid ${royal12};display:flex;flex-direction:column;background:#ffffff;position:relative;overflow:hidden;">
             ${frontBgHtml}${wmHtml}
             ${!frontBgUrl ? `<svg viewBox="0 0 216 342" width="216" height="342" style="position:absolute;inset:0;z-index:0;pointer-events:none;">
-              <path d="M0,0 L216,0 L216,84 Q142,96 72,94 Q30,92 0,82 Z" fill="${deepNavy}"/>
-              <path d="M0,82 Q44,102 108,95 Q166,90 216,84 L216,104 Q150,114 78,107 Q32,103 0,111 Z" fill="${acc}" opacity="0.22"/>
-              <path d="M0,264 Q64,296 142,272 Q184,258 216,244 L216,298 L0,298 Z" fill="${acc}" opacity="0.2"/>
-              <path d="M0,302 Q58,288 122,298 Q174,306 216,296 L216,342 L0,342 Z" fill="${deepNavy}"/>
-              <path d="M36,332 Q108,323 180,331" fill="none" stroke="${gold}" stroke-width="1.6" stroke-linecap="round"/>
+              <!-- Deep Royal Blue Curved Top Header -->
+              <path d="M0,0 L216,0 L216,86 Q142,99 72,96 Q30,94 0,84 Z" fill="${royal12}"/>
+              <!-- Soft Sky-Blue Translucent Upper Wave Band -->
+              <path d="M0,84 Q44,104 108,97 Q166,91 216,86 L216,108 Q152,120 78,111 Q32,106 0,115 Z" fill="#7dd3fc" opacity="0.45"/>
+              <path d="M0,92 Q64,116 144,104 Q188,98 216,102 L216,116 Q148,124 74,116 Q28,112 0,122 Z" fill="#bae6fd" opacity="0.5"/>
+              <!-- Soft Sky-Blue Translucent Lower Wave Band -->
+              <path d="M0,268 Q68,298 144,274 Q186,260 216,246 L216,302 L0,302 Z" fill="#7dd3fc" opacity="0.38"/>
+              <path d="M0,282 Q76,268 152,286 Q190,294 216,282 L216,306 L0,306 Z" fill="#38bdf8" opacity="0.22"/>
+              <!-- Deep Royal Blue Curved Bottom Footer -->
+              <path d="M0,304 Q60,290 124,299 Q174,307 216,297 L216,342 L0,342 Z" fill="${royal12}"/>
+              <!-- Curved Gold Underline under Script -->
+              <path d="M34,332 Q108,323 182,330" fill="none" stroke="#f3d27a" stroke-width="1.6" stroke-linecap="round"/>
             </svg>` : ''}
-            <div style="position:relative;z-index:2;padding:7px 8px 4px;color:#fff;">
+            <!-- Header -->
+            <div style="position:relative;z-index:2;padding:8px 8px 4px;color:#fff;">
               <div style="display:flex;align-items:center;gap:6px;">
-                ${logoUrl ? `<img src="${logoUrl}" alt="Logo" style="width:${Math.max(32, Math.min(42, logoSz + 4))}px;height:${Math.max(32, Math.min(42, logoSz + 4))}px;object-fit:contain;border-radius:50%;background:#fff;border:1.5px solid ${gold};padding:1.5px;flex-shrink:0;" />` : ''}
+                ${logoUrl ? `<img src="${logoUrl}" alt="Logo" style="width:${Math.max(36, Math.min(44, logoSz + 6))}px;height:${Math.max(36, Math.min(44, logoSz + 6))}px;object-fit:contain;border-radius:50%;background:#fff;border:1.5px solid #f3d27a;padding:1.5px;flex-shrink:0;" />` : ''}
                 <div style="min-width:0;flex:1;text-align:${logoUrl ? 'left' : 'center'};">
-                  <div style="font-size:${schoolFontPx}px;font-weight:900;line-height:1.06;word-break:break-word;">${escHtml(sch.name)}</div>
-                  ${sch.tagline ? `<div style="font-size:6.7px;font-weight:700;opacity:0.95;margin-top:1px;">${escHtml(sch.tagline)}</div>` : ''}
-                  ${sch.address ? `<div style="font-size:5.8px;opacity:0.86;margin-top:1px;">${escHtml(sch.address)}</div>` : ''}
+                  <div style="font-family:${serifFont};font-size:${schoolFontPx}px;font-weight:900;line-height:1.05;letter-spacing:0.1px;word-break:break-word;">${escHtml(sch.name)}</div>
+                  ${sch.tagline ? `<div style="font-size:6.8px;font-weight:700;opacity:0.96;margin-top:1.5px;letter-spacing:0.3px;">${escHtml(sch.tagline)}</div>` : ''}
+                  ${sch.address ? `<div style="font-size:5.7px;opacity:0.9;margin-top:1.5px;">${escHtml(sch.address)}</div>` : ''}
                 </div>
               </div>
-              <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:4px;font-size:6.3px;font-weight:800;color:${gold};letter-spacing:0.9px;">
-                <span style="flex:1;height:1px;background:${gold};opacity:0.75;"></span>
+              <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:4px;font-size:6.4px;font-weight:800;color:#f3d27a;letter-spacing:1px;">
+                <span style="flex:1;height:1px;background:#f3d27a;opacity:0.8;"></span>
                 <span>LEARN &nbsp;•&nbsp; GROW &nbsp;•&nbsp; EXCEL</span>
-                <span style="flex:1;height:1px;background:${gold};opacity:0.75;"></span>
+                <span style="flex:1;height:1px;background:#f3d27a;opacity:0.8;"></span>
               </div>
             </div>
-            <div style="position:relative;z-index:2;flex:1;padding:12px 9px 4px;display:flex;gap:8px;align-items:flex-start;">
-              <div class="id-photo-box" data-st-id="${escHtml(st.id)}" title="Drag to pan · Scroll/Pinch to zoom" style="width:76px;height:102px;border-radius:8px;border:2px solid ${deepNavy};box-shadow:0 3px 8px rgba(15,23,42,0.16);background:#e2e8f0;flex-shrink:0;margin-top:4px;">
+            <!-- Body: Left Photo + Right Pill & 6 Detail Rows -->
+            <div style="position:relative;z-index:2;flex:1;padding:14px 9px 4px;display:flex;gap:8px;align-items:flex-start;">
+              <div class="id-photo-box" data-st-id="${escHtml(st.id)}" title="Drag to pan · Scroll/Pinch to zoom" style="width:76px;height:102px;border-radius:8px;border:1.8px solid ${royal12};box-shadow:0 3px 8px rgba(10,54,112,0.16);background:#e2e8f0;flex-shrink:0;margin-top:4px;">
                 ${photoUrl ? `<img src="${photoUrl}" alt="" style="object-position:${st.photoPosX ?? 50}% ${st.photoPosY ?? 12}%;transform:scale(${st.photoZoom ?? 1});" /><div class="id-photo-hint">Drag / Pinch</div>` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:8px;color:#94a3b8;font-weight:700;">PHOTO</div>`}
               </div>
               <div style="flex:1;min-width:0;">
-                <div style="background:${deepNavy};color:#fff;font-size:7.6px;font-weight:900;letter-spacing:0.4px;text-align:center;padding:3px 6px;border-radius:6px;margin-bottom:5px;">${badgeFullTitle}</div>
-                <div style="display:flex;font-size:7.2px;line-height:1.28;margin-bottom:2px;">
-                  <span style="min-width:38px;color:${deepNavy};font-weight:800;flex-shrink:0;">Name</span>
-                  <span style="color:#0f172a;font-weight:900;word-break:break-word;">: ${escHtml(st.name || defaultPersonName)}</span>
-                </div>
-                ${rows.slice(0, 6).map(([k, v]) => `
-                  <div style="display:flex;font-size:7px;line-height:1.28;margin-bottom:1.6px;">
-                    <span style="min-width:38px;color:${deepNavy};font-weight:800;flex-shrink:0;">${escHtml(k)}</span>
-                    <span style="color:#0f172a;font-weight:700;word-break:break-word;">: ${escHtml(v)}</span>
+                <div style="background:${royal12};color:#fff;font-size:7.6px;font-weight:900;letter-spacing:0.45px;text-align:center;padding:3.5px 6px;border-radius:5px;margin-bottom:6px;">${badgeFullTitle}</div>
+                ${studioRows.slice(0, 6).map(([k, v], idx) => `
+                  <div style="display:flex;font-size:6.9px;line-height:1.3;margin-bottom:2px;">
+                    <span style="min-width:46px;color:${royal12};font-weight:800;flex-shrink:0;">${escHtml(k)}</span>
+                    <span style="color:#0f172a;font-weight:${idx === 0 ? '900' : '700'};overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">: ${escHtml(v)}</span>
                   </div>`).join('')}
               </div>
             </div>
-            <div style="position:relative;z-index:2;padding:2px 12px 7px;text-align:center;line-height:1;">
+            <!-- Centered Wide Barcode -->
+            <div style="position:relative;z-index:2;padding:2px 12px 6px;text-align:center;line-height:1;">
               ${frontBarcodeSvg}
               <div style="font-size:6.5px;font-weight:800;color:#0f172a;letter-spacing:0.6px;margin-top:2px;">${escHtml(bcCodeText)}</div>
             </div>
-            <div style="position:relative;z-index:2;padding:6px 10px 10px;text-align:center;color:#ffffff;font-family:Georgia,serif;font-style:italic;font-size:9.3px;font-weight:700;letter-spacing:0.2px;">
+            <!-- Script Footer -->
+            <div style="position:relative;z-index:2;padding:6px 10px 10px;text-align:center;color:#ffffff;font-family:${scriptFont};font-size:12.5px;font-weight:700;letter-spacing:0.3px;">
               Better Students &nbsp;•&nbsp; Brighter Future
             </div>
           </div>`;
         }
 
-        // ==================== P13: IMPERIAL RIBBON CREST (Exact Luxury Front) ====================
+        // ==================== P13: HERITAGE IVORY GOLD (Exact 1001017009 Front) ====================
         if (tpl === 'P13') {
           const gid = `p13_${++_svgGradSeq}`;
-          return `<div class="cr80-card cr80-portrait" data-side="front" data-st-id="${escHtml(st.id)}" style="border:1.5px solid ${deepNavy};display:flex;flex-direction:column;background:#fbfcfe;position:relative;overflow:hidden;">
+          const gg = `p13g_${_svgGradSeq}`;
+          const navy13 = '#0a366b';
+          return `<div class="cr80-card cr80-portrait" data-side="front" data-st-id="${escHtml(st.id)}" style="border:1.2px solid #cbd5e1;display:flex;flex-direction:column;background:#fbfcfe;position:relative;overflow:hidden;">
             ${frontBgHtml}${wmHtml}
             ${!frontBgUrl ? `<svg viewBox="0 0 216 342" width="216" height="342" style="position:absolute;inset:0;z-index:0;pointer-events:none;">
-              <defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${deepNavy}"/><stop offset="100%" stop-color="#07162e"/></linearGradient></defs>
-              <path d="M0,298 Q54,324 128,314 Q176,308 216,334 L216,342 L0,342 Z" fill="url(#${gid})"/>
-              <path d="M0,294 Q54,320 128,310 Q176,304 216,330" fill="none" stroke="${gold}" stroke-width="2.4"/>
+              <defs>
+                <linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0a366b"/><stop offset="100%" stop-color="#061d3d"/></linearGradient>
+                <linearGradient id="${gg}" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#d4a234"/><stop offset="50%" stop-color="#f3d27a"/><stop offset="100%" stop-color="#c9932c"/></linearGradient>
+              </defs>
+              <!-- Bottom sweeping navy & gold wave -->
+              <path d="M0,296 Q54,326 128,314 Q176,307 216,334 L216,342 L0,342 Z" fill="url(#${gid})"/>
+              <path d="M0,292 Q54,322 128,310 Q176,303 216,330" fill="none" stroke="url(#${gg})" stroke-width="3.2"/>
             </svg>` : ''}
-            <div style="position:absolute;left:10px;bottom:4px;z-index:1;color:#fff;opacity:0.24;pointer-events:none;">${_ico.book}</div>
+            <!-- Subtle open-book line-art bottom left -->
+            <div style="position:absolute;left:10px;bottom:4px;z-index:1;color:#fff;opacity:0.28;pointer-events:none;">${_ico.book}</div>
+            <!-- Header -->
             <div style="position:relative;z-index:2;padding:9px 9px 3px;display:flex;align-items:center;gap:6px;">
-              ${logoUrl ? `<img src="${logoUrl}" alt="Logo" style="width:${Math.max(34, Math.min(44, logoSz + 6))}px;height:${Math.max(34, Math.min(44, logoSz + 6))}px;object-fit:contain;border-radius:50%;background:#fff;border:1.5px solid ${deepNavy};padding:1.5px;flex-shrink:0;" />` : ''}
+              ${logoUrl ? `<img src="${logoUrl}" alt="Logo" style="width:${Math.max(38, Math.min(46, logoSz + 8))}px;height:${Math.max(38, Math.min(46, logoSz + 8))}px;object-fit:contain;border-radius:50%;background:#fff;border:1.5px solid ${navy13};padding:1.5px;flex-shrink:0;" />` : ''}
               <div style="min-width:0;flex:1;text-align:${logoUrl ? 'left' : 'center'};">
-                <div style="font-size:${schoolFontPx}px;font-weight:900;color:${deepNavy};line-height:1.06;word-break:break-word;">${escHtml(sch.name)}</div>
-                ${sch.tagline ? `<div style="font-size:6.7px;font-weight:800;color:${deepNavy};margin-top:1px;"><span style="color:${gold};">—</span> ${escHtml(sch.tagline)} <span style="color:${gold};">—</span></div>` : ''}
-                ${sch.address ? `<div style="font-size:5.9px;font-weight:700;color:#334155;margin-top:1px;">${escHtml(sch.address)}</div>` : ''}
+                <div style="font-family:${serifFont};font-size:${schoolFontPx}px;font-weight:900;color:${navy13};line-height:1.05;word-break:break-word;">${escHtml(sch.name)}</div>
+                ${sch.tagline ? `<div style="font-size:6.6px;font-weight:800;color:${navy13};margin-top:1.5px;display:flex;align-items:center;gap:4px;"><span style="width:10px;height:1px;background:${gold};display:inline-block;"></span><span>${escHtml(sch.tagline)}</span><span style="width:10px;height:1px;background:${gold};display:inline-block;"></span></div>` : ''}
+                ${sch.address ? `<div style="font-size:5.7px;font-weight:700;color:#1e293b;margin-top:1.5px;">${escHtml(sch.address)}</div>` : ''}
               </div>
             </div>
-            <div style="position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:6px;padding:3px 6px;">
-              <div style="width:48px;text-align:center;color:${deepNavy};font-family:Georgia,serif;font-style:italic;font-weight:700;font-size:8.4px;line-height:1.15;">
+            <!-- Middle: Left Script + Center Gold-Framed Photo + Right Feather Watermark -->
+            <div style="position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:5px;padding:3px 6px;">
+              <div style="width:52px;text-align:center;color:${navy13};font-family:${scriptFont};font-weight:700;font-size:10.8px;line-height:0.98;">
                 Better<br/>Students<br/>Brighter<br/>Future
-                <div style="height:1.5px;background:${gold};margin:3px 4px 0;border-radius:9px;"></div>
+                <svg viewBox="0 0 60 8" width="44" height="6" style="display:block;margin:2px auto 0;"><path d="M4,6 Q30,1 56,3" fill="none" stroke="${gold}" stroke-width="1.8" stroke-linecap="round"/></svg>
               </div>
-              <div class="id-photo-box" data-st-id="${escHtml(st.id)}" title="Drag to pan · Scroll/Pinch to zoom" style="width:82px;height:94px;border-radius:10px;border:2.4px solid ${gold};box-shadow:0 4px 10px rgba(15,23,42,0.18);background:#e2e8f0;flex-shrink:0;">
+              <div class="id-photo-box" data-st-id="${escHtml(st.id)}" title="Drag to pan · Scroll/Pinch to zoom" style="width:82px;height:94px;border-radius:10px;border:2.2px solid ${gold};box-shadow:0 4px 10px rgba(10,54,107,0.16);background:#e2e8f0;flex-shrink:0;">
                 ${photoUrl ? `<img src="${photoUrl}" alt="" style="object-position:${st.photoPosX ?? 50}% ${st.photoPosY ?? 12}%;transform:scale(${st.photoZoom ?? 1});" /><div class="id-photo-hint">Drag / Pinch</div>` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:8px;color:#94a3b8;font-weight:700;">PHOTO</div>`}
               </div>
-              <div style="width:46px;display:flex;justify-content:center;align-items:center;">${featherSvg(44, 86, 'watermark')}</div>
+              <div style="width:48px;display:flex;justify-content:center;align-items:center;">${featherSvg(48, 92, 'watermark')}</div>
             </div>
-            <div style="position:relative;z-index:2;margin:2px 16px 4px;background:${deepNavy};border-radius:999px;padding:3.5px 10px;text-align:center;box-shadow:0 3px 8px rgba(15,23,42,0.16);">
-              <div style="font-size:10.4px;font-weight:900;color:#ffffff;letter-spacing:0.3px;line-height:1.1;word-break:break-word;">${escHtml(st.name || defaultPersonName)}</div>
-              <div style="font-size:6.3px;font-weight:800;color:${gold};letter-spacing:0.7px;margin-top:1px;">${badgeFullTitle}${cfg.showSession && sch.session ? ' · ' + escHtml(sch.session) : ''}</div>
+            <!-- Wide Navy Name Pill -->
+            <div style="position:relative;z-index:2;margin:2px 16px 4px;background:${navy13};border-radius:999px;padding:3.5px 10px;text-align:center;box-shadow:0 3px 8px rgba(10,54,107,0.16);">
+              <div style="font-size:10.4px;font-weight:900;color:#ffffff;letter-spacing:0.4px;line-height:1.1;word-break:break-word;">${escHtml(st.name || defaultPersonName)}</div>
+              <div style="font-size:6.1px;font-weight:800;color:#f3d27a;letter-spacing:0.8px;margin-top:1px;">${badgeFullTitle}</div>
             </div>
+            <!-- 6 Detail Rows -->
             <div style="position:relative;z-index:2;flex:1;padding:1px 12px 0;">
-              ${luxRowsHtml(6, 7.2)}
+              ${luxRowsHtml(6.9, navy13, 54)}
             </div>
-            <div style="position:relative;z-index:2;padding:2px 12px 16px;display:flex;align-items:flex-end;justify-content:space-between;gap:6px;">
+            <!-- Barcode + Principal Signature -->
+            <div style="position:relative;z-index:2;padding:1px 12px 16px;display:flex;align-items:flex-end;justify-content:space-between;gap:6px;">
               <div style="text-align:center;line-height:1;">
                 ${frontBarcodeSvg}
-                <div style="font-size:6.1px;font-weight:800;color:#0f172a;letter-spacing:0.4px;margin-top:1px;">${escHtml(bcCodeText)}</div>
+                <div style="font-size:6px;font-weight:800;color:#0f172a;letter-spacing:0.45px;margin-top:1px;">${escHtml(bcCodeText)}</div>
               </div>
-              ${signBlock}
+              ${cfg.showSign ? `<div style="text-align:center;line-height:1;">
+                ${signUrl ? `<img src="${signUrl}" alt="Sign" style="height:18px;max-width:54px;object-fit:contain;display:block;margin:0 auto;" />` : `<div style="height:13px;"></div>`}
+                <div style="font-size:6.1px;font-weight:800;color:${navy13};border-top:0.9px solid ${navy13};padding-top:1.5px;min-width:46px;">Principal</div>
+              </div>` : ''}
             </div>
           </div>`;
         }
@@ -4751,137 +4854,204 @@
       const signUrl = getPhotoUrl(photoKeyAsset(sch.id, 'sign'));
       const staffMode = isStaffCardMode(cfg);
 
-      // ==================== LUXURY BACK SIDES FOR P11 / P12 / P13 ====================
+      // ==================== LUXURY BACK SIDES FOR P11 / P12 / P13 (Exact Reference Designs) ====================
       if (isPort && (tpl === 'P11' || tpl === 'P12' || tpl === 'P13')) {
         const _bIco = {
-          pin: '<svg viewBox="0 0 24 24" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 21s-6-5.5-6-10a6 6 0 1 1 12 0c0 4.5-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg>',
-          phone: '<svg viewBox="0 0 24 24" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
-          cal: '<svg viewBox="0 0 24 24" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>',
-          alert: '<svg viewBox="0 0 24 24" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>',
+          pin: '<svg viewBox="0 0 24 24" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 21s-6-5.5-6-10a6 6 0 1 1 12 0c0 4.5-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg>',
+          phone: '<svg viewBox="0 0 24 24" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
+          mail: '<svg viewBox="0 0 24 24" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
+          globe: '<svg viewBox="0 0 24 24" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
           book: '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6c3-1 7-1 10 1 3-2 7-2 10-1v13c-3-1-7-1-10 1-3-2-7-2-10-1z"/><path d="M12 7v13"/></svg>',
-          leaf: '<svg viewBox="0 0 24 24" width="9" height="9" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21V9"/><path d="M12 13c-4 0-6-3-6-6 3 0 6 2 6 6z"/><path d="M12 10c4 0 6-3 6-6-3 0-6 2-6 6z"/></svg>',
-          star: '<svg viewBox="0 0 24 24" width="9" height="9" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15 9 22 9.5 16.5 14 18 21 12 17.5 6 21 7.5 14 2 9.5 9 9"/></svg>',
-          user: '<svg viewBox="0 0 24 24" width="9" height="9" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0z"/></svg>'
+          leaf: '<svg viewBox="0 0 24 24" width="9.5" height="9.5" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 21V9"/><path d="M12 13c-4 0-6-3-6-6 3 0 6 2 6 6z"/><path d="M12 10c4 0 6-3 6-6-3 0-6 2-6 6z"/></svg>',
+          star: '<svg viewBox="0 0 24 24" width="9.5" height="9.5" fill="none" stroke="currentColor" stroke-width="2.1"><polygon points="12 2 15 9 22 9.5 16.5 14 18 21 12 17.5 6 21 7.5 14 2 9.5 9 9"/></svg>',
+          user: '<svg viewBox="0 0 24 24" width="9.5" height="9.5" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0z"/></svg>'
         };
-        const contactRow = (icoSvg, txt) => txt ? `<div style="display:flex;align-items:flex-start;gap:5px;font-size:7px;color:#0f172a;font-weight:700;line-height:1.25;margin-bottom:4px;"><span style="display:inline-flex;align-items:center;justify-content:center;width:12.5px;height:12.5px;border-radius:50%;background:${pri};color:#fff;flex-shrink:0;">${icoSvg}</span><span style="word-break:break-word;">${escHtml(txt)}</span></div>` : '';
-        const qrBox = qrSvg ? `<div style="text-align:center;flex-shrink:0;"><div style="display:inline-block;padding:3px;background:#fff;border:1.5px solid ${tpl === 'P11' ? gold : pri};border-radius:6px;">${qrSvg}</div><div style="font-size:6.1px;font-weight:800;color:${pri};margin-top:2px;">Scan for School Portal</div></div>` : '';
+        const serifFont = "'Playfair Display', Georgia, 'Times New Roman', serif";
+        const scriptFont = "'Dancing Script', Georgia, cursive";
+        const emailOrSession = sch.email || (sch.session ? 'Session: ' + sch.session : '');
+        const webOrEmergency = sch.website || (st.emergency ? 'Emergency: ' + st.emergency : '');
+        const contactRow = (icoSvg, txt, dotCol) => txt ? `<div style="display:flex;align-items:center;gap:5px;font-size:6.8px;color:#0f172a;font-weight:700;line-height:1.22;margin-bottom:4.5px;"><span style="display:inline-flex;align-items:center;justify-content:center;width:12.5px;height:12.5px;border-radius:50%;background:${dotCol};color:#fff;flex-shrink:0;">${icoSvg}</span><span style="word-break:break-word;">${escHtml(txt)}</span></div>` : '';
 
+        // P11 Back (Exact 1001017039 Back)
         if (tpl === 'P11') {
-          return `<div class="cr80-card cr80-portrait" data-side="back" data-st-id="${escHtml(st.id)}" style="border:1.5px solid ${pri};display:flex;flex-direction:column;justify-content:space-between;background:#f8fafc;position:relative;overflow:hidden;">
+          const navy11 = '#08203e';
+          const qrBox11 = qrSvg ? `<div style="text-align:center;flex-shrink:0;"><div style="display:inline-block;padding:3px;background:#fff;border:1.6px solid ${gold};border-radius:5px;">${qrSvg}</div><div style="font-size:5.8px;font-weight:800;color:${navy11};margin-top:2px;">Scan for School Portal</div></div>` : '';
+          return `<div class="cr80-card cr80-portrait" data-side="back" data-st-id="${escHtml(st.id)}" style="border:1.2px solid ${navy11};display:flex;flex-direction:column;justify-content:space-between;background:#f8fafc;position:relative;overflow:hidden;">
             ${backBgHtml}
             ${!backBgUrl ? `<svg viewBox="0 0 216 342" width="216" height="342" style="position:absolute;inset:0;z-index:0;pointer-events:none;">
-              <path d="M0,0 L216,0 L216,112 Q108,136 0,112 Z" fill="${pri}"/>
-              <path d="M0,256 Q68,236 142,250 Q186,258 216,242 L216,342 L0,342 Z" fill="${pri}"/>
-              <path d="M0,253 Q68,233 142,247 Q186,255 216,239" fill="none" stroke="${gold}" stroke-width="2.2"/>
-              <path d="M16,306 Q20,284 30,270 M20,294 Q12,288 12,282 M23,286 Q32,282 34,276 M26,278 Q18,274 18,268" fill="none" stroke="${gold}" stroke-width="1.3" stroke-linecap="round"/>
+              <defs>
+                <linearGradient id="p11b_${_svgGradSeq}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0a2a52"/><stop offset="100%" stop-color="#051326"/></linearGradient>
+                <linearGradient id="p11bg_${_svgGradSeq}" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#b88420"/><stop offset="50%" stop-color="#f3d27a"/><stop offset="100%" stop-color="#c9932c"/></linearGradient>
+              </defs>
+              <!-- Deep Navy Curved Top Header -->
+              <path d="M0,0 L216,0 L216,114 Q108,140 0,114 Z" fill="url(#p11b_${_svgGradSeq})"/>
+              <!-- Subtle architectural school building sketch in header -->
+              <g stroke="#ffffff" stroke-width="0.7" fill="none" opacity="0.11">
+                <rect x="74" y="34" width="68" height="36"/><path d="M68,34 L108,16 L148,34"/><rect x="100" y="50" width="16" height="20"/><rect x="82" y="42" width="10" height="12"/><rect x="124" y="42" width="10" height="12"/>
+              </g>
+              <!-- Deep Navy & Gold Curved Bottom Wave -->
+              <path d="M0,256 Q68,236 142,250 Q186,258 216,242 L216,342 L0,342 Z" fill="url(#p11b_${_svgGradSeq})"/>
+              <path d="M0,253 Q68,233 142,247 Q186,255 216,239" fill="none" stroke="url(#p11bg_${_svgGradSeq})" stroke-width="2.6"/>
+              <!-- Golden Leaf Twig Bottom Left -->
+              <g stroke="#e6be5c" stroke-width="1.3" fill="none" stroke-linecap="round">
+                <path d="M14,308 Q18,284 28,266"/>
+                <path d="M18,295 Q10,290 10,283 Q16,285 18,295 Z" fill="#e6be5c" opacity="0.75"/>
+                <path d="M21,286 Q30,283 32,276 Q25,278 21,286 Z" fill="#e6be5c" opacity="0.75"/>
+                <path d="M24,277 Q16,273 17,266 Q22,269 24,277 Z" fill="#e6be5c" opacity="0.75"/>
+              </g>
             </svg>` : ''}
+            <!-- Top Header -->
             <div style="position:relative;z-index:2;padding:9px 10px 6px;color:#fff;text-align:center;">
-              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:3px;">
-                ${logoUrl ? `<img src="${logoUrl}" alt="Logo" style="width:36px;height:36px;object-fit:contain;border-radius:50%;background:#fff;border:1.5px solid ${gold};padding:1.5px;" />` : '<span></span>'}
-                <div style="font-family:Georgia,serif;font-style:italic;font-size:8.2px;line-height:1.12;text-align:right;color:#f8fafc;">Education<br/>Builds<br/>Better<br/>Tomorrows<div style="height:1.2px;background:${gold};margin-top:2px;"></div></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;">
+                ${logoUrl ? `<img src="${logoUrl}" alt="Logo" style="width:38px;height:38px;object-fit:contain;border-radius:50%;background:#fff;border:1.6px solid ${gold};padding:1.5px;" />` : '<span></span>'}
+                <div style="font-family:${scriptFont};font-size:10.5px;line-height:0.96;text-align:center;color:#f8fafc;">
+                  Education<br/>Builds<br/>Better<br/>Tomorrows
+                  <svg viewBox="0 0 60 8" width="46" height="6" style="display:block;margin:1px auto 0;"><path d="M4,6 Q30,1 56,3" fill="none" stroke="#f3d27a" stroke-width="1.6" stroke-linecap="round"/></svg>
+                  <div style="font-size:6.5px;color:#f3d27a;line-height:1;">♡</div>
+                </div>
               </div>
-              <div style="font-size:9.8px;font-weight:900;line-height:1.08;word-break:break-word;">${escHtml(sch.name)}</div>
-              ${sch.tagline ? `<div style="font-size:6.7px;font-weight:700;color:${gold};margin-top:2px;">— ${escHtml(sch.tagline)} —</div>` : ''}
-              ${sch.address ? `<div style="font-size:5.9px;opacity:0.88;margin-top:1px;">${escHtml(sch.address)}</div>` : ''}
+              <div style="font-size:9.8px;font-weight:900;line-height:1.06;letter-spacing:0.2px;word-break:break-word;">${escHtml(sch.name)}</div>
+              ${sch.tagline ? `<div style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:6.6px;font-weight:700;color:#ffffff;margin-top:2px;"><span style="width:18px;height:0.9px;background:${gold};"></span><span>${escHtml(sch.tagline)}</span><span style="width:18px;height:0.9px;background:${gold};"></span></div>` : ''}
+              ${sch.address ? `<div style="font-size:5.7px;opacity:0.9;margin-top:2px;">${escHtml(sch.address)}</div>` : ''}
             </div>
-            <div style="position:relative;z-index:2;flex:1;padding:10px 10px 4px;display:flex;flex-direction:column;justify-content:space-between;">
+            <!-- White Middle -->
+            <div style="position:relative;z-index:2;flex:1;padding:12px 10px 4px;display:flex;flex-direction:column;justify-content:space-between;">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
                 <div style="flex:1;min-width:0;">
-                  ${contactRow(_bIco.pin, sch.address)}
-                  ${contactRow(_bIco.phone, sch.phone)}
-                  ${contactRow(_bIco.cal, sch.session ? 'Session: ' + sch.session : '')}
-                  ${contactRow(_bIco.alert, st.emergency ? 'Emergency: ' + st.emergency : '')}
+                  ${contactRow(_bIco.pin, sch.address, navy11)}
+                  ${contactRow(_bIco.phone, sch.phone, navy11)}
+                  ${contactRow(_bIco.mail, emailOrSession, navy11)}
+                  ${contactRow(_bIco.globe, webOrEmergency, navy11)}
                 </div>
-                ${qrBox}
+                ${qrBox11}
               </div>
-              <div style="background:rgba(30,58,138,0.1);border-radius:8px;padding:6px 8px;text-align:center;margin-top:4px;">
-                <div style="display:inline-flex;align-items:center;gap:4px;font-size:7.6px;font-weight:900;color:${pri};letter-spacing:0.3px;">${_bIco.user}<span>${staffMode ? 'STAFF DETAILS' : 'STUDENT DETAILS'}</span></div>
-                <div style="font-size:6.5px;font-weight:700;color:#334155;margin-top:2px;">— Discipline &nbsp;|&nbsp; Knowledge &nbsp;|&nbsp; Success —</div>
+              <div style="background:rgba(15,54,107,0.11);border-radius:8px;padding:6px 8px;text-align:center;margin-top:4px;">
+                <div style="display:inline-flex;align-items:center;gap:4px;font-size:7.6px;font-weight:900;color:${navy11};letter-spacing:0.35px;">${_bIco.user}<span>${staffMode ? 'STAFF DETAILS' : 'STUDENT DETAILS'}</span></div>
+                <div style="font-size:6.4px;font-weight:700;color:#1e293b;margin-top:2px;">— Discipline &nbsp;|&nbsp; Knowledge &nbsp;|&nbsp; Success —</div>
               </div>
             </div>
-            <div style="position:relative;z-index:2;padding:12px 10px 8px;text-align:center;color:#fff;">
-              <div style="font-family:Georgia,serif;font-style:italic;font-size:8.4px;line-height:1.2;">The future belongs<br/>to those who learn today</div>
-              <div style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:6.4px;font-weight:800;color:${gold};letter-spacing:0.7px;margin-top:6px;">
-                <span style="display:inline-flex;align-items:center;gap:2px;">${_bIco.book}LEARN</span><span>|</span>
-                <span style="display:inline-flex;align-items:center;gap:2px;">${_bIco.leaf}GROW</span><span>|</span>
-                <span style="display:inline-flex;align-items:center;gap:2px;">${_bIco.star}EXCEL</span>
+            <!-- Dark Navy Footer -->
+            <div style="position:relative;z-index:2;padding:14px 10px 8px;text-align:center;color:#fff;">
+              <div style="font-family:${scriptFont};font-size:11.2px;line-height:1.08;">The future belongs<br/>to those who learn today</div>
+              <div style="display:flex;align-items:center;justify-content:center;gap:5px;margin-top:2px;">
+                <span style="width:32px;height:0.9px;background:${gold};"></span>
+                <span style="font-size:6.5px;color:#f3d27a;">♡</span>
+                <span style="width:32px;height:0.9px;background:${gold};"></span>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:6.3px;font-weight:800;color:#f3d27a;letter-spacing:0.7px;margin-top:6px;">
+                <span style="display:inline-flex;align-items:center;gap:2.5px;">${_bIco.book}LEARN</span><span style="opacity:0.6;">|</span>
+                <span style="display:inline-flex;align-items:center;gap:2.5px;">${_bIco.leaf}GROW</span><span style="opacity:0.6;">|</span>
+                <span style="display:inline-flex;align-items:center;gap:2.5px;">${_bIco.star}EXCEL</span>
               </div>
             </div>
           </div>`;
         }
 
+        // P12 Back (Exact 1001017007 Back)
         if (tpl === 'P12') {
-          return `<div class="cr80-card cr80-portrait" data-side="back" data-st-id="${escHtml(st.id)}" style="border:1.5px solid ${pri};display:flex;flex-direction:column;justify-content:space-between;background:#f8fafc;position:relative;overflow:hidden;">
+          const royal12 = '#0a3670';
+          const qrBox12 = qrSvg ? `<div style="text-align:center;flex-shrink:0;"><div style="display:inline-block;padding:3px;background:#fff;border:1.2px solid #cbd5e1;border-radius:4px;">${qrSvg}</div><div style="font-size:6.2px;font-weight:800;color:${royal12};margin-top:2px;">Scan for School Portal</div></div>` : '';
+          return `<div class="cr80-card cr80-portrait" data-side="back" data-st-id="${escHtml(st.id)}" style="border:1.2px solid ${royal12};display:flex;flex-direction:column;justify-content:space-between;background:#f8fafc;position:relative;overflow:hidden;">
             ${backBgHtml}
-            <div style="position:absolute;right:-4px;top:128px;z-index:0;opacity:0.12;pointer-events:none;">
-              <svg viewBox="0 0 80 150" width="66" height="120"><path d="M44,146 Q38,94 42,16" fill="none" stroke="${pri}" stroke-width="2"/><path d="M42,20 C16,38 12,76 38,118 C52,92 68,66 64,34 C60,22 50,16 42,20 Z" fill="${pri}" opacity="0.5"/><ellipse cx="42" cy="54" rx="10" ry="14" fill="${pri}"/></svg>
+            <!-- Subtle Watermark Peacock Feather + Open Book -->
+            <div style="position:absolute;right:-4px;top:124px;z-index:0;opacity:0.13;pointer-events:none;">
+              <svg viewBox="0 0 90 170" width="72" height="134"><path d="M52,164 Q42,108 46,16" fill="none" stroke="${royal12}" stroke-width="2"/><path d="M46,16 C22,36 12,72 32,122 C44,102 68,72 68,38 C64,22 54,14 46,16 Z" fill="#38bdf8" opacity="0.55"/><ellipse cx="46" cy="56" rx="12" ry="16" fill="${royal12}" opacity="0.7"/></svg>
             </div>
-            <div style="position:relative;z-index:2;padding:9px 10px 6px;border-bottom:1.5px solid ${pri};display:flex;align-items:center;gap:6px;">
-              ${logoUrl ? `<img src="${logoUrl}" alt="Logo" style="width:36px;height:36px;object-fit:contain;border-radius:50%;background:#fff;border:1.5px solid ${gold};padding:1.5px;flex-shrink:0;" />` : ''}
+            <div style="position:absolute;left:18px;top:210px;z-index:0;opacity:0.1;color:${royal12};pointer-events:none;">
+              <svg viewBox="0 0 48 32" width="64" height="42" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4,8 C10,5 18,5 24,9 C30,5 38,5 44,8 L44,26 C38,23 30,23 24,27 C18,23 10,23 4,26 Z"/><path d="M24,9 L24,27"/></svg>
+            </div>
+            <!-- Header -->
+            <div style="position:relative;z-index:2;padding:10px 10px 7px;margin:0 10px;border-bottom:1.2px solid ${royal12};display:flex;align-items:center;gap:6px;">
+              ${logoUrl ? `<img src="${logoUrl}" alt="Logo" style="width:38px;height:38px;object-fit:contain;border-radius:50%;background:#fff;border:1.5px solid ${gold};padding:1.5px;flex-shrink:0;" />` : ''}
               <div style="min-width:0;flex:1;">
-                <div style="font-size:9.6px;font-weight:900;color:${pri};line-height:1.08;word-break:break-word;">${escHtml(sch.name)}</div>
-                ${sch.tagline ? `<div style="font-size:6.6px;font-weight:800;color:${pri};margin-top:1px;">— ${escHtml(sch.tagline)}</div>` : ''}
-                ${sch.address ? `<div style="font-size:5.8px;color:#334155;font-weight:700;margin-top:1px;">${escHtml(sch.address)}</div>` : ''}
+                <div style="font-family:${serifFont};font-size:9.8px;font-weight:900;color:${royal12};line-height:1.06;word-break:break-word;">${escHtml(sch.name)}</div>
+                ${sch.tagline ? `<div style="font-size:6.6px;font-weight:800;color:${royal12};margin-top:1.5px;">— ${escHtml(sch.tagline)}</div>` : ''}
+                ${sch.address ? `<div style="font-size:5.6px;color:#1e293b;font-weight:700;margin-top:1.5px;">${escHtml(sch.address)}</div>` : ''}
               </div>
             </div>
-            <div style="position:relative;z-index:2;flex:1;padding:8px 11px;display:flex;flex-direction:column;justify-content:space-between;">
+            <!-- Body: 4 Contact Rows + Centered QR + 3 Signatures -->
+            <div style="position:relative;z-index:2;flex:1;padding:9px 12px 6px;display:flex;flex-direction:column;justify-content:space-between;">
               <div>
-                ${contactRow(_bIco.pin, sch.address)}
-                ${contactRow(_bIco.phone, sch.phone)}
-                ${contactRow(_bIco.cal, sch.session ? 'Session: ' + sch.session : '')}
-                ${contactRow(_bIco.alert, st.emergency ? 'Emergency: ' + st.emergency : '')}
+                ${contactRow(_bIco.pin, sch.address, royal12)}
+                ${contactRow(_bIco.phone, sch.phone, royal12)}
+                ${contactRow(_bIco.mail, emailOrSession, royal12)}
+                ${contactRow(_bIco.globe, webOrEmergency, royal12)}
               </div>
-              <div style="display:flex;justify-content:center;margin:2px 0;">${qrBox}</div>
-              <div style="border-top:1px solid #cbd5e1;padding-top:5px;display:flex;justify-content:space-between;align-items:flex-end;gap:5px;text-align:center;">
-                <div style="flex:1;font-size:6px;font-weight:800;color:${pri};"><div style="height:14px;"></div><div style="border-top:1px solid #94a3b8;padding-top:1.5px;">Class Teacher</div></div>
-                <div style="flex:1;font-size:6px;font-weight:800;color:${pri};border-left:1px solid #cbd5e1;border-right:1px solid #cbd5e1;padding:0 3px;"><div style="height:14px;"></div><div style="border-top:1px solid #94a3b8;padding-top:1.5px;">Exam Incharge</div></div>
-                <div style="flex:1;font-size:6px;font-weight:800;color:${pri};">
-                  ${signUrl ? `<img src="${signUrl}" alt="Sign" style="height:15px;max-width:48px;object-fit:contain;display:block;margin:0 auto;" />` : `<div style="height:14px;"></div>`}
-                  <div style="border-top:1px solid #94a3b8;padding-top:1.5px;">Principal</div>
+              <div style="display:flex;justify-content:center;margin:2px 0;">${qrBox12}</div>
+              <div style="border-top:0.9px solid #94a3b8;padding-top:6px;display:flex;justify-content:space-between;align-items:flex-end;gap:4px;text-align:center;">
+                <div style="flex:1;font-size:5.9px;font-weight:800;color:${royal12};"><div style="height:15px;"></div><div style="padding-top:2px;">Class Teacher</div></div>
+                <div style="flex:1;font-size:5.9px;font-weight:800;color:${royal12};border-left:0.9px solid #cbd5e1;border-right:0.9px solid #cbd5e1;padding:0 3px;"><div style="height:15px;"></div><div style="padding-top:2px;">Exam Incharge</div></div>
+                <div style="flex:1;font-size:5.9px;font-weight:800;color:${royal12};">
+                  ${signUrl ? `<img src="${signUrl}" alt="Sign" style="height:15px;max-width:48px;object-fit:contain;display:block;margin:0 auto;" />` : `<div style="height:15px;"></div>`}
+                  <div style="padding-top:2px;">Principal</div>
                 </div>
               </div>
             </div>
-            <div style="position:relative;z-index:2;background:${pri};color:${gold};padding:6px 8px;text-align:center;font-size:6.7px;font-weight:800;letter-spacing:1.1px;">
-              LEARN &nbsp;•&nbsp; GROW &nbsp;•&nbsp; EXCEL
+            <!-- Solid Navy Bottom Bar -->
+            <div style="position:relative;z-index:2;background:${royal12};color:#f3d27a;padding:6px 10px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:6.5px;font-weight:800;letter-spacing:1px;">
+              <span style="flex:1;height:0.8px;background:#f3d27a;opacity:0.75;"></span>
+              <span>LEARN &nbsp;•&nbsp; GROW &nbsp;•&nbsp; EXCEL</span>
+              <span style="flex:1;height:0.8px;background:#f3d27a;opacity:0.75;"></span>
             </div>
           </div>`;
         }
 
-        // P13 Back
-        return `<div class="cr80-card cr80-portrait" data-side="back" data-st-id="${escHtml(st.id)}" style="border:1.5px solid ${pri};display:flex;flex-direction:column;justify-content:space-between;background:#fbfcfe;position:relative;overflow:hidden;">
+        // P13 Back (Exact 1001017009 Back)
+        const navy13 = '#0a366b';
+        const qrBox13 = qrSvg ? `<div style="text-align:center;flex-shrink:0;"><div style="display:inline-block;padding:3px;background:#fff;border:1.2px solid #cbd5e1;border-radius:4px;">${qrSvg}</div><div style="font-size:6px;font-weight:800;color:${navy13};margin-top:2px;">Scan for School Portal</div></div>` : '';
+        return `<div class="cr80-card cr80-portrait" data-side="back" data-st-id="${escHtml(st.id)}" style="border:1.2px solid #cbd5e1;display:flex;flex-direction:column;justify-content:space-between;background:#fbfcfe;position:relative;overflow:hidden;">
           ${backBgHtml}
           ${!backBgUrl ? `<svg viewBox="0 0 216 342" width="216" height="342" style="position:absolute;inset:0;z-index:0;pointer-events:none;">
-            <path d="M0,0 L216,0 L216,74 Q108,92 0,74 Z" fill="${pri}"/>
-            <path d="M0,36 Q24,10 58,0 L46,0 Q18,12 0,28 Z" fill="${gold}" opacity="0.9"/>
+            <defs>
+              <linearGradient id="p13b_${_svgGradSeq}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0d4282"/><stop offset="100%" stop-color="#062145"/></linearGradient>
+              <linearGradient id="p13bg_${_svgGradSeq}" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#f3d27a"/><stop offset="100%" stop-color="#c9932c"/></linearGradient>
+            </defs>
+            <!-- Deep Royal Navy Curved Top Header -->
+            <path d="M0,0 L216,0 L216,78 Q108,98 0,78 Z" fill="url(#p13b_${_svgGradSeq})"/>
+            <!-- Layered Gold Ribbon Swoosh Top-Left -->
+            <path d="M0,42 Q22,12 58,0 L46,0 Q18,12 0,30 Z" fill="url(#p13bg_${_svgGradSeq})"/>
+            <path d="M0,48 Q26,18 64,0 L58,0 Q22,14 0,42 Z" fill="#ffffff" opacity="0.22"/>
+            <!-- Subtle Leaf Branch Top-Right -->
+            <g stroke="#ffffff" stroke-width="1.2" fill="none" opacity="0.16" stroke-linecap="round">
+              <path d="M214,48 Q196,26 184,8"/>
+              <path d="M204,34 Q194,30 192,24 Q198,26 204,34 Z" fill="#ffffff"/>
+              <path d="M196,22 Q204,16 208,10 Q200,14 196,22 Z" fill="#ffffff"/>
+            </g>
           </svg>` : ''}
-          <div style="position:relative;z-index:2;padding:10px 10px 6px;color:#fff;text-align:center;">
-            <div style="font-size:10px;font-weight:900;line-height:1.08;word-break:break-word;">${escHtml(sch.name)}</div>
-            ${sch.tagline ? `<div style="font-size:6.8px;font-weight:700;opacity:0.95;margin-top:2px;">${escHtml(sch.tagline)}</div>` : ''}
-            ${sch.address ? `<div style="font-size:5.8px;color:${gold};font-weight:700;margin-top:2px;">— ${escHtml(sch.address)} —</div>` : ''}
+          <!-- Top Header -->
+          <div style="position:relative;z-index:2;padding:12px 10px 6px;color:#fff;text-align:center;">
+            <div style="font-family:${serifFont};font-size:10.4px;font-weight:900;line-height:1.06;word-break:break-word;">${escHtml(sch.name)}</div>
+            ${sch.tagline ? `<div style="font-size:6.8px;font-weight:700;opacity:0.96;margin-top:2px;letter-spacing:0.3px;">${escHtml(sch.tagline)}</div>` : ''}
+            ${sch.address ? `<div style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:5.7px;color:#ffffff;font-weight:700;margin-top:3px;"><span style="width:18px;height:0.9px;background:#f3d27a;"></span><span>${escHtml(sch.address)}</span><span style="width:18px;height:0.9px;background:#f3d27a;"></span></div>` : ''}
           </div>
-          <div style="position:relative;z-index:2;flex:1;padding:6px 10px 4px;display:flex;flex-direction:column;justify-content:space-between;">
+          <!-- Middle: Contact Rows + Centered QR & Script + Numbered Instructions -->
+          <div style="position:relative;z-index:2;flex:1;padding:8px 11px 4px;display:flex;flex-direction:column;justify-content:space-between;">
             <div>
-              ${contactRow(_bIco.pin, sch.address)}
-              ${contactRow(_bIco.phone, sch.phone)}
-              ${contactRow(_bIco.cal, sch.session ? 'Session: ' + sch.session : '')}
-              ${contactRow(_bIco.alert, st.emergency ? 'Emergency: ' + st.emergency : '')}
+              ${contactRow(_bIco.pin, sch.address, navy13)}
+              ${contactRow(_bIco.phone, sch.phone, navy13)}
+              ${contactRow(_bIco.mail, emailOrSession, navy13)}
+              ${contactRow(_bIco.globe, webOrEmergency, navy13)}
             </div>
-            <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin:2px 0;">
-              ${qrBox}
-              <div style="font-family:Georgia,serif;font-style:italic;font-weight:700;font-size:9px;color:${pri};line-height:1.15;text-align:center;">Learn<br/>Grow<br/>Excel<div style="height:1.5px;background:${gold};margin-top:2px;"></div></div>
+            <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin:2px 0;">
+              ${qrBox13}
+              <div style="font-family:${scriptFont};font-weight:700;font-size:11.5px;color:${navy13};line-height:0.98;text-align:center;">
+                Learn<br/>Grow<br/>Excel
+                <svg viewBox="0 0 60 8" width="42" height="6" style="display:block;margin:2px auto 0;"><path d="M4,6 Q30,1 56,3" fill="none" stroke="${gold}" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </div>
             </div>
-            <div style="background:rgba(30,58,138,0.09);border-radius:8px;padding:5px 7px;">
-              <div style="display:inline-block;background:${pri};color:#fff;font-size:6.2px;font-weight:800;padding:1.5px 7px;border-radius:99px;letter-spacing:0.4px;margin-bottom:3px;">IMPORTANT INSTRUCTIONS</div>
-              ${rulesLines.slice(0, 4).map((l, idx) => `<div style="display:flex;gap:4px;font-size:6.2px;line-height:1.25;color:#1e293b;margin-bottom:1.5px;"><span style="display:inline-flex;align-items:center;justify-content:center;width:10px;height:10px;border-radius:50%;background:${pri};color:#fff;font-size:5.8px;font-weight:900;flex-shrink:0;">${idx + 1}</span><span>${escHtml(l.replace(/^\d+[\.)]\s*/, ''))}</span></div>`).join('')}
+            <div style="background:rgba(10,54,107,0.1);border-radius:8px;padding:6px 8px;">
+              <div style="display:inline-block;background:${navy13};color:#fff;font-size:6px;font-weight:800;padding:1.8px 8px;border-radius:99px;letter-spacing:0.45px;margin-bottom:4px;">IMPORTANT INSTRUCTIONS</div>
+              ${rulesLines.slice(0, 4).map((l, idx) => `<div style="display:flex;align-items:flex-start;gap:4.5px;font-size:6px;line-height:1.25;color:#0f172a;font-weight:600;margin-bottom:2px;"><span style="display:inline-flex;align-items:center;justify-content:center;width:10px;height:10px;border-radius:50%;background:${navy13};color:#fff;font-size:5.6px;font-weight:900;flex-shrink:0;">${idx + 1}</span><span>${escHtml(l.replace(/^\d+[\.)]\s*/, ''))}</span></div>`).join('')}
             </div>
           </div>
-          <div style="position:relative;z-index:2;background:${pri};color:${gold};padding:4px 8px 6px;text-align:center;">
-            <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:1px;">
-              <span style="flex:1;height:0.8px;background:${gold};opacity:0.65;"></span>
+          <!-- Solid Navy Footer with Gold Open Book -->
+          <div style="position:relative;z-index:2;background:${navy13};color:#f3d27a;padding:4px 10px 6px;text-align:center;">
+            <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:1.5px;">
+              <span style="flex:1;height:0.8px;background:#f3d27a;opacity:0.75;"></span>
               ${_bIco.book}
-              <span style="flex:1;height:0.8px;background:${gold};opacity:0.65;"></span>
+              <span style="flex:1;height:0.8px;background:#f3d27a;opacity:0.75;"></span>
             </div>
-            <div style="font-size:6.4px;font-weight:800;letter-spacing:1.1px;">LEARN &nbsp;•&nbsp; GROW &nbsp;•&nbsp; EXCEL</div>
+            <div style="font-size:6.3px;font-weight:800;letter-spacing:1.1px;">LEARN &nbsp;•&nbsp; GROW &nbsp;•&nbsp; EXCEL</div>
           </div>
         </div>`;
       }
@@ -5128,6 +5298,7 @@
       document.getElementById('stMother').value = st ? (st.mother || '') : '';
       document.getElementById('stDob').value = st ? (st.dob || '') : '';
       document.getElementById('stBlood').value = st ? (st.blood || '') : '';
+      const gEl = document.getElementById('stGender'); if (gEl) gEl.value = st ? (st.gender || '') : '';
       document.getElementById('stSr').value = st ? (st.sr || '') : '';
       document.getElementById('stNic').value = st ? (st.nic || '') : '';
       document.getElementById('stMobile').value = st ? (st.mobile || '') : '';
@@ -5168,6 +5339,7 @@
       st.mother = normUpper(document.getElementById('stMother').value);
       st.dob = String(document.getElementById('stDob').value || '').trim();
       st.blood = normUpper(document.getElementById('stBlood').value);
+      st.gender = String((document.getElementById('stGender') && document.getElementById('stGender').value) || '').trim();
       st.sr = String(document.getElementById('stSr').value || '').trim();
       st.nic = normUpper(document.getElementById('stNic').value);
       st.qualification = normUpper((document.getElementById('stQual') && document.getElementById('stQual').value) || '');
@@ -6517,6 +6689,8 @@
         document.getElementById('schTagline').value = sch.tagline || '';
         document.getElementById('schAddress').value = sch.address || '';
         document.getElementById('schPhone').value = sch.phone || '';
+        const emEl = document.getElementById('schEmail'); if (emEl) emEl.value = sch.email || '';
+        const wbEl = document.getElementById('schWebsite'); if (wbEl) wbEl.value = sch.website || '';
         document.getElementById('schSession').value = sch.session || '';
         document.getElementById('schValid').value = sch.validUpto || '';
         document.getElementById('schRules').value = sch.rules || '';
@@ -8449,6 +8623,8 @@
       sch.tagline = normUpper(document.getElementById('schTagline').value);
       sch.address = normUpper(document.getElementById('schAddress').value);
       sch.phone = document.getElementById('schPhone').value.trim();
+      sch.email = String((document.getElementById('schEmail') && document.getElementById('schEmail').value) || '').trim();
+      sch.website = String((document.getElementById('schWebsite') && document.getElementById('schWebsite').value) || '').trim();
       sch.session = document.getElementById('schSession').value.trim();
       sch.validUpto = normUpper(document.getElementById('schValid').value);
       sch.rules = document.getElementById('schRules').value.trim();
