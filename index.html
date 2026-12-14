@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1e3a8a" id="metaThemeColor" />
-  <meta name="app-version" content="2026.12.14-v20.9" />
+  <meta name="app-version" content="2026.12.14-v20.11" />
   <meta name="description" content="ID Card Studio Pro — Offline-First Multi-School CR80 ID Card Maker PWA with 22 Templates, Smart Face-Fit, Duplex A4 PDF & Batch PNG ZIP Export." />
   <title>ID Card Studio Pro</title>
   <link rel="manifest" href="./manifest.json?v=13" />
@@ -1672,6 +1672,10 @@
     .cd-guide-v { position:absolute; top:0; bottom:0; width:1px; background:#ec4899; pointer-events:none; z-index:995; display:none; }
     .cd-guide-h { position:absolute; left:0; right:0; height:1px; background:#ec4899; pointer-events:none; z-index:995; display:none; }
     .cd-canvas { touch-action:none; }
+    .cd-workspace.cd-view-only { grid-template-columns: 1fr !important; }
+    .cd-workspace.cd-view-only .cd-edit-only { display: none !important; }
+    .cd-workspace.cd-view-only .cd-canvas { touch-action: pan-y; }
+    .cd-workspace.cd-view-only .cd-el { cursor: default; touch-action: pan-y; }
     .cd-el { position:absolute; box-sizing:border-box; cursor:move; touch-action:none; will-change:left,top,width,height; }
     .cd-el.cd-locked { cursor:not-allowed; }
     .cd-el.cd-selected { outline:1.8px solid #2563eb; outline-offset:1px; z-index:50; }
@@ -1745,7 +1749,7 @@
           <div class="brand-title" id="headerAppTitle">ID Card Studio Pro</div>
           <div class="brand-sub">
             <span id="headerSchoolSub">Multi-School Edition</span>
-            <span class="version-pill v8-pill" id="headerVersionPill">v20.9 Studio</span>
+            <span class="version-pill v8-pill" id="headerVersionPill">v20.11 Studio</span>
           </div>
         </div>
       </div>
@@ -2142,9 +2146,9 @@
   
     <!-- TAB 4: COREL / PHOTOSHOP VISUAL ID CARD DESIGN STUDIO (v20.7) -->
     <section id="panelStudio" class="tab-panel">
-      <div class="cd-workspace">
+      <div class="cd-workspace cd-view-only" id="cdWorkspace">
         <!-- LEFT PALETTE: ELEMENTS, DATA FIELDS, SHAPES & PRESETS -->
-        <aside class="cd-panel">
+        <aside class="cd-panel cd-edit-only">
           <div class="cd-sec-title"><span>Canvas Setup</span></div>
           <div style="display:flex;gap:5px;margin-bottom:6px;">
             <button class="btn btn-xs btn-primary" id="cdBtnSideFront" type="button" style="flex:1;">Front Side</button>
@@ -2203,10 +2207,13 @@
         <!-- CENTER STAGE: INTERACTIVE COREL/PHOTOSHOP CANVAS -->
         <div class="cd-stage-wrap">
           <div class="cd-toolbar">
-            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
-              <button class="btn btn-xs" id="cdBtnUndo" type="button" title="Undo">↩ Undo</button>
-              <button class="btn btn-xs" id="cdBtnRedo" type="button" title="Redo">↪ Redo</button>
-              <button class="btn btn-xs" id="cdBtnGrid" type="button" title="Toggle Grid">⊞ Grid</button>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-sm btn-primary" id="cdBtnToggleEdit" type="button">🔒 Enable ID Card Editing</button>
+              <button class="btn btn-xs" id="cdBtnQuickFlip" type="button" title="Flip Front / Back">🔄 Front / Back</button>
+              <button class="btn btn-xs cd-edit-only" id="cdBtnUndo" type="button" title="Undo">↩ Undo</button>
+              <button class="btn btn-xs cd-edit-only" id="cdBtnRedo" type="button" title="Redo">↪ Redo</button>
+              <button class="btn btn-xs cd-edit-only" id="cdBtnGrid" type="button" title="Toggle Grid">⊞ Grid</button>
+              <button class="btn btn-xs cd-edit-only" id="cdBtnReset" type="button" title="Reset Design to Default" style="color:var(--danger);">↺ Reset</button>
               <select id="cdZoomSelect" class="cd-mini-inp" style="width:74px;">
                 <option value="1">100%</option>
                 <option value="1.25">125%</option>
@@ -2216,7 +2223,7 @@
               <select id="cdStudentPreviewSelect" class="cd-mini-inp" style="width:140px;" title="Preview with real student"></select>
             </div>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-              <button class="btn btn-sm btn-success" id="cdBtnSaveApply" type="button">✅ Save &amp; Apply to All Cards</button>
+              <button class="btn btn-sm btn-success cd-edit-only" id="cdBtnSaveApply" type="button">✅ Save &amp; Apply to All Cards</button>
             </div>
           </div>
 
@@ -2236,7 +2243,7 @@
         </div>
 
         <!-- RIGHT INSPECTOR: FONT, SIZE, LOGO/PHOTO SIZE, COLORS & LAYERS -->
-        <aside class="cd-panel">
+        <aside class="cd-panel cd-edit-only">
           <div class="cd-sec-title">
             <span>Properties Inspector</span>
             <span id="cdSelBadge" style="font-size:10px;color:var(--primary);">No selection</span>
@@ -2657,7 +2664,7 @@
         <div class="card" style="margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
-              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.14-v20.9</span></div>
+              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.14-v20.11</span></div>
               <div style="font-size:12px;color:var(--text-muted);">Check GitHub Pages / server for newer version without losing offline data.</div>
             </div>
             <button class="btn btn-soft btn-sm" id="btnCheckUpdateLive">Check for Updates</button>
@@ -3114,7 +3121,7 @@
   <script>
     'use strict';
 
-    const APP_VERSION = (document.querySelector('meta[name="app-version"]')?.content || '2026.12.14-v20.9').trim();
+    const APP_VERSION = (document.querySelector('meta[name="app-version"]')?.content || '2026.12.14-v20.11').trim();
     const IDB_NAME = 'MultiSchoolIDCardDB';
     const IDB_VERSION = 1;
     const PHOTO_JPEG_QUALITY = 0.88;
@@ -11330,6 +11337,7 @@
 
     // ==================== COREL / PHOTOSHOP VISUAL DESIGN STUDIO ENGINE (v20.7) ====================
     const _cdState = {
+      editEnabled: false,
       side: 'front',
       orient: 'portrait',
       selectedId: null,
@@ -11592,9 +11600,16 @@
       let out = `<div class="cd-guide-v" id="cdGuideV"></div><div class="cd-guide-h" id="cdGuideH"></div>`;
       if (bgImgUrl) out += `<img src="${bgImgUrl}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;" />`;
 
+      const ws = document.getElementById('cdWorkspace');
+      if (ws) ws.classList.toggle('cd-view-only', !_cdState.editEnabled);
+      const editBtn = document.getElementById('cdBtnToggleEdit');
+      if (editBtn) {
+        editBtn.textContent = _cdState.editEnabled ? '🔓 Editing ON (Lock)' : '🔒 Enable ID Card Editing';
+        editBtn.className = _cdState.editEnabled ? 'btn btn-sm btn-warning' : 'btn btn-sm btn-primary';
+      }
       for (const el of (page.elements || [])) {
         if (el.hidden) continue;
-        const isSel = el.id === _cdState.selectedId;
+        const isSel = _cdState.editEnabled && el.id === _cdState.selectedId;
         const handles = (isSel && !el.locked)
           ? `<div class="cd-handle cd-handle-se" data-cd-resize="se"></div><div class="cd-handle cd-handle-e" data-cd-resize="e"></div><div class="cd-handle cd-handle-s" data-cd-resize="s"></div>`
           : '';
@@ -11740,6 +11755,19 @@
     }
 
     function _cdWireEvents() {
+      // Enable / Lock ID Card Editing toggle (keeps layout safe while scrolling on mobile!)
+      document.getElementById('cdBtnToggleEdit')?.addEventListener('click', () => {
+        _cdState.editEnabled = !_cdState.editEnabled;
+        if (!_cdState.editEnabled) _cdState.selectedId = null;
+        _cdRenderCanvas();
+        showToast(_cdState.editEnabled ? 'ID Card Editing Enabled — drag, resize & customize!' : 'ID Card Editing Locked (Preview Mode)', 'info');
+      });
+      document.getElementById('cdBtnQuickFlip')?.addEventListener('click', () => {
+        _cdState.side = _cdState.side === 'front' ? 'back' : 'front';
+        _cdState.selectedId = null;
+        _cdRenderCanvas();
+      });
+
       // Side & Orientation switches
       document.getElementById('cdBtnSideFront')?.addEventListener('click', () => { _cdState.side = 'front'; _cdState.selectedId = null; _cdRenderCanvas(); });
       document.getElementById('cdBtnSideBack')?.addEventListener('click', () => { _cdState.side = 'back'; _cdState.selectedId = null; _cdRenderCanvas(); });
@@ -11803,6 +11831,14 @@
         _cdRenderCanvas();
       });
       document.getElementById('cdBtnGrid')?.addEventListener('click', (e) => { _cdState.showGrid = !_cdState.showGrid; e.currentTarget.classList.toggle('btn-primary', _cdState.showGrid); _cdRenderCanvas(); });
+      document.getElementById('cdBtnReset')?.addEventListener('click', () => {
+        if (!confirm('Reset Corel Studio design back to default layout? (You can still click Undo to restore.)')) return;
+        _cdPushHistory();
+        _cdState.doc = _cdDefaultStarter('royal', _cdState.orient || 'portrait');
+        _cdState.selectedId = null;
+        _cdRenderCanvas();
+        showToast('Design reset to default! (Click Undo anytime to restore)', 'info');
+      });
       document.getElementById('cdZoomSelect')?.addEventListener('change', (e) => { _cdState.zoom = Number(e.target.value || 1.5); _cdRenderCanvas(); });
       document.getElementById('cdStudentPreviewSelect')?.addEventListener('change', (e) => { _cdState.previewStId = e.target.value; _cdRenderCanvas(); });
 
@@ -11886,6 +11922,7 @@
       };
 
       const onPtrDown = (ev) => {
+        if (!_cdState.editEnabled) return;
         if (ev.button !== undefined && ev.button !== 0 && ev.pointerType === 'mouse') return;
         const handle = ev.target.closest('[data-cd-resize]');
         const elNode = ev.target.closest('.cd-el[data-cd-id]');
