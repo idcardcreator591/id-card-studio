@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1e3a8a" id="metaThemeColor" />
-  <meta name="app-version" content="2026.12.14-v20.2" />
+  <meta name="app-version" content="2026.12.14-v20.3" />
   <meta name="description" content="ID Card Studio Pro — Offline-First Multi-School CR80 ID Card Maker PWA with 22 Templates, Smart Face-Fit, Duplex A4 PDF & Batch PNG ZIP Export." />
   <title>ID Card Studio Pro</title>
   <link rel="manifest" href="./manifest.json?v=13" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdn.sheetjs.com https://unpkg.com https://cdnjs.cloudflare.com blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://cdn.jsdelivr.net https://cdn.sheetjs.com https://unpkg.com https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com https://tessdata.projectnaptha.com data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdn.sheetjs.com https://unpkg.com https://cdnjs.cloudflare.com blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://cdn.jsdelivr.net https://cdn.sheetjs.com https://unpkg.com https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com https://tessdata.projectnaptha.com data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=13" />
   <link rel="apple-touch-icon" href="./icon-192.png?v=13" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1691,7 +1691,7 @@
           <div class="brand-title" id="headerAppTitle">ID Card Studio Pro</div>
           <div class="brand-sub">
             <span id="headerSchoolSub">Multi-School Edition</span>
-            <span class="version-pill v8-pill">v20.2 Studio</span>
+            <span class="version-pill v8-pill">v20.3 Studio</span>
           </div>
         </div>
       </div>
@@ -2403,7 +2403,7 @@
         <div class="card" style="margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
-              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.14-v20.2</span></div>
+              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.14-v20.3</span></div>
               <div style="font-size:12px;color:var(--text-muted);">Check GitHub Pages / server for newer version without losing offline data.</div>
             </div>
             <button class="btn btn-soft btn-sm" id="btnCheckUpdateLive">Check for Updates</button>
@@ -2860,7 +2860,7 @@
   <script>
     'use strict';
 
-    const APP_VERSION = '2026.12.14-v20.2';
+    const APP_VERSION = '2026.12.14-v20.3';
     const IDB_NAME = 'MultiSchoolIDCardDB';
     const IDB_VERSION = 1;
     const PHOTO_JPEG_QUALITY = 0.88;
@@ -2883,8 +2883,11 @@
       if (typeof BroadcastChannel !== 'undefined') {
         _bc = new BroadcastChannel('idcard_studio_sync_ch');
         _bc.onmessage = (e) => {
-          if (e.data && e.data.tabId !== TAB_ID && e.data.type === 'DATA_MUTATED') {
+          if (!e.data || e.data.tabId === TAB_ID) return;
+          if (e.data.type === 'DATA_MUTATED') {
             document.getElementById('multiTabBanner')?.classList.add('show');
+          } else if (e.data.type === 'PIN_LOCKED' && typeof lockAppScreen === 'function') {
+            lockAppScreen(true);
           }
         };
       }
@@ -2892,6 +2895,8 @@
     window.addEventListener('storage', (e) => {
       if (e.key === 'idcard_studio_last_write' && e.newValue && !e.newValue.startsWith(TAB_ID + ':')) {
         document.getElementById('multiTabBanner')?.classList.add('show');
+      } else if (e.key === 'idcard_pin_global_lock' && e.newValue && !e.newValue.startsWith(TAB_ID + ':')) {
+        if (typeof lockAppScreen === 'function') lockAppScreen(true);
       }
     });
     function broadcastMutation() {
@@ -5442,8 +5447,9 @@
                 photoPosY: Number(s.photoPosY ?? 12),
                 updatedAt: serverNow()
               });
-              if (s.photo && typeof s.photo === 'string' && s.photo.startsWith('data:image')) {
-                await setPhotoRecord(photoKeyStudent(sch.id, newId), s.photo);
+              const cleanPhoto = safeImgUrl(s.photo);
+              if (cleanPhoto) {
+                await setPhotoRecord(photoKeyStudent(sch.id, newId), cleanPhoto);
                 photoCount++;
               }
               totalImported++;
@@ -5475,8 +5481,9 @@
           await idbPut('schoolStudents', { schoolId: sch.id, activeClass: Object.keys(data.classes)[0] || 'Class 1', classes: data.classes, updatedAt: Date.now() });
           if (data.photos && typeof data.photos === 'object') {
             for (const [k, v] of Object.entries(data.photos)) {
-              const url = typeof v === 'string' ? v : (v && v.dataUrl);
-              if (url) await setPhotoRecord(k, url);
+              const rawUrl = typeof v === 'string' ? v : (v && v.dataUrl);
+              const cleanUrl = safeImgUrl(rawUrl);
+              if (cleanUrl) await setPhotoRecord(k, cleanUrl);
             }
           }
           await loadSchoolData(sch.id);
@@ -5565,14 +5572,28 @@
     }
 
     // ==================== EXPORTS (EXCEL, .VCF PARENT CONTACTS, FULL JSON) ====================
+    function sanitizeExcelCell(v) {
+      const s = String(v == null ? '' : v);
+      return /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
+    }
+    function sanitizeSchoolForExport(sch) {
+      const copy = Object.assign({}, sch || {});
+      delete copy.pinMeta;
+      delete copy.fbConfig;
+      delete copy.authToken;
+      delete copy.idToken;
+      delete copy.refreshToken;
+      delete copy.password;
+      return copy;
+    }
     async function exportActiveClassExcel() {
       try {
         await ensureXLSX();
         const sch = getActiveSchool();
         const rows = getActiveStudents().map((s) => ({
-          Roll: s.roll || '', Name: s.name || '', Father: s.father || '', Mother: s.mother || '',
-          DOB: s.dob || '', Blood: s.blood || '', SR: s.sr || '', NIC: s.nic || '',
-          Mobile: s.mobile || '', Emergency: s.emergency || '', Address: s.address || ''
+          Roll: sanitizeExcelCell(s.roll), Name: sanitizeExcelCell(s.name), Father: sanitizeExcelCell(s.father), Mother: sanitizeExcelCell(s.mother),
+          DOB: sanitizeExcelCell(s.dob), Blood: sanitizeExcelCell(s.blood), SR: sanitizeExcelCell(s.sr), NIC: sanitizeExcelCell(s.nic),
+          Mobile: sanitizeExcelCell(s.mobile), Emergency: sanitizeExcelCell(s.emergency), Address: sanitizeExcelCell(s.address)
         }));
         const ws = XLSX.utils.json_to_sheet(rows);
         const wb = XLSX.utils.book_new();
@@ -5626,7 +5647,7 @@
       for (const [k, rec] of app.photoCache.entries()) {
         if (k.startsWith(prefix)) photos[k] = rec;
       }
-      const payload = { version: APP_VERSION, exportedAt: new Date().toISOString(), school: sch, classes: app.studentsByClass, photos };
+      const payload = { version: APP_VERSION, exportedAt: new Date().toISOString(), school: sanitizeSchoolForExport(sch), classes: app.studentsByClass, photos };
       const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
       downloadBlob(blob, `${sch.name.replace(/[^a-z0-9]+/gi, '_')}_IDCardStudio_Backup.json`);
       try { localStorage.setItem('idcard_last_backup_ts', String(Date.now())); document.getElementById('backupReminderBanner')?.classList.remove('show'); } catch (e) {}
@@ -6658,9 +6679,22 @@
       }
     }
 
+    function isAllowedFirebaseUrl(u) {
+      try {
+        const parsed = new URL(String(u || '').trim());
+        if (parsed.protocol !== 'https:') return false;
+        const h = parsed.hostname.toLowerCase();
+        return h.endsWith('.firebasedatabase.app') || h.endsWith('.firebaseio.com');
+      } catch (e) {
+        return false;
+      }
+    }
+
     async function persistFbConfigSafe() {
+      const rawUrl = (app.fbConfig.dbUrl || '').trim().replace(/\/+$/, '');
+      const safeUrl = (!rawUrl || isAllowedFirebaseUrl(rawUrl)) ? rawUrl : '';
       const clean = {
-        dbUrl: (app.fbConfig.dbUrl || '').trim(),
+        dbUrl: safeUrl,
         authToken: (app.fbConfig.authToken || '').trim(),
         apiKey: (app.fbConfig.apiKey || '').trim(),
         email: (app.fbConfig.email || '').trim(),
@@ -6731,6 +6765,9 @@
     async function buildFbUrl(path, forceRefresh = false) {
       const base = (app.fbConfig.dbUrl || '').trim().replace(/\/+$/, '');
       if (!base) throw new Error('Enter Firebase Realtime Database URL first.');
+      if (!isAllowedFirebaseUrl(base)) {
+        throw new Error('Blocked unsafe Database URL. Must be https://*.firebasedatabase.app or https://*.firebaseio.com');
+      }
       const auth = await getFbAuthToken(forceRefresh);
       const qIdx = String(path || '').indexOf('?');
       const cleanPath = qIdx >= 0 ? path.slice(0, qIdx) : path;
@@ -6753,12 +6790,18 @@
 
     async function saveFbConfig(silent = false) {
       const prev = app.fbConfig || {};
+      const rawDbUrl = document.getElementById('fbDbUrl').value.trim().replace(/\/+$/, '');
+      if (rawDbUrl && !isAllowedFirebaseUrl(rawDbUrl)) {
+        const msg = 'Invalid Firebase URL: only https://*.firebasedatabase.app or https://*.firebaseio.com is allowed.';
+        if (!silent) showToast(msg, 'error');
+        throw new Error(msg);
+      }
       const newEmail = document.getElementById('fbEmail').value.trim();
       const newKey = document.getElementById('fbApiKey').value.trim();
       const typedPw = document.getElementById('fbPassword').value;
       const credChanged = (newEmail !== (prev.email || '') || newKey !== (prev.apiKey || ''));
       app.fbConfig = {
-        dbUrl: document.getElementById('fbDbUrl').value.trim(),
+        dbUrl: rawDbUrl,
         authToken: document.getElementById('fbAuthToken').value.trim(),
         apiKey: newKey,
         email: newEmail,
@@ -7600,14 +7643,60 @@
       showToast('Snapshot restored & school theme updated!', 'success');
     }
 
-    // ==================== PBKDF2-SHA256 PIN LOCK + 30-MIN AUTO-LOCK ====================
-    async function pbkdf2Hex(pin, saltHex) {
+    // ==================== PBKDF2-SHA256 (120K) PIN LOCK + EXPONENTIAL THROTTLE + SESSION PROOF ====================
+    const PIN_PBKDF2_ITERS = 120000;
+    const PIN_SESSION_KEY = 'idcard_pin_session_v2';
+    const PIN_SESSION_PROOF_KEY = 'idcard_pin_proof_v2';
+    const PIN_LAST_ACTIVE_KEY = 'idcard_pin_last_active_v2';
+    const PIN_NONCE_KEY = 'idcard_pin_tab_nonce_v2';
+
+    async function pbkdf2Hex(pin, saltHex, iterations = PIN_PBKDF2_ITERS) {
       const enc = new TextEncoder();
-      const keyMat = await crypto.subtle.importKey('raw', enc.encode(pin), 'PBKDF2', false, ['deriveBits']);
+      const keyMat = await crypto.subtle.importKey('raw', enc.encode(String(pin || '').trim()), 'PBKDF2', false, ['deriveBits']);
       const salt = new Uint8Array(saltHex.match(/.{2}/g).map((b) => parseInt(b, 16)));
-      const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' }, keyMat, 256);
+      const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations, hash: 'SHA-256' }, keyMat, 256);
       return Array.from(new Uint8Array(bits)).map((b) => b.toString(16).padStart(2, '0')).join('');
     }
+    function pinSafeEqual(a, b) {
+      const x = String(a == null ? '' : a), y = String(b == null ? '' : b);
+      let diff = x.length ^ y.length;
+      const n = Math.max(x.length, y.length);
+      for (let i = 0; i < n; i++) diff |= (x.charCodeAt(i) || 0) ^ (y.charCodeAt(i) || 0);
+      return diff === 0;
+    }
+    function pinFastHash(str) {
+      const s = String(str || '');
+      let h1 = 0xdeadbeef ^ s.length, h2 = 0x41c6ce57 ^ s.length;
+      for (let i = 0; i < s.length; i++) {
+        const ch = s.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return 'p2_' + (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+    }
+    function makePinThrottle(storageKey) {
+      const read = () => { try { return JSON.parse(localStorage.getItem(storageKey) || '{}') || {}; } catch (e) { return {}; } };
+      const write = (o) => { try { localStorage.setItem(storageKey, JSON.stringify(o)); } catch (e) {} };
+      return {
+        remainingMs() { return Math.max(0, (read().until || 0) - Date.now()); },
+        fail() {
+          const fails = (read().fails || 0) + 1;
+          const until = fails >= 5 ? Date.now() + Math.min(15 * 60 * 1000, 30 * 1000 * Math.pow(2, fails - 5)) : 0;
+          write({ fails, until });
+          return { fails, waitMs: Math.max(0, until - Date.now()) };
+        },
+        clear() { try { localStorage.removeItem(storageKey); } catch (e) {} }
+      };
+    }
+    function pinWaitText(ms) {
+      const sec = Math.ceil(ms / 1000);
+      return sec >= 60 ? Math.ceil(sec / 60) + ' min' : sec + ' sec';
+    }
+    const pinLoginThrottle = makePinThrottle('idcard_pin_login_throttle_v1');
+    const pinResetThrottle = makePinThrottle('idcard_pin_reset_throttle_v1');
+
     function randomHex(bytesLen) {
       const a = new Uint8Array(bytesLen);
       crypto.getRandomValues(a);
@@ -7625,28 +7714,50 @@
       return out;
     }
 
+    function _getPinTabNonce() {
+      try {
+        let n = sessionStorage.getItem(PIN_NONCE_KEY);
+        if (!n) {
+          n = randomHex(12);
+          sessionStorage.setItem(PIN_NONCE_KEY, n);
+        }
+        return n;
+      } catch (e) {
+        return 'fallback_nonce';
+      }
+    }
+    function _computePinSessionProof() {
+      const fp = String(app.pinMeta?.hash || '').slice(0, 24) + '|' + String(app.pinMeta?.salt || '').slice(0, 12);
+      return pinFastHash('unlocked|' + _getPinTabNonce() + '|' + fp);
+    }
+
     async function enableOrUpdatePin() {
       const pin = document.getElementById('newPinInput').value.trim();
       if (!/^\d{4,8}$/.test(pin)) { showToast('Enter a 4 to 8 digit numeric PIN.', 'warn'); return; }
       const salt = randomHex(16);
-      const hash = await pbkdf2Hex(pin, salt);
+      const recSalt = randomHex(16);
+      const hash = await pbkdf2Hex(pin, salt, PIN_PBKDF2_ITERS);
       const recCode = generateRecoveryCode();
-      const recHash = await pbkdf2Hex(recCode, salt);
-      app.pinMeta = { salt, hash, recHash };
+      const recHash = await pbkdf2Hex(recCode, recSalt, PIN_PBKDF2_ITERS);
+      app.pinMeta = { salt, recSalt, hash, recHash, iters: PIN_PBKDF2_ITERS };
       await idbPut('meta', { key: 'pinMeta', value: app.pinMeta });
+      pinLoginThrottle.clear();
+      pinResetThrottle.clear();
       document.getElementById('newPinInput').value = '';
       const box = document.getElementById('pinRecoveryBox');
       box.style.display = 'block';
       box.textContent = `Save your 12-char Recovery Code safely: ${recCode}`;
       _markPinSessionActive(true);
       refreshPinSettingsUi();
-      showToast('App PIN Lock enabled! Stays unlocked on refresh until Lock/Logout or 30m idle.', 'success');
+      showToast('App PIN Lock enabled (PBKDF2-120k + exponential brute-force guard).', 'success');
     }
 
     async function disablePin() {
       if (!confirm('Disable App PIN Lock?')) return;
       app.pinMeta = null;
       await idbDelete('meta', 'pinMeta');
+      pinLoginThrottle.clear();
+      pinResetThrottle.clear();
       _clearPinSession();
       document.getElementById('pinRecoveryBox').style.display = 'none';
       refreshPinSettingsUi();
@@ -7660,24 +7771,42 @@
       if (!force && (now - _lastPinPersistTs < 10000)) return;
       _lastPinPersistTs = now;
       try {
-        localStorage.setItem('idcard_pin_unlocked', '1');
-        localStorage.setItem('idcard_pin_last_active', String(now));
+        if (!app.pinMeta) return;
+        sessionStorage.setItem(PIN_SESSION_KEY, 'unlocked');
+        sessionStorage.setItem(PIN_SESSION_PROOF_KEY, _computePinSessionProof());
+        sessionStorage.setItem(PIN_LAST_ACTIVE_KEY, String(now));
+        // Clean legacy spoofable localStorage flags from pre-v20.3
+        localStorage.removeItem('idcard_pin_unlocked');
+        localStorage.removeItem('idcard_pin_last_active');
       } catch (e) {}
     }
 
     function _clearPinSession() {
       try {
-        localStorage.setItem('idcard_pin_unlocked', '0');
+        sessionStorage.removeItem(PIN_SESSION_KEY);
+        sessionStorage.removeItem(PIN_SESSION_PROOF_KEY);
+        sessionStorage.removeItem(PIN_LAST_ACTIVE_KEY);
+        localStorage.removeItem('idcard_pin_unlocked');
         localStorage.removeItem('idcard_pin_last_active');
       } catch (e) {}
     }
 
     function _isPinSessionValid() {
       try {
-        if (localStorage.getItem('idcard_pin_unlocked') !== '1') return false;
-        const last = Number(localStorage.getItem('idcard_pin_last_active') || 0);
-        if (!last) return false;
-        return (Date.now() - last) < AUTO_LOCK_MS;
+        if (!app.pinMeta) return true;
+        if (sessionStorage.getItem(PIN_SESSION_KEY) !== 'unlocked') return false;
+        const proof = sessionStorage.getItem(PIN_SESSION_PROOF_KEY) || '';
+        const expected = _computePinSessionProof();
+        if (!proof || !pinSafeEqual(proof, expected)) {
+          _clearPinSession();
+          return false;
+        }
+        const last = Number(sessionStorage.getItem(PIN_LAST_ACTIVE_KEY) || 0);
+        if (!last || (Date.now() - last) >= AUTO_LOCK_MS) {
+          _clearPinSession();
+          return false;
+        }
+        return true;
       } catch (e) {
         return false;
       }
@@ -7685,55 +7814,66 @@
 
     function refreshPinSettingsUi() {
       const enabled = !!app.pinMeta;
-      document.getElementById('pinSettingsStatus').textContent = enabled ? 'PIN Lock is ACTIVE (stays unlocked on refresh; locks on Logout or 30-min idle).' : 'PIN Lock is currently disabled.';
+      document.getElementById('pinSettingsStatus').textContent = enabled ? 'PIN Lock is ACTIVE (PBKDF2-120k, tamper-proof session, locks on Logout / tab close / 30-min idle).' : 'PIN Lock is currently disabled.';
       document.getElementById('btnLockNow').style.display = enabled ? 'inline-flex' : 'none';
       document.getElementById('btnRemovePin').style.display = enabled ? 'inline-flex' : 'none';
       const hdrLock = document.getElementById('btnHeaderLock');
       if (hdrLock) hdrLock.style.display = enabled ? 'inline-flex' : 'none';
     }
 
-    function lockAppScreen() {
+    function lockAppScreen(fromBroadcast = false) {
       if (!app.pinMeta) return;
       _clearPinSession();
       document.getElementById('unlockPinInput').value = '';
       document.getElementById('pinUnlockError').textContent = '';
       document.getElementById('pinLockScreen').classList.add('open');
+      if (!fromBroadcast) {
+        try { _bc?.postMessage({ tabId: TAB_ID, type: 'PIN_LOCKED', ts: Date.now() }); } catch (e) {}
+        try { localStorage.setItem('idcard_pin_global_lock', TAB_ID + ':' + Date.now()); } catch (e) {}
+      }
     }
 
     async function attemptUnlockApp() {
       const errEl = document.getElementById('pinUnlockError');
-      try {
-        const savedLock = Number(localStorage.getItem('idcard_pin_lock_until') || 0);
-        if (savedLock > app.pinLockUntil) app.pinLockUntil = savedLock;
-        const savedFails = Number(localStorage.getItem('idcard_pin_fail') || 0);
-        if (savedFails > app.pinFailCount) app.pinFailCount = savedFails;
-      } catch (e) {}
-      if (Date.now() < app.pinLockUntil) {
-        errEl.textContent = `Too many attempts. Wait ${Math.ceil((app.pinLockUntil - Date.now()) / 1000)}s.`;
-        return;
-      }
       const val = document.getElementById('unlockPinInput').value.trim().toUpperCase();
       if (!val || !app.pinMeta) return;
-      const h = await pbkdf2Hex(val, app.pinMeta.salt);
-      if (h === app.pinMeta.hash || h === app.pinMeta.recHash) {
-        app.pinFailCount = 0;
-        app.pinLockUntil = 0;
-        try { localStorage.removeItem('idcard_pin_fail'); localStorage.removeItem('idcard_pin_lock_until'); } catch (e) {}
+      const isRecoveryAttempt = val.includes('-') || /[A-Z]/.test(val);
+      const throttle = isRecoveryAttempt ? pinResetThrottle : pinLoginThrottle;
+      const rem = throttle.remainingMs();
+      if (rem > 0) {
+        errEl.textContent = `Too many failed attempts. Please wait ${pinWaitText(rem)}.`;
+        return;
+      }
+      const iters = Number(app.pinMeta.iters || 100000);
+      const pinHash = await pbkdf2Hex(val, app.pinMeta.salt, iters);
+      const recSalt = app.pinMeta.recSalt || app.pinMeta.salt;
+      const recHash = await pbkdf2Hex(val, recSalt, iters);
+      const okPin = pinSafeEqual(pinHash, app.pinMeta.hash);
+      const okRec = pinSafeEqual(recHash, app.pinMeta.recHash);
+      if (okPin || okRec) {
+        pinLoginThrottle.clear();
+        pinResetThrottle.clear();
+        // Auto-upgrade legacy 100k PIN hash to 120k on valid PIN login
+        if (okPin && iters < PIN_PBKDF2_ITERS) {
+          try {
+            const newSalt = randomHex(16);
+            app.pinMeta = Object.assign({}, app.pinMeta, {
+              salt: newSalt,
+              hash: await pbkdf2Hex(val, newSalt, PIN_PBKDF2_ITERS),
+              iters: PIN_PBKDF2_ITERS
+            });
+            await idbPut('meta', { key: 'pinMeta', value: app.pinMeta });
+          } catch (e) {}
+        }
         _markPinSessionActive(true);
         document.getElementById('pinLockScreen').classList.remove('open');
+        errEl.textContent = '';
       } else {
-        app.pinFailCount++;
-        if (app.pinFailCount >= 5) {
-          app.pinLockUntil = Date.now() + 60000;
-          app.pinFailCount = 0;
-          try {
-            localStorage.setItem('idcard_pin_lock_until', String(app.pinLockUntil));
-            localStorage.setItem('idcard_pin_fail', '0');
-          } catch (e) {}
-          errEl.textContent = '5 failed attempts. Locked for 60 seconds.';
+        const res = throttle.fail();
+        if (res.waitMs > 0) {
+          errEl.textContent = `Too many failed attempts (${res.fails}). Locked for ${pinWaitText(res.waitMs)}.`;
         } else {
-          try { localStorage.setItem('idcard_pin_fail', String(app.pinFailCount)); } catch (e) {}
-          errEl.textContent = `Incorrect PIN (${5 - app.pinFailCount} tries left).`;
+          errEl.textContent = `Incorrect ${isRecoveryAttempt ? 'Recovery Code' : 'PIN'} (${Math.max(1, 5 - res.fails)} tries left before lockout).`;
         }
       }
     }
@@ -7945,11 +8085,8 @@
 
       // Mobile emergency flush on background/close + persist last activity timestamp
       const _emergencyFlush = () => {
-        if (app.pinMeta && !document.getElementById('pinLockScreen').classList.contains('open')) {
-          try {
-            localStorage.setItem('idcard_pin_unlocked', '1');
-            localStorage.setItem('idcard_pin_last_active', String(app.lastActivityTs || Date.now()));
-          } catch (e) {}
+        if (app.pinMeta && !document.getElementById('pinLockScreen').classList.contains('open') && _isPinSessionValid()) {
+          _markPinSessionActive(true);
         }
         if (_autoPushTimer) {
           clearTimeout(_autoPushTimer);
@@ -7974,7 +8111,10 @@
       }, { passive: true }));
       setInterval(() => {
         if (app.pinMeta && !document.getElementById('pinLockScreen').classList.contains('open')) {
-          if (Date.now() - app.lastActivityTs >= AUTO_LOCK_MS) lockAppScreen();
+          if (!_isPinSessionValid() || (Date.now() - app.lastActivityTs >= AUTO_LOCK_MS)) {
+            lockAppScreen();
+            showToast('30 min inactivity — App auto-locked for security.', 'info');
+          }
         }
       }, 30000);
     }
@@ -8330,7 +8470,7 @@
     window.restoreCloudSnapshot = restoreCloudSnapshot;
     window.jumpToStudent = jumpToStudent;
     window.closeModal = closeModal;
-    window.__IDCARD_STUDIO__ = { app, __QR, PureZip, autoDetectPhotoFraming, handleJsonImport, exportContactsVCF };
+    window.__IDCARD_STUDIO__ = { app, __QR, PureZip, autoDetectPhotoFraming, handleJsonImport, exportContactsVCF, pinSafeEqual, makePinThrottle, isAllowedFirebaseUrl, safeImgUrl, sanitizeExcelCell, sanitizeSchoolForExport };
     (function syncStickyHeaderHeight() {
       const hdr = document.querySelector('.app-header');
       if (!hdr) return;
@@ -8428,7 +8568,7 @@
       const url = waNum
         ? `https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`
         : `https://wa.me/?text=${encodeURIComponent(msg)}`;
-      window.open(url, '_blank', 'noopener');
+      window.open(url, '_blank', 'noopener,noreferrer');
       logActivity('WhatsApp Message', waNum || 'Contact Picker');
       closeModal('modalWaPreview');
     });

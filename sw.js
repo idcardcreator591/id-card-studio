@@ -1,10 +1,12 @@
-// Multi-School ID Card Studio Pro — Offline-First Service Worker (2026.12.14-v20.2)
+// Multi-School ID Card Studio Pro — Hardened Offline-First Service Worker (2026.12.14-v20.3)
 // Independent GitHub Pages & Firebase ready (zero hardcoded school branding)
-const APP_VERSION = '2026.12.14-v20.2';
+const APP_VERSION = '2026.12.14-v20.3';
 const CACHE_PREFIX = 'idcard-studio-pwa-';
 const CACHE_NAME = `${CACHE_PREFIX}${APP_VERSION}`;
-const LIB_CACHE = 'idcard-studio-libs-v2';
-const NAV_TIMEOUT_MS = 3500;
+// Long-lived cache ONLY for verifiable CORS 200 OK CDN responses (never opaque errors)
+const LIB_CACHE = 'idcard-studio-libs-v3';
+const ASSET_TIMEOUT_MS = 6000;
+const CDN_TIMEOUT_MS = 10000;
 
 const APP_SHELL = [
   './',
@@ -24,11 +26,8 @@ const CDN_HOSTS = [
   'tessdata.projectnaptha.com'
 ];
 
-const OPAQUE_ALLOWED_HOSTS = [
-  'fonts.googleapis.com',
-  'fonts.gstatic.com',
-  'tessdata.projectnaptha.com'
-];
+// Never cache opaque cross-origin responses in long-lived LIB_CACHE
+const OPAQUE_ALLOW_HOSTS = [];
 
 const BYPASS_HOSTS = [
   'firebasedatabase.app',
@@ -55,7 +54,7 @@ function isVersionCheck(req, urlObj) {
   );
 }
 
-async function fetchWithTimeout(req, ms = 6000) {
+async function fetchWithTimeout(req, ms = ASSET_TIMEOUT_MS) {
   const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timer = ctrl ? setTimeout(() => ctrl.abort(), ms) : null;
   try {
@@ -65,18 +64,39 @@ async function fetchWithTimeout(req, ms = 6000) {
   }
 }
 
+async function fetchCdnVerified(url, fallbackReq) {
+  try {
+    return await fetchWithTimeout(new Request(url, { mode: 'cors', credentials: 'omit' }), CDN_TIMEOUT_MS);
+  } catch (_) {
+    return fetchWithTimeout(fallbackReq || new Request(url, { mode: 'no-cors' }), CDN_TIMEOUT_MS);
+  }
+}
+
+async function storeCdnSafe(url, res) {
+  if (res && res.ok && res.status === 200 && res.type === 'cors') {
+    const lib = await caches.open(LIB_CACHE);
+    await lib.put(url, res);
+  } else if (res && res.type === 'opaque' && OPAQUE_ALLOW_HOSTS.includes(new URL(url).hostname)) {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.put(url, res);
+  }
+  // Anything else (404/500/opaque) is never cached
+}
+
 self.addEventListener('install', (event) => {
   // Do NOT auto-skipWaiting so unsaved modal edits are never interrupted;
   // page activates on user click via SKIP_WAITING message.
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
       Promise.allSettled(
-        APP_SHELL.map((url) =>
-          cache.add(new Request(url, { cache: 'reload' })).catch((err) => {
+        APP_SHELL.map(async (url) => {
+          try {
+            const res = await fetchWithTimeout(new Request(url, { cache: 'reload' }), ASSET_TIMEOUT_MS);
+            if (res && res.ok && res.type !== 'opaque') await cache.put(url, res);
+          } catch (err) {
             console.warn('[SW] Precache skipped:', url, err && err.message ? err.message : err);
-            return null;
-          })
-        )
+          }
+        })
       )
     )
   );
@@ -88,7 +108,11 @@ self.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((k) => (k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME) || k === 'idcard-studio-libs-v1')
+            .filter((k) =>
+              (k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME) ||
+              k === 'idcard-studio-libs-v1' ||
+              k === 'idcard-studio-libs-v2'
+            )
             .map((k) => caches.delete(k))
         )
       )
@@ -118,34 +142,30 @@ self.addEventListener('fetch', (event) => {
 
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
-  // Always bypass Firebase & live version checks
-  if (isVersionCheck(req, url) || BYPASS_HOSTS.some((h) => url.hostname.endsWith(h))) {
+  // Always bypass Firebase Auth/RTDB & live version checks
+  if (isVersionCheck(req, url) || BYPASS_HOSTS.some((h) => url.hostname === h || url.hostname.endsWith('.' + h))) {
     return;
   }
 
-  // Persistent LIB_CACHE for CDN libraries & Google Fonts (strict 200 OK; opaque only for fonts/tessdata)
+  // Verified CORS-only LIB_CACHE for CDN libraries & Google Fonts
   if (CDN_HOSTS.some((h) => url.hostname === h || url.hostname.endsWith('.' + h))) {
-    const allowOpaque = OPAQUE_ALLOWED_HOSTS.some((h) => url.hostname === h || url.hostname.endsWith('.' + h));
     event.respondWith(
       caches.open(LIB_CACHE).then(async (cache) => {
-        const cached = await cache.match(req);
+        const cached = await cache.match(req, { ignoreVary: true });
         if (cached) return cached;
         try {
-          const res = await fetchWithTimeout(req, 8000);
-          const isCacheable = res && ((res.ok && res.status === 200) || (allowOpaque && res.type === 'opaque'));
-          if (isCacheable) {
-            cache.put(req, res.clone()).catch(() => {});
-          }
+          const res = await fetchCdnVerified(req.url, req);
+          event.waitUntil(storeCdnSafe(req.url, res.clone()).catch(() => {}));
           return res;
         } catch {
-          return cached || new Response('', { status: 504, statusText: 'Offline' });
+          return new Response('Offline CDN', { status: 503, statusText: 'Service Unavailable' });
         }
       })
     );
     return;
   }
 
-  // Same-origin app shell: instant cache-first + background revalidate with scoped GitHub Pages path support
+  // Same-origin app shell & assets: instant cache-first + background revalidate with strict type checks
   if (url.origin === self.location.origin) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {
@@ -156,12 +176,18 @@ self.addEventListener('fetch', (event) => {
         const isNav = req.mode === 'navigate' || relPath === '' || relPath === '/' || relPath === '/index.html';
         const acceptsHtml = (req.headers.get('accept') || '').includes('text/html');
         const cacheKey = isNav ? './index.html' : req;
-        const cached = (await cache.match(cacheKey, { ignoreSearch: true })) || (await cache.match(req, { ignoreSearch: true }));
+        const cached = (await cache.match(cacheKey)) || (await cache.match(cacheKey, { ignoreSearch: true }));
 
-        const networkPromise = fetchWithTimeout(req, isNav ? NAV_TIMEOUT_MS : 5000)
+        const networkPromise = fetchWithTimeout(req, ASSET_TIMEOUT_MS)
           .then((res) => {
-            if (res && res.ok && res.status === 200) {
-              cache.put(cacheKey, res.clone()).catch(() => {});
+            if (!res || res.type === 'opaqueredirect') return res;
+            if (isNav) {
+              const ct = (res.headers.get('content-type') || '').toLowerCase();
+              if (res.ok && res.status === 200 && res.type !== 'opaque' && (!ct || ct.includes('text/html'))) {
+                cache.put('./index.html', res.clone()).catch(() => {});
+              }
+            } else if (res.ok && res.status === 200 && res.type === 'basic') {
+              cache.put(req, res.clone()).catch(() => {});
             }
             return res;
           })
@@ -174,7 +200,6 @@ self.addEventListener('fetch', (event) => {
         const net = await networkPromise;
         if (net) return net;
 
-        // Only return HTML fallback for navigation / HTML requests; never for missing JS/JSON/PNG assets
         if (isNav || acceptsHtml) {
           const fallback = await cache.match('./index.html');
           return fallback || new Response(
