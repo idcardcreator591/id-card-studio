@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1e3a8a" id="metaThemeColor" />
-  <meta name="app-version" content="2026.12.14-v20.7" />
+  <meta name="app-version" content="2026.12.14-v20.8" />
   <meta name="description" content="ID Card Studio Pro — Offline-First Multi-School CR80 ID Card Maker PWA with 22 Templates, Smart Face-Fit, Duplex A4 PDF & Batch PNG ZIP Export." />
   <title>ID Card Studio Pro</title>
   <link rel="manifest" href="./manifest.json?v=13" />
@@ -1316,13 +1316,24 @@
       }
       .studio-segmented {
         width: 100%;
-        justify-content: space-between;
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 5px;
+      }
+      .studio-segmented .tab-slider {
+        display: none !important;
       }
       .studio-segmented .tab-btn {
-        flex: 1;
+        width: 100%;
         justify-content: center;
-        padding: 9px 10px !important;
-        font-size: 13px;
+        padding: 9px 8px !important;
+        font-size: 12.5px;
+        white-space: nowrap;
+      }
+      .studio-segmented .tab-btn.active {
+        background: linear-gradient(135deg, var(--primary) 0%, #0284c7 100%) !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 12px -2px rgba(30, 58, 138, 0.45);
       }
       .studio-class-pill {
         width: 100%;
@@ -1731,7 +1742,7 @@
           <div class="brand-title" id="headerAppTitle">ID Card Studio Pro</div>
           <div class="brand-sub">
             <span id="headerSchoolSub">Multi-School Edition</span>
-            <span class="version-pill v8-pill" id="headerVersionPill">v20.7 Studio</span>
+            <span class="version-pill v8-pill" id="headerVersionPill">v20.8 Studio</span>
           </div>
         </div>
       </div>
@@ -2643,7 +2654,7 @@
         <div class="card" style="margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
-              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.14-v20.7</span></div>
+              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.14-v20.8</span></div>
               <div style="font-size:12px;color:var(--text-muted);">Check GitHub Pages / server for newer version without losing offline data.</div>
             </div>
             <button class="btn btn-soft btn-sm" id="btnCheckUpdateLive">Check for Updates</button>
@@ -3100,7 +3111,7 @@
   <script>
     'use strict';
 
-    const APP_VERSION = (document.querySelector('meta[name="app-version"]')?.content || '2026.12.14-v20.7').trim();
+    const APP_VERSION = (document.querySelector('meta[name="app-version"]')?.content || '2026.12.14-v20.8').trim();
     const IDB_NAME = 'MultiSchoolIDCardDB';
     const IDB_VERSION = 1;
     const PHOTO_JPEG_QUALITY = 0.88;
