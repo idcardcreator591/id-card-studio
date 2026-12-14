@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1e3a8a" id="metaThemeColor" />
-  <meta name="app-version" content="2026.12.14-v20.6" />
+  <meta name="app-version" content="2026.12.14-v20.7" />
   <meta name="description" content="ID Card Studio Pro — Offline-First Multi-School CR80 ID Card Maker PWA with 22 Templates, Smart Face-Fit, Duplex A4 PDF & Batch PNG ZIP Export." />
   <title>ID Card Studio Pro</title>
   <link rel="manifest" href="./manifest.json?v=13" />
@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="./icon-192.png?v=13" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Dancing+Script:wght@600;700&family=Great+Vibes&family=Inter:wght@400;500;600;700;800;900&family=Lora:ital,wght@0,600;0,700;1,600&family=Montserrat:wght@500;700;800;900&family=Oswald:wght@500;600;700&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Poppins:wght@500;600;700;800&family=Roboto+Slab:wght@600;700;800&display=swap" rel="stylesheet" />
 
   <style>
     :root {
@@ -1641,6 +1641,46 @@
     body.dark-mode tr.allstu-lowconf { background: rgba(120, 53, 15, 0.35) !important; }
     body.dark-mode .allstu-check-badge { background: #78350f; color: #fde68a; }
 
+
+    /* ==================== COREL / PHOTOSHOP DESIGN STUDIO TAB (v20.7) ==================== */
+    .cd-workspace { display:grid; grid-template-columns: 245px minmax(280px, 1fr) 280px; gap:12px; align-items:start; }
+    @media (max-width: 1080px) { .cd-workspace { grid-template-columns: 1fr; } }
+    .cd-panel { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:11px; box-shadow:0 4px 14px rgba(15,23,42,0.05); }
+    .cd-sec-title { font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.5px; color:var(--text-muted); margin:10px 0 6px; display:flex; align-items:center; justify-content:space-between; }
+    .cd-sec-title:first-child { margin-top:0; }
+    .cd-chip-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:5px; }
+    .cd-chip { border:1px solid var(--border); background:var(--bg); color:var(--text); border-radius:8px; padding:6px 7px; font-size:11px; font-weight:700; cursor:pointer; text-align:left; transition:all .14s; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .cd-chip:hover { border-color:var(--primary); background:var(--primary-light); color:var(--primary); }
+    .cd-stage-wrap { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:10px; box-shadow:0 4px 14px rgba(15,23,42,0.05); display:flex; flex-direction:column; gap:10px; }
+    .cd-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; padding-bottom:8px; border-bottom:1px solid var(--border); }
+    .cd-canvas-viewport { position:relative; min-height:460px; background:radial-gradient(#cbd5e1 1px, transparent 1px); background-size:14px 14px; background-color:#f1f5f9; border-radius:12px; overflow:auto; display:flex; align-items:center; justify-content:center; padding:26px 16px; touch-action:pan-x pan-y; }
+    body.dark-mode .cd-canvas-viewport { background-color:#0f172a; background-image:radial-gradient(#334155 1px, transparent 1px); }
+    .cd-stage-scaler { transform-origin:center center; transition:transform 0.12s ease; display:inline-block; }
+    .cd-canvas { position:relative; overflow:hidden; background:#ffffff; border-radius:10px; box-shadow:0 12px 32px rgba(15,23,42,0.22); user-select:none; -webkit-user-select:none; }
+    .cd-canvas.show-grid::after { content:''; position:absolute; inset:0; background-image:linear-gradient(to right, rgba(37,99,235,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(37,99,235,0.12) 1px, transparent 1px); background-size:12px 12px; pointer-events:none; z-index:990; }
+    .cd-guide-v { position:absolute; top:0; bottom:0; width:1px; background:#ec4899; pointer-events:none; z-index:995; display:none; }
+    .cd-guide-h { position:absolute; left:0; right:0; height:1px; background:#ec4899; pointer-events:none; z-index:995; display:none; }
+    .cd-el { position:absolute; box-sizing:border-box; cursor:move; touch-action:none; }
+    .cd-el.cd-locked { cursor:not-allowed; }
+    .cd-el.cd-selected { outline:1.5px solid #2563eb; outline-offset:1px; }
+    .cd-handle { position:absolute; width:11px; height:11px; background:#ffffff; border:2px solid #2563eb; border-radius:50%; z-index:20; box-shadow:0 1px 4px rgba(0,0,0,0.3); }
+    .cd-handle-se { right:-6px; bottom:-6px; cursor:nwse-resize; }
+    .cd-handle-e { right:-6px; top:50%; transform:translateY(-50%); cursor:ew-resize; width:8px; height:14px; border-radius:4px; }
+    .cd-handle-s { bottom:-6px; left:50%; transform:translateX(-50%); cursor:ns-resize; width:14px; height:8px; border-radius:4px; }
+    .cd-prop-row { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px; margin-bottom:7px; }
+    .cd-prop-row-4 { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:4px; margin-bottom:7px; }
+    .cd-mini-lbl { font-size:10px; font-weight:700; color:var(--text-muted); display:block; margin-bottom:2px; }
+    .cd-mini-inp { width:100%; height:28px; padding:2px 6px; font-size:11.5px; font-weight:700; border:1px solid var(--border); border-radius:7px; background:var(--bg); color:var(--text); }
+    .cd-color-inp { width:100%; height:28px; padding:1px 2px; border:1px solid var(--border); border-radius:7px; background:var(--bg); cursor:pointer; }
+    .cd-layer-list { max-height:210px; overflow-y:auto; display:flex; flex-direction:column; gap:4px; }
+    .cd-layer-item { display:flex; align-items:center; justify-content:space-between; gap:4px; padding:5px 7px; border:1px solid var(--border); border-radius:8px; font-size:11px; font-weight:700; cursor:pointer; background:var(--bg); }
+    .cd-layer-item.active { border-color:var(--primary); background:var(--primary-light); color:var(--primary); }
+    .cd-layer-btns { display:flex; gap:2px; flex-shrink:0; }
+    .cd-icon-btn { border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:5px; width:22px; height:22px; font-size:10.5px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; padding:0; }
+    .cd-icon-btn:hover { border-color:var(--primary); color:var(--primary); }
+    .cd-icon-btn.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+    .cd-nudge-pad { display:flex; align-items:center; justify-content:center; gap:4px; margin-bottom:7px; }
+
   </style>
 </head>
 <body>
@@ -1691,7 +1731,7 @@
           <div class="brand-title" id="headerAppTitle">ID Card Studio Pro</div>
           <div class="brand-sub">
             <span id="headerSchoolSub">Multi-School Edition</span>
-            <span class="version-pill v8-pill" id="headerVersionPill">v20.6 Studio</span>
+            <span class="version-pill v8-pill" id="headerVersionPill">v20.7 Studio</span>
           </div>
         </div>
       </div>
@@ -1744,6 +1784,10 @@
         <button class="tab-btn" data-tab="print" id="tabBtnPrint">
           <span class="tab-ico"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></span>
           <span>Print &amp; Export</span>
+        </button>
+        <button class="tab-btn" data-tab="studio" id="tabBtnStudio">
+          <span class="tab-ico"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg></span>
+          <span>Corel Studio</span>
         </button>
       </div>
       <div class="class-bar studio-class-pill">
@@ -2081,6 +2125,199 @@
         </div>
       </div>
     </section>
+  
+    <!-- TAB 4: COREL / PHOTOSHOP VISUAL ID CARD DESIGN STUDIO (v20.7) -->
+    <section id="panelStudio" class="tab-panel">
+      <div class="cd-workspace">
+        <!-- LEFT PALETTE: ELEMENTS, DATA FIELDS, SHAPES & PRESETS -->
+        <aside class="cd-panel">
+          <div class="cd-sec-title"><span>Canvas Setup</span></div>
+          <div style="display:flex;gap:5px;margin-bottom:6px;">
+            <button class="btn btn-xs btn-primary" id="cdBtnSideFront" type="button" style="flex:1;">Front Side</button>
+            <button class="btn btn-xs" id="cdBtnSideBack" type="button" style="flex:1;">Back Side</button>
+          </div>
+          <div style="display:flex;gap:5px;margin-bottom:8px;">
+            <button class="btn btn-xs btn-soft" id="cdBtnPort" type="button" style="flex:1;">Portrait</button>
+            <button class="btn btn-xs" id="cdBtnLand" type="button" style="flex:1;">Landscape</button>
+          </div>
+          <div class="cd-prop-row">
+            <div><label class="cd-mini-lbl">Card BG Color</label><input type="color" id="cdCanvasBg" class="cd-color-inp" value="#ffffff" /></div>
+            <div><label class="cd-mini-lbl">BG Image</label><label class="btn btn-xs btn-soft" style="width:100%;height:28px;justify-content:center;cursor:pointer;">Upload BG<input type="file" id="cdCanvasBgFile" accept="image/*" style="display:none;" /></label></div>
+          </div>
+          <button class="btn btn-xs" id="cdClearCanvasBgImg" type="button" style="width:100%;margin-bottom:6px;display:none;">Remove BG Image</button>
+
+          <div class="cd-sec-title"><span>Live Data Fields (Auto-Fill)</span></div>
+          <div class="cd-chip-grid" id="cdAddDataPalette">
+            <button class="cd-chip" type="button" data-cd-add="photo">🖼️ Student Photo</button>
+            <button class="cd-chip" type="button" data-cd-add="logo">🏫 School Logo</button>
+            <button class="cd-chip" type="button" data-cd-add="school_name">🏛️ School Name</button>
+            <button class="cd-chip" type="button" data-cd-add="tagline">✨ Tagline</button>
+            <button class="cd-chip" type="button" data-cd-add="st_name">👤 Student Name</button>
+            <button class="cd-chip" type="button" data-cd-add="st_class">🎓 Class</button>
+            <button class="cd-chip" type="button" data-cd-add="st_roll">#️⃣ Roll No.</button>
+            <button class="cd-chip" type="button" data-cd-add="st_sr">🆔 Admission/SR</button>
+            <button class="cd-chip" type="button" data-cd-add="st_dob">📅 DOB</button>
+            <button class="cd-chip" type="button" data-cd-add="st_father">👨‍👧 Father Name</button>
+            <button class="cd-chip" type="button" data-cd-add="st_gender">⚧ Gender</button>
+            <button class="cd-chip" type="button" data-cd-add="st_mobile">📞 Mobile</button>
+            <button class="cd-chip" type="button" data-cd-add="barcode">║█║ Barcode</button>
+            <button class="cd-chip" type="button" data-cd-add="qr">🏁 QR Code</button>
+            <button class="cd-chip" type="button" data-cd-add="sign">✍️ Principal Sign</button>
+            <button class="cd-chip" type="button" data-cd-add="sch_contact">📍 School Info</button>
+          </div>
+
+          <div class="cd-sec-title"><span>Shapes, Text &amp; Graphics</span></div>
+          <div class="cd-chip-grid" id="cdAddShapePalette">
+            <button class="cd-chip" type="button" data-cd-add="text">T+ Custom Text</button>
+            <button class="cd-chip" type="button" data-cd-add="rect">▭ Box / Pill</button>
+            <button class="cd-chip" type="button" data-cd-add="circle">◯ Circle</button>
+            <button class="cd-chip" type="button" data-cd-add="line">― Divider Line</button>
+            <button class="cd-chip" type="button" data-cd-add="wave_top">🌊 Top Wave</button>
+            <button class="cd-chip" type="button" data-cd-add="wave_bot">🌊 Bottom Wave</button>
+            <button class="cd-chip" type="button" data-cd-add="curve_left">🌙 Left Curve</button>
+            <label class="cd-chip" style="cursor:pointer;">📎 Add PNG/Art<input type="file" id="cdAddImageFile" accept="image/*" style="display:none;" /></label>
+          </div>
+
+          <div class="cd-sec-title"><span>Starter Layouts</span></div>
+          <div style="display:flex;flex-direction:column;gap:5px;">
+            <button class="btn btn-xs btn-soft" id="cdPresetRoyal" type="button" style="justify-content:flex-start;">👑 Load Royal Navy &amp; Gold Starter</button>
+            <button class="btn btn-xs btn-soft" id="cdPresetClassic" type="button" style="justify-content:flex-start;">📘 Load Classic Academy Starter</button>
+            <button class="btn btn-xs" id="cdPresetBlank" type="button" style="justify-content:flex-start;">⬜ Clear to Blank Canvas</button>
+          </div>
+        </aside>
+
+        <!-- CENTER STAGE: INTERACTIVE COREL/PHOTOSHOP CANVAS -->
+        <div class="cd-stage-wrap">
+          <div class="cd-toolbar">
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+              <button class="btn btn-xs" id="cdBtnUndo" type="button" title="Undo">↩ Undo</button>
+              <button class="btn btn-xs" id="cdBtnRedo" type="button" title="Redo">↪ Redo</button>
+              <button class="btn btn-xs" id="cdBtnGrid" type="button" title="Toggle Grid">⊞ Grid</button>
+              <select id="cdZoomSelect" class="cd-mini-inp" style="width:74px;">
+                <option value="1">100%</option>
+                <option value="1.25">125%</option>
+                <option value="1.5" selected>150%</option>
+                <option value="2">200%</option>
+              </select>
+              <select id="cdStudentPreviewSelect" class="cd-mini-inp" style="width:140px;" title="Preview with real student"></select>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-sm btn-success" id="cdBtnSaveApply" type="button">✅ Save &amp; Apply to All Cards</button>
+            </div>
+          </div>
+
+          <div class="cd-canvas-viewport" id="cdViewport">
+            <div class="cd-stage-scaler" id="cdStageScaler">
+              <div class="cd-canvas" id="cdCanvas" style="width:216px;height:342px;">
+                <div class="cd-guide-v" id="cdGuideV"></div>
+                <div class="cd-guide-h" id="cdGuideH"></div>
+              </div>
+            </div>
+          </div>
+
+          <div style="font-size:11.5px;color:var(--text-muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+            <span>💡 <strong>Drag</strong> to move · <strong>Drag blue dots</strong> to resize Logo/Photo/Text · <strong>Arrow keys</strong> for 1px nudge</span>
+            <span id="cdCanvasStatus" style="font-weight:700;color:var(--primary);">Front · 216 × 342 px (CR80)</span>
+          </div>
+        </div>
+
+        <!-- RIGHT INSPECTOR: FONT, SIZE, LOGO/PHOTO SIZE, COLORS & LAYERS -->
+        <aside class="cd-panel">
+          <div class="cd-sec-title">
+            <span>Properties Inspector</span>
+            <span id="cdSelBadge" style="font-size:10px;color:var(--primary);">No selection</span>
+          </div>
+
+          <div id="cdNoSelHint" style="font-size:11.5px;color:var(--text-muted);padding:12px 6px;text-align:center;border:1px dashed var(--border);border-radius:10px;margin-bottom:10px;">
+            Click/tap any element on the card to adjust its <strong>Font, Font Size, Logo Size, Photo Size, Color, Border, Rotation</strong> or Position.
+          </div>
+
+          <div id="cdPropsForm" style="display:none;">
+            <!-- Position, Size & Fine Nudge -->
+            <div class="cd-prop-row-4">
+              <div><label class="cd-mini-lbl">X</label><input type="number" id="cdPropX" class="cd-mini-inp" /></div>
+              <div><label class="cd-mini-lbl">Y</label><input type="number" id="cdPropY" class="cd-mini-inp" /></div>
+              <div><label class="cd-mini-lbl">W</label><input type="number" id="cdPropW" class="cd-mini-inp" min="8" /></div>
+              <div><label class="cd-mini-lbl">H</label><input type="number" id="cdPropH" class="cd-mini-inp" min="6" /></div>
+            </div>
+            <div class="cd-nudge-pad">
+              <button class="cd-icon-btn" type="button" data-cd-nudge="-1,0" title="Left 1px">◀</button>
+              <button class="cd-icon-btn" type="button" data-cd-nudge="0,-1" title="Up 1px">▲</button>
+              <button class="cd-icon-btn" type="button" data-cd-nudge="0,1" title="Down 1px">▼</button>
+              <button class="cd-icon-btn" type="button" data-cd-nudge="1,0" title="Right 1px">▶</button>
+              <button class="btn btn-xs" type="button" id="cdAlignCenterH" title="Center Horizontally">Center H</button>
+              <button class="btn btn-xs" type="button" id="cdAlignCenterV" title="Center Vertically">Center V</button>
+            </div>
+            <div class="cd-prop-row">
+              <div><label class="cd-mini-lbl">Rotate (°)</label><input type="number" id="cdPropRot" class="cd-mini-inp" min="-180" max="180" /></div>
+              <div><label class="cd-mini-lbl">Opacity (%)</label><input type="number" id="cdPropOp" class="cd-mini-inp" min="5" max="100" /></div>
+            </div>
+
+            <!-- Text & Typography Controls -->
+            <div id="cdTextPropsWrap">
+              <div style="margin-bottom:6px;">
+                <label class="cd-mini-lbl">Text / Template ({{name}}, {{class}}, {{roll}}, {{sr}}, {{dob}}, {{father}}, {{gender}}, {{mobile}})</label>
+                <input type="text" id="cdPropText" class="cd-mini-inp" />
+              </div>
+              <div style="margin-bottom:6px;">
+                <label class="cd-mini-lbl">Font Family (12+ Studio Fonts)</label>
+                <select id="cdPropFont" class="cd-mini-inp">
+                  <option value="'Inter', sans-serif">Inter (Clean Sans)</option>
+                  <option value="'Plus Jakarta Sans', sans-serif">Plus Jakarta Sans</option>
+                  <option value="'Montserrat', sans-serif">Montserrat (Bold Modern)</option>
+                  <option value="'Poppins', sans-serif">Poppins (Geometric)</option>
+                  <option value="'Oswald', sans-serif">Oswald (Tall Condensed)</option>
+                  <option value="'Playfair Display', Georgia, serif">Playfair Display (Royal Serif)</option>
+                  <option value="'Cinzel', Georgia, serif">Cinzel (Classic Engraved)</option>
+                  <option value="'Roboto Slab', Georgia, serif">Roboto Slab (Bold Slab)</option>
+                  <option value="'Lora', Georgia, serif">Lora (Editorial Serif)</option>
+                  <option value="'Dancing Script', cursive">Dancing Script (Handwritten)</option>
+                  <option value="'Great Vibes', cursive">Great Vibes (Calligraphy)</option>
+                  <option value="Georgia, serif">Georgia (System Serif)</option>
+                </select>
+              </div>
+              <div class="cd-prop-row">
+                <div><label class="cd-mini-lbl">Font Size (px)</label><input type="number" id="cdPropFontSize" class="cd-mini-inp" min="5" max="42" step="0.5" /></div>
+                <div><label class="cd-mini-lbl">Letter Space (px)</label><input type="number" id="cdPropLs" class="cd-mini-inp" min="-2" max="8" step="0.2" /></div>
+              </div>
+              <div style="display:flex;gap:4px;margin-bottom:7px;flex-wrap:wrap;">
+                <button class="cd-icon-btn" type="button" id="cdPropBold" title="Bold"><strong>B</strong></button>
+                <button class="cd-icon-btn" type="button" id="cdPropItalic" title="Italic"><em>I</em></button>
+                <button class="cd-icon-btn" type="button" id="cdPropUpper" title="UPPERCASE">AA</button>
+                <button class="cd-icon-btn" type="button" data-cd-align="left" title="Align Left">◧</button>
+                <button class="cd-icon-btn" type="button" data-cd-align="center" title="Align Center">☰</button>
+                <button class="cd-icon-btn" type="button" data-cd-align="right" title="Align Right">◨</button>
+                <input type="color" id="cdPropColor" class="cd-color-inp" style="width:40px;height:22px;" title="Text Color" />
+              </div>
+            </div>
+
+            <!-- Fill, Border & Radius Controls -->
+            <div class="cd-prop-row">
+              <div>
+                <label class="cd-mini-lbl">Fill Color <label style="font-weight:600;margin-left:4px;"><input type="checkbox" id="cdPropBgTrans" /> None</label></label>
+                <input type="color" id="cdPropBg" class="cd-color-inp" />
+              </div>
+              <div>
+                <label class="cd-mini-lbl">Border Color</label>
+                <input type="color" id="cdPropBorderCol" class="cd-color-inp" />
+              </div>
+            </div>
+            <div class="cd-prop-row">
+              <div><label class="cd-mini-lbl">Border Width (px)</label><input type="number" id="cdPropBorderW" class="cd-mini-inp" min="0" max="12" step="0.5" /></div>
+              <div><label class="cd-mini-lbl">Corner Radius (px)</label><input type="number" id="cdPropRadius" class="cd-mini-inp" min="0" max="200" /></div>
+            </div>
+            <div style="display:flex;gap:5px;margin-bottom:8px;">
+              <button class="btn btn-xs btn-soft" type="button" id="cdBtnDupEl" style="flex:1;">⧉ Duplicate</button>
+              <button class="btn btn-xs" type="button" id="cdBtnDelEl" style="flex:1;color:var(--danger);">🗑️ Delete</button>
+            </div>
+          </div>
+
+          <div class="cd-sec-title"><span>Layers (Top → Bottom)</span></div>
+          <div class="cd-layer-list" id="cdLayerList"></div>
+        </aside>
+      </div>
+    </section>
+
   </main>
 
   <!-- ==================== MODALS ==================== -->
@@ -2406,7 +2643,7 @@
         <div class="card" style="margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
-              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.14-v20.6</span></div>
+              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.14-v20.7</span></div>
               <div style="font-size:12px;color:var(--text-muted);">Check GitHub Pages / server for newer version without losing offline data.</div>
             </div>
             <button class="btn btn-soft btn-sm" id="btnCheckUpdateLive">Check for Updates</button>
@@ -2863,7 +3100,7 @@
   <script>
     'use strict';
 
-    const APP_VERSION = (document.querySelector('meta[name="app-version"]')?.content || '2026.12.14-v20.6').trim();
+    const APP_VERSION = (document.querySelector('meta[name="app-version"]')?.content || '2026.12.14-v20.7').trim();
     const IDB_NAME = 'MultiSchoolIDCardDB';
     const IDB_VERSION = 1;
     const PHOTO_JPEG_QUALITY = 0.88;
@@ -3536,6 +3773,7 @@
       { id: 'P11', orient: 'portrait', name: 'Royal Peacock Gold', sub: 'Navy Rail + Peacock + Gold' },
       { id: 'P12', orient: 'portrait', name: 'Royal Sky-Wave', sub: 'Blue Header + Sky Wave' },
       { id: 'P13', orient: 'portrait', name: 'Heritage Ivory Gold', sub: 'Serif + Feather + Gold Wave' },
+      { id: 'CUSTOM', orient: 'portrait', name: 'My Corel Studio', sub: 'Custom Drag & Drop Design' },
       { id: 'L1', orient: 'landscape', name: 'Corporate Classic', sub: 'Top Bar + Left Photo' },
       { id: 'L2', orient: 'landscape', name: 'Wave Horizon', sub: 'SVG Curved Header' },
       { id: 'L3', orient: 'landscape', name: 'Split Sidebar', sub: 'Colored Left Panel' },
@@ -3544,7 +3782,8 @@
       { id: 'L6', orient: 'landscape', name: 'Diagonal Ribbon', sub: 'SVG Angled Accent' },
       { id: 'L7', orient: 'landscape', name: 'Classic Border', sub: 'Framed School Card' },
       { id: 'L8', orient: 'landscape', name: 'Clean Easy Card', sub: 'Slim Bar + Circle Photo' },
-      { id: 'L9', orient: 'landscape', name: 'Modern Banner', sub: 'Gradient Top + Soft Box' }
+      { id: 'L9', orient: 'landscape', name: 'Modern Banner', sub: 'Gradient Top + Soft Box' },
+      { id: 'CUSTOM_L', orient: 'landscape', name: 'My Corel Studio (L)', sub: 'Custom Landscape Design' }
     ];
 
     const STANDARD_CLASSES = [
@@ -4265,6 +4504,9 @@
     }
 
     function renderFrontCardHtml(sch, st, cfg) {
+      if ((cfg.template === 'CUSTOM' || cfg.template === 'CUSTOM_L') && typeof renderCustomStudioCardHtml === 'function') {
+        return renderCustomStudioCardHtml(sch, st, cfg, 'front');
+      }
       const pri = cfg.primaryColor || '#1e3a8a';
       const acc = cfg.accentColor || '#0ea5e9';
       const tpl = cfg.template || 'P1';
@@ -4803,6 +5045,9 @@
     }
 
     function renderBackCardHtml(sch, st, cfg) {
+      if ((cfg.template === 'CUSTOM' || cfg.template === 'CUSTOM_L') && typeof renderCustomStudioCardHtml === 'function') {
+        return renderCustomStudioCardHtml(sch, st, cfg, 'back');
+      }
       const pri = cfg.primaryColor || '#1e3a8a';
       const isPort = cfg.orientation === 'portrait';
       const qrSvg = cfg.showQr ? __QR.toSvg(buildStudentQrText(sch, st), isPort ? (cfg.showBarcode ? 60 : 78) : 64) : '';
@@ -8101,12 +8346,15 @@
       document.getElementById('tabBtnStudents')?.classList.toggle('active', tab === 'students');
       document.getElementById('tabBtnCards')?.classList.toggle('active', tab === 'cards');
       document.getElementById('tabBtnPrint')?.classList.toggle('active', tab === 'print');
+      document.getElementById('tabBtnStudio')?.classList.toggle('active', tab === 'studio');
       document.getElementById('panelStudents')?.classList.toggle('active', tab === 'students');
       document.getElementById('panelCards')?.classList.toggle('active', tab === 'cards');
       document.getElementById('panelPrint')?.classList.toggle('active', tab === 'print');
+      document.getElementById('panelStudio')?.classList.toggle('active', tab === 'studio');
       requestAnimationFrame(syncStudioTabSlider);
       if (tab === 'cards') renderIdCardsGrid();
       if (tab === 'print') renderPrintA4Preview();
+      if (tab === 'studio' && typeof initCorelStudioTab === 'function') initCorelStudioTab();
     }
 
     async function updateIdSetting(patch) {
@@ -11064,6 +11312,692 @@
     setTimeout(() => { _loadSyncMeta(); }, 400);
 
     window.__IDCARD_V7__ = { applyDarkMode, logActivity, renderAuditLog, formatTelHref, openWaPreview, computeAutoRollPlan, renderProofSheetPage, exportStudentsDirectoryPdf, __ocrFixDigits, _idParseTextToStudents, _idParseWordBoxesToStudents, normalizeIdStudioClassKey, openAllStudentsModal };
+
+
+    // ==================== COREL / PHOTOSHOP VISUAL DESIGN STUDIO ENGINE (v20.7) ====================
+    const _cdState = {
+      side: 'front',
+      orient: 'portrait',
+      selectedId: null,
+      zoom: 1.5,
+      showGrid: false,
+      previewStId: '',
+      doc: null,
+      undoStack: [],
+      redoStack: [],
+      drag: null,
+      wired: false
+    };
+
+    function _cdDefaultStarter(preset = 'royal', orient = 'portrait') {
+      const isL = orient === 'landscape';
+      const W = isL ? 342 : 216;
+      const H = isL ? 216 : 342;
+      if (preset === 'blank') {
+        return {
+          orient,
+          front: { bg: '#ffffff', bgImg: '', elements: [] },
+          back: { bg: '#ffffff', bgImg: '', elements: [] }
+        };
+      }
+      if (preset === 'classic') {
+        return {
+          orient,
+          front: {
+            bg: '#ffffff',
+            bgImg: '',
+            elements: [
+              { id: uid('el'), kind: 'wave_top', label: 'Top Header Wave', x: 0, y: 0, w: W, h: isL ? 54 : 74, bg: '#0a3670', color: '#ffffff', radius: 0, borderW: 0, borderCol: '#d4a234', rot: 0, op: 100 },
+              { id: uid('el'), kind: 'logo', label: 'School Logo', x: 10, y: 8, w: 38, h: 38, bg: '#ffffff', radius: 50, borderW: 1.5, borderCol: '#d4a234', rot: 0, op: 100 },
+              { id: uid('el'), kind: 'text', label: 'School Name', text: '{{school_name}}', x: 54, y: 9, w: W - 62, h: 24, font: "'Playfair Display', Georgia, serif", fontSize: 10.5, bold: true, italic: false, upper: true, align: 'left', ls: 0.2, color: '#ffffff', bg: 'transparent', radius: 0, borderW: 0, borderCol: '#000000', rot: 0, op: 100 },
+              { id: uid('el'), kind: 'text', label: 'Tagline', text: '{{tagline}}', x: 54, y: 33, w: W - 62, h: 14, font: "'Inter', sans-serif", fontSize: 6.8, bold: true, italic: false, upper: true, align: 'left', ls: 0.4, color: '#f3d27a', bg: 'transparent', radius: 0, borderW: 0, borderCol: '#000000', rot: 0, op: 100 },
+              { id: uid('el'), kind: 'photo', label: 'Student Photo', x: isL ? 14 : 68, y: isL ? 66 : 82, w: isL ? 76 : 80, h: isL ? 94 : 94, bg: '#e2e8f0', radius: 10, borderW: 2.2, borderCol: '#0a3670', rot: 0, op: 100 },
+              { id: uid('el'), kind: 'text', label: 'Student Name', text: '{{name}}', x: isL ? 102 : 16, y: isL ? 68 : 182, w: isL ? 226 : 184, h: 22, font: "'Montserrat', sans-serif", fontSize: 11, bold: true, italic: false, upper: true, align: isL ? 'left' : 'center', ls: 0.3, color: '#0a3670', bg: 'transparent', radius: 0, borderW: 0, borderCol: '#000000', rot: 0, op: 100 },
+              { id: uid('el'), kind: 'text', label: 'Class & Roll', text: 'Class: {{class}}  |  Roll: {{roll}}', x: isL ? 102 : 16, y: isL ? 92 : 206, w: isL ? 226 : 184, h: 16, font: "'Inter', sans-serif", fontSize: 8, bold: true, italic: false, upper: false, align: isL ? 'left' : 'center', ls: 0, color: '#1e293b', bg: 'transparent', radius: 0, borderW: 0, borderCol: '#000000', rot: 0, op: 100 },
+              { id: uid('el'), kind: 'text', label: 'Father', text: 'Father: {{father}}', x: isL ? 102 : 16, y: isL ? 110 : 224, w: isL ? 226 : 184, h: 16, font: "'Inter', sans-serif", fontSize: 7.8, bold: false, italic: false, upper: false, align: isL ? 'left' : 'center', ls: 0, color: '#334155', bg: 'transparent', radius: 0, borderW: 0, borderCol: '#000000', rot: 0, op: 100 },
+              { id: uid('el'), kind: 'text', label: 'DOB & SR', text: 'DOB: {{dob}}  |  SR: {{sr}}', x: isL ? 102 : 16, y: isL ? 128 : 242, w: isL ? 226 : 184, h: 16, font: "'Inter', sans-serif", fontSize: 7.5, bold: false, italic: false, upper: false, align: isL ? 'left' : 'center', ls: 0, color: '#334155', bg: 'transparent', radius: 0, borderW: 0, borderCol: '#000000', rot: 0, op: 100 },
+              { id: uid('el'), kind: 'barcode', label: 'Barcode', x: isL ? 102 : 38, y: isL ? 152 : 268, w: 140, h: 28, bg: 'transparent', radius: 0, borderW: 0, borderCol: '#000000', rot: 0, op: 100 },
+              { id: uid('el'), kind: 'wave_bot', label: 'Bottom Wave', x: 0, y: H - 30, w: W, h: 30, bg: '#0a3670', color: '#f3d27a', radius: 0, borderW: 0, borderCol: '#d4a234', rot: 0, op: 100 }
+            ]
+          },
+          back: {
+            bg: '#ffffff',
+            bgImg: '',
+            elements: [
+              { id: uid('el'), kind: 'rect', label: 'Back Header', x: 0, y: 0, w: W, h: 34, bg: '#0a3670', radius: 0, borderW: 0, borderCol: '#d4a234', rot: 0, op: 100 },
+              { id: uid('el'), kind: 'text', label: 'Header Title', text: '{{school_name}}', x: 10, y: 8, w: W - 20, h: 18, font: "'Playfair Display', Georgia, serif", fontSize: 9.5, bold: true, italic: false, upper: true, align: 'center', ls: 0.3, color: '#ffffff', bg: 'transparent', radius: 0, borderW: 0, borderCol: '#000000', rot: 0, op: 100 },
+              { id: uid('el'), kind: 'text', label: 'School Address', text: 'Address: {{school_address}}', x: 14, y: 46, w: W - 28, h: 26, font: "'Inter', sans-serif", fontSize: 7.5, bold: true, italic: false, upper: false, align: 'left', ls: 0, color: '#0f172a', bg: 'transparent', radius: 0, borderW: 0, borderCol: '#000000', rot: 0, op: 100 },
+              { id: uid('el'), kind: 'text', label: 'School Phone', text: 'Phone: {{school_phone}}', x: 14, y: 74, w: W - 28, h: 16, font: "'Inter', sans-serif", fontSize: 7.5, bold: true, italic: false, upper: false, align: 'left', ls: 0, color: '#0f172a', bg: 'transparent', radius: 0, borderW: 0, borderCol: '#000000', rot: 0, op: 100 },
+              { id: uid('el'), kind: 'qr', label: 'QR Code', x: Math.round((W - 68) / 2), y: isL ? 96 : 112, w: 68, h: 68, bg: '#ffffff', radius: 6, borderW: 1.5, borderCol: '#0a3670', rot: 0, op: 100 },
+              { id: uid('el'), kind: 'sign', label: 'Principal Sign', x: W - 78, y: H - 56, w: 64, h: 24, bg: 'transparent', radius: 0, borderW: 0, borderCol: '#0a3670', rot: 0, op: 100 },
+              { id: uid('el'), kind: 'rect', label: 'Footer Strip', x: 0, y: H - 22, w: W, h: 22, bg: '#0a3670', radius: 0, borderW: 0, borderCol: '#d4a234', rot: 0, op: 100 },
+              { id: uid('el'), kind: 'text', label: 'Motto', text: 'LEARN  •  GROW  •  EXCEL', x: 10, y: H - 17, w: W - 20, h: 14, font: "'Inter', sans-serif", fontSize: 7, bold: true, italic: false, upper: true, align: 'center', ls: 1.2, color: '#f3d27a', bg: 'transparent', radius: 0, borderW: 0, borderCol: '#000000', rot: 0, op: 100 }
+            ]
+          }
+        };
+      }
+      // Default: Royal Navy & Gold Starter (inspired by P11, 100% editable!)
+      return {
+        orient,
+        front: {
+          bg: '#f8fafc',
+          bgImg: '',
+          elements: [
+            { id: uid('el'), kind: 'curve_left', label: 'Left Navy Curve', x: 0, y: 54, w: 38, h: 122, bg: '#08203e', color: '#d4a234', radius: 0, borderW: 0, borderCol: '#d4a234', rot: 0, op: 100 },
+            { id: uid('el'), kind: 'logo', label: 'School Logo', x: 10, y: 10, w: 40, h: 40, bg: '#ffffff', radius: 50, borderW: 1.8, borderCol: '#d4a234', rot: 0, op: 100 },
+            { id: uid('el'), kind: 'text', label: 'School Name', text: '{{school_name}}', x: 56, y: 10, w: W - 64, h: 24, font: "'Playfair Display', Georgia, serif", fontSize: 10.5, bold: true, italic: false, upper: true, align: 'left', ls: 0, color: '#08203e', bg: 'transparent', radius: 0, borderW: 0, borderCol: '#000000', rot: 0, op: 100 },
+            { id: uid('el'), kind: 'text', label: 'Tagline', text: '— {{tagline}}', x: 56, y: 34, w: W - 64, h: 13, font: "'Inter', sans-serif", fontSize: 6.5, bold: true, italic: false, upper: true, align: 'left', ls: 0.3, color: '#08203e', bg: 'transparent', radius: 0, borderW: 0, borderCol: '#000000', rot: 0, op: 100 },
+            { id: uid('el'), kind: 'photo', label: 'Student Photo', x: isL ? 46 : 66, y: isL ? 62 : 58, w: 78, h: 90, bg: '#e2e8f0', radius: 9, borderW: 2.4, borderCol: '#d4a234', rot: 0, op: 100 },
+            { id: uid('el'), kind: 'text', label: 'Quote', text: 'Small Steps Big Dreams', x: isL ? 248 : 150, y: 66, w: 60, h: 52, font: "'Dancing Script', cursive", fontSize: 11.5, bold: true, italic: false, upper: false, align: 'center', ls: 0, color: '#08203e', bg: 'transparent', radius: 0, borderW: 0, borderCol: '#000000', rot: 0, op: 100 },
+            { id: uid('el'), kind: 'rect', label: 'Name Pill BG', x: isL ? 132 : 24, y: isL ? 60 : 146, w: isL ? 194 : 168, h: 28, bg: '#08203e', radius: 99, borderW: 1.5, borderCol: '#d4a234', rot: 0, op: 100 },
+            { id: uid('el'), kind: 'text', label: 'Student Name', text: '{{name}}', x: isL ? 138 : 30, y: isL ? 62 : 148, w: isL ? 182 : 156, h: 15, font: "'Montserrat', sans-serif", fontSize: 10, bold: true, italic: false, upper: true, align: 'center', ls: 0.4, color: '#ffffff', bg: 'transparent', radius: 0, borderW: 0, borderCol: '#000000', rot: 0, op: 100 },
+            { id: uid('el'), kind: 'text', label: 'ID Subtitle', text: 'STUDENT ID CARD', x: isL ? 138 : 30, y: isL ? 76 : 162, w: isL ? 182 : 156, h: 10, font: "'Inter', sans-serif", fontSize: 6, bold: true, italic: false, upper: true, align: 'center', ls: 0.9, color: '#f3d27a', bg: 'transparent', radius: 0, borderW: 0, borderCol: '#000000', rot: 0, op: 100 },
+            { id: uid('el'), kind: 'text', label: 'Row: Class', text: 'Class : {{class}}', x: isL ? 134 : 14, y: isL ? 94 : 182, w: 154, h: 14, font: "'Inter', sans-serif", fontSize: 7.4, bold: true, italic: false, upper: false, align: 'left', ls: 0, color: '#0f172a', bg: 'transparent', radius: 0, borderW: 0, borderCol: '#000000', rot: 0, op: 100 },
+            { id: uid('el'), kind: 'text', label: 'Row: Roll No', text: 'Roll No. : {{roll}}', x: isL ? 134 : 14, y: isL ? 110 : 198, w: 154, h: 14, font: "'Inter', sans-serif", fontSize: 7.4, bold: true, italic: false, upper: false, align: 'left', ls: 0, color: '#0f172a', bg: 'transparent', radius: 0, borderW: 0, borderCol: '#000000', rot: 0, op: 100 },
+            { id: uid('el'), kind: 'text', label: 'Row: Admission', text: 'Admission No. : {{sr}}', x: isL ? 134 : 14, y: isL ? 126 : 214, w: 154, h: 14, font: "'Inter', sans-serif", fontSize: 7.4, bold: true, italic: false, upper: false, align: 'left', ls: 0, color: '#0f172a', bg: 'transparent', radius: 0, borderW: 0, borderCol: '#000000', rot: 0, op: 100 },
+            { id: uid('el'), kind: 'text', label: 'Row: DOB', text: 'DOB : {{dob}}', x: isL ? 134 : 14, y: isL ? 142 : 230, w: 154, h: 14, font: "'Inter', sans-serif", fontSize: 7.4, bold: true, italic: false, upper: false, align: 'left', ls: 0, color: '#0f172a', bg: 'transparent', radius: 0, borderW: 0, borderCol: '#000000', rot: 0, op: 100 },
+            { id: uid('el'), kind: 'text', label: 'Row: Father', text: 'Father : {{father}}', x: isL ? 134 : 14, y: isL ? 158 : 246, w: 154, h: 14, font: "'Inter', sans-serif", fontSize: 7.4, bold: true, italic: false, upper: false, align: 'left', ls: 0, color: '#0f172a', bg: 'transparent', radius: 0, borderW: 0, borderCol: '#000000', rot: 0, op: 100 },
+            { id: uid('el'), kind: 'barcode', label: 'Barcode', x: isL ? 14 : 12, y: isL ? 162 : 276, w: 120, h: 28, bg: 'transparent', radius: 0, borderW: 0, borderCol: '#000000', rot: 0, op: 100 },
+            { id: uid('el'), kind: 'sign', label: 'Principal Sign', x: W - 70, y: H - 56, w: 58, h: 26, bg: 'transparent', radius: 0, borderW: 0, borderCol: '#08203e', rot: 0, op: 100 },
+            { id: uid('el'), kind: 'wave_bot', label: 'Bottom Wave', x: 0, y: H - 26, w: W, h: 26, bg: '#08203e', color: '#d4a234', radius: 0, borderW: 0, borderCol: '#d4a234', rot: 0, op: 100 }
+          ]
+        },
+        back: {
+          bg: '#f8fafc',
+          bgImg: '',
+          elements: [
+            { id: uid('el'), kind: 'wave_top', label: 'Top Navy Wave', x: 0, y: 0, w: W, h: isL ? 62 : 98, bg: '#08203e', color: '#d4a234', radius: 0, borderW: 0, borderCol: '#d4a234', rot: 0, op: 100 },
+            { id: uid('el'), kind: 'logo', label: 'School Logo', x: 12, y: 10, w: 36, h: 36, bg: '#ffffff', radius: 50, borderW: 1.6, borderCol: '#d4a234', rot: 0, op: 100 },
+            { id: uid('el'), kind: 'text', label: 'School Name', text: '{{school_name}}', x: 10, y: 50, w: W - 20, h: 18, font: "'Playfair Display', Georgia, serif", fontSize: 10, bold: true, italic: false, upper: true, align: 'center', ls: 0.2, color: '#ffffff', bg: 'transparent', radius: 0, borderW: 0, borderCol: '#000000', rot: 0, op: 100 },
+            { id: uid('el'), kind: 'text', label: 'Address', text: '{{school_address}}', x: 12, y: isL ? 72 : 114, w: W - 92, h: 26, font: "'Inter', sans-serif", fontSize: 7.2, bold: true, italic: false, upper: false, align: 'left', ls: 0, color: '#0f172a', bg: 'transparent', radius: 0, borderW: 0, borderCol: '#000000', rot: 0, op: 100 },
+            { id: uid('el'), kind: 'text', label: 'Phone', text: '{{school_phone}}', x: 12, y: isL ? 100 : 144, w: W - 92, h: 15, font: "'Inter', sans-serif", fontSize: 7.2, bold: true, italic: false, upper: false, align: 'left', ls: 0, color: '#0f172a', bg: 'transparent', radius: 0, borderW: 0, borderCol: '#000000', rot: 0, op: 100 },
+            { id: uid('el'), kind: 'text', label: 'Email', text: '{{school_email}}', x: 12, y: isL ? 116 : 162, w: W - 92, h: 15, font: "'Inter', sans-serif", fontSize: 7, bold: true, italic: false, upper: false, align: 'left', ls: 0, color: '#0f172a', bg: 'transparent', radius: 0, borderW: 0, borderCol: '#000000', rot: 0, op: 100 },
+            { id: uid('el'), kind: 'text', label: 'Website', text: '{{school_website}}', x: 12, y: isL ? 132 : 180, w: W - 92, h: 15, font: "'Inter', sans-serif", fontSize: 7, bold: true, italic: false, upper: false, align: 'left', ls: 0, color: '#0f172a', bg: 'transparent', radius: 0, borderW: 0, borderCol: '#000000', rot: 0, op: 100 },
+            { id: uid('el'), kind: 'qr', label: 'QR Code', x: W - 74, y: isL ? 76 : 122, w: 62, h: 62, bg: '#ffffff', radius: 6, borderW: 1.5, borderCol: '#d4a234', rot: 0, op: 100 },
+            { id: uid('el'), kind: 'wave_bot', label: 'Bottom Wave', x: 0, y: H - 56, w: W, h: 56, bg: '#08203e', color: '#d4a234', radius: 0, borderW: 0, borderCol: '#d4a234', rot: 0, op: 100 },
+            { id: uid('el'), kind: 'text', label: 'Footer Quote', text: 'The future belongs to those who learn today', x: 14, y: H - 44, w: W - 28, h: 24, font: "'Dancing Script', cursive", fontSize: 10.5, bold: true, italic: false, upper: false, align: 'center', ls: 0, color: '#ffffff', bg: 'transparent', radius: 0, borderW: 0, borderCol: '#000000', rot: 0, op: 100 },
+            { id: uid('el'), kind: 'text', label: 'Motto', text: 'LEARN  |  GROW  |  EXCEL', x: 14, y: H - 17, w: W - 28, h: 12, font: "'Inter', sans-serif", fontSize: 6.4, bold: true, italic: false, upper: true, align: 'center', ls: 0.9, color: '#f3d27a', bg: 'transparent', radius: 0, borderW: 0, borderCol: '#000000', rot: 0, op: 100 }
+          ]
+        }
+      };
+    }
+
+    function _cdResolvePlaceholders(rawText, sch, st) {
+      const map = {
+        school_name: sch?.name || 'SCHOOL NAME',
+        tagline: sch?.tagline || 'SECONDARY SCHOOL',
+        school_address: sch?.address || 'SCHOOL ADDRESS',
+        school_phone: sch?.phone || '+91 00000 00000',
+        school_email: sch?.email || (sch?.session ? 'Session: ' + sch.session : ''),
+        school_website: sch?.website || '',
+        session: sch?.session || '',
+        name: st?.name || 'STUDENT NAME',
+        class: app.activeClass || 'Class 1',
+        roll: st?.roll || '-',
+        sr: st?.sr || st?.nic || '-',
+        dob: st?.dob || '-',
+        father: st?.father || '-',
+        mother: st?.mother || '-',
+        gender: st?.gender || '-',
+        mobile: st?.mobile || '-',
+        blood: st?.blood || '-',
+        address: st?.address || '-'
+      };
+      return String(rawText || '').replace(/\{\{(\w+)\}\}/g, (_, k) => map[k] !== undefined ? map[k] : '');
+    }
+
+    function _cdRenderSingleElInner(el, sch, st) {
+      const w = Math.max(8, Number(el.w || 40));
+      const h = Math.max(6, Number(el.h || 20));
+      if (el.kind === 'photo') {
+        const ph = st ? getPhotoUrl(photoKeyStudent(sch.id, st.id)) : '';
+        return ph
+          ? `<img src="${ph}" alt="" style="width:100%;height:100%;object-fit:cover;object-position:${st.photoPosX ?? 50}% ${st.photoPosY ?? 12}%;transform:scale(${st.photoZoom ?? 1});display:block;pointer-events:none;" />`
+          : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:800;color:#64748b;">PHOTO</div>`;
+      }
+      if (el.kind === 'logo') {
+        const lg = getPhotoUrl(photoKeyAsset(sch.id, 'logo'));
+        return lg
+          ? `<img src="${lg}" alt="Logo" style="width:100%;height:100%;object-fit:contain;display:block;padding:2px;pointer-events:none;" />`
+          : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:800;color:#64748b;">LOGO</div>`;
+      }
+      if (el.kind === 'sign') {
+        const sg = getPhotoUrl(photoKeyAsset(sch.id, 'sign'));
+        return `<div style="width:100%;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;line-height:1;">
+          ${sg ? `<img src="${sg}" alt="Sign" style="max-width:100%;max-height:${Math.max(10, h - 9)}px;object-fit:contain;display:block;pointer-events:none;" />` : ''}
+          <div style="width:100%;text-align:center;font-size:5.8px;font-weight:800;color:${el.borderCol || '#0f172a'};border-top:0.8px solid ${el.borderCol || '#0f172a'};padding-top:1px;">Principal</div>
+        </div>`;
+      }
+      if (el.kind === 'barcode') {
+        return `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;">${__BARCODE128.toSvg(buildStudentBarcodeText(st || {}), Math.round(w), Math.max(12, Math.round(h - 10)))}</div>`;
+      }
+      if (el.kind === 'qr') {
+        const sz = Math.max(24, Math.min(Math.round(w), Math.round(h)) - 6);
+        return `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;">${__QR.toSvg(buildStudentQrText(sch, st || {}), sz)}</div>`;
+      }
+      if (el.kind === 'image') {
+        const src = safeImgUrl(el.src || '');
+        return src
+          ? `<img src="${src}" alt="" style="width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;" />`
+          : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:7px;color:#94a3b8;">IMG</div>`;
+      }
+      if (el.kind === 'wave_top') {
+        return `<svg viewBox="0 0 200 100" preserveAspectRatio="none" style="width:100%;height:100%;display:block;pointer-events:none;"><path d="M0,0 L200,0 L200,78 Q100,104 0,78 Z" fill="${el.bg || '#08203e'}"/><path d="M0,80 Q100,106 200,80" fill="none" stroke="${el.color || '#d4a234'}" stroke-width="3.5"/></svg>`;
+      }
+      if (el.kind === 'wave_bot') {
+        return `<svg viewBox="0 0 200 100" preserveAspectRatio="none" style="width:100%;height:100%;display:block;pointer-events:none;"><path d="M0,26 Q65,62 135,34 Q175,18 200,28 L200,100 L0,100 Z" fill="${el.bg || '#08203e'}"/><path d="M0,22 Q65,58 135,30 Q175,14 200,24" fill="none" stroke="${el.color || '#d4a234'}" stroke-width="4"/></svg>`;
+      }
+      if (el.kind === 'curve_left') {
+        return `<svg viewBox="0 0 100 200" preserveAspectRatio="none" style="width:100%;height:100%;display:block;pointer-events:none;"><path d="M0,0 C82,28 96,68 96,100 C96,132 82,172 0,200 Z" fill="${el.bg || '#08203e'}"/><path d="M0,0 C84,28 98,68 98,100 C98,132 84,172 0,200" fill="none" stroke="${el.color || '#d4a234'}" stroke-width="4.5"/></svg>`;
+      }
+      if (el.kind === 'rect' || el.kind === 'circle' || el.kind === 'line') {
+        return '';
+      }
+      // Text / Live Data Text
+      const resolved = _cdResolvePlaceholders(el.text || '', sch, st);
+      return `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:${el.align === 'center' ? 'center' : (el.align === 'right' ? 'flex-end' : 'flex-start')};text-align:${el.align || 'left'};font-family:${el.font || "'Inter', sans-serif"};font-size:${Number(el.fontSize || 9)}px;font-weight:${el.bold ? '800' : '500'};font-style:${el.italic ? 'italic' : 'normal'};text-transform:${el.upper ? 'uppercase' : 'none'};letter-spacing:${Number(el.ls || 0)}px;color:${el.color || '#0f172a'};line-height:1.15;word-break:break-word;padding:1px 2px;overflow:hidden;">${escHtml(resolved)}</div>`;
+    }
+
+    function _cdElWrapperStyle(el) {
+      const isSvgShape = el.kind === 'wave_top' || el.kind === 'wave_bot' || el.kind === 'curve_left';
+      const bgStyle = isSvgShape ? 'transparent' : (el.bg || 'transparent');
+      const radius = el.kind === 'circle' ? '50%' : `${Number(el.radius || 0)}px`;
+      const bw = Number(el.borderW || 0);
+      const border = (!isSvgShape && bw > 0) ? `${bw}px solid ${el.borderCol || '#0f172a'}` : 'none';
+      const rot = Number(el.rot || 0);
+      const op = Math.max(0.05, Math.min(1, Number(el.op ?? 100) / 100));
+      return `position:absolute;left:${Number(el.x || 0)}px;top:${Number(el.y || 0)}px;width:${Number(el.w || 40)}px;height:${Number(el.h || 20)}px;background:${bgStyle};border-radius:${radius};border:${border};transform:rotate(${rot}deg);opacity:${op};overflow:hidden;box-sizing:border-box;`;
+    }
+
+    function renderCustomStudioCardHtml(sch, st, cfg, side = 'front') {
+      const doc = (cfg && cfg.customDesign) || _cdDefaultStarter('royal', cfg?.orientation || 'portrait');
+      const isPort = (doc.orient || cfg?.orientation) !== 'landscape';
+      const page = (side === 'back' ? doc.back : doc.front) || { bg: '#ffffff', bgImg: '', elements: [] };
+      const bgImgUrl = safeImgUrl(page.bgImg || '');
+      const elsHtml = (page.elements || []).filter((e) => !e.hidden).map((el) =>
+        `<div style="${_cdElWrapperStyle(el)}">${_cdRenderSingleElInner(el, sch, st)}</div>`
+      ).join('');
+      return `<div class="cr80-card ${isPort ? 'cr80-portrait' : 'cr80-landscape'}" data-side="${side}" data-st-id="${escHtml(st.id)}" style="position:relative;overflow:hidden;background:${page.bg || '#ffffff'};border:1.2px solid #cbd5e1;">
+        ${bgImgUrl ? `<img src="${bgImgUrl}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;" />` : ''}
+        ${elsHtml}
+      </div>`;
+    }
+
+    function _cdGetPage() {
+      if (!_cdState.doc) _cdState.doc = _cdDefaultStarter('royal', _cdState.orient);
+      return _cdState.side === 'back' ? _cdState.doc.back : _cdState.doc.front;
+    }
+
+    function _cdPushHistory() {
+      _cdState.undoStack.push(JSON.stringify(_cdState.doc));
+      if (_cdState.undoStack.length > 30) _cdState.undoStack.shift();
+      _cdState.redoStack = [];
+    }
+
+    function _cdGetPreviewStudent() {
+      const list = getActiveStudents();
+      if (_cdState.previewStId) {
+        const found = list.find((s) => s.id === _cdState.previewStId);
+        if (found) return found;
+      }
+      return list[0] || { id: '__sample__', roll: '25', name: 'SHIVANI', father: 'RAMESH SHARMA', dob: '14-08-2010', sr: '2026/104', gender: 'Female', mobile: '9876543210', blood: 'B+', photoPosX: 50, photoPosY: 12, photoZoom: 1 };
+    }
+
+    function _cdRenderCanvas() {
+      const sch = getActiveSchool();
+      if (!sch) return;
+      const st = _cdGetPreviewStudent();
+      const page = _cdGetPage();
+      const isL = _cdState.doc.orient === 'landscape';
+      const W = isL ? 342 : 216;
+      const H = isL ? 216 : 342;
+      const canvas = document.getElementById('cdCanvas');
+      const scaler = document.getElementById('cdStageScaler');
+      if (!canvas || !scaler) return;
+
+      canvas.style.width = W + 'px';
+      canvas.style.height = H + 'px';
+      canvas.style.background = page.bg || '#ffffff';
+      canvas.classList.toggle('show-grid', _cdState.showGrid);
+      scaler.style.transform = `scale(${_cdState.zoom})`;
+
+      const bgInp = document.getElementById('cdCanvasBg');
+      if (bgInp && page.bg && page.bg.startsWith('#')) bgInp.value = page.bg;
+      const clrBtn = document.getElementById('cdClearCanvasBgImg');
+      if (clrBtn) clrBtn.style.display = page.bgImg ? 'inline-flex' : 'none';
+
+      const stLbl = document.getElementById('cdCanvasStatus');
+      if (stLbl) stLbl.textContent = `${_cdState.side === 'back' ? 'Back' : 'Front'} · ${W} × ${H} px (CR80)`;
+
+      document.getElementById('cdBtnSideFront')?.classList.toggle('btn-primary', _cdState.side === 'front');
+      document.getElementById('cdBtnSideBack')?.classList.toggle('btn-primary', _cdState.side === 'back');
+      document.getElementById('cdBtnPort')?.classList.toggle('btn-soft', !isL);
+      document.getElementById('cdBtnLand')?.classList.toggle('btn-soft', isL);
+
+      const bgImgUrl = safeImgUrl(page.bgImg || '');
+      let out = `<div class="cd-guide-v" id="cdGuideV"></div><div class="cd-guide-h" id="cdGuideH"></div>`;
+      if (bgImgUrl) out += `<img src="${bgImgUrl}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;" />`;
+
+      for (const el of (page.elements || [])) {
+        if (el.hidden) continue;
+        const isSel = el.id === _cdState.selectedId;
+        const handles = (isSel && !el.locked)
+          ? `<div class="cd-handle cd-handle-se" data-cd-resize="se"></div><div class="cd-handle cd-handle-e" data-cd-resize="e"></div><div class="cd-handle cd-handle-s" data-cd-resize="s"></div>`
+          : '';
+        out += `<div class="cd-el ${isSel ? 'cd-selected' : ''} ${el.locked ? 'cd-locked' : ''}" data-cd-id="${escHtml(el.id)}" style="${_cdElWrapperStyle(el)}">${_cdRenderSingleElInner(el, sch, st)}${handles}</div>`;
+      }
+      canvas.innerHTML = out;
+      _cdRenderInspector();
+      _cdRenderLayers();
+    }
+
+    function _cdRenderInspector() {
+      const page = _cdGetPage();
+      const el = (page.elements || []).find((x) => x.id === _cdState.selectedId);
+      const hint = document.getElementById('cdNoSelHint');
+      const form = document.getElementById('cdPropsForm');
+      const badge = document.getElementById('cdSelBadge');
+      if (!el) {
+        if (hint) hint.style.display = 'block';
+        if (form) form.style.display = 'none';
+        if (badge) badge.textContent = 'No selection';
+        return;
+      }
+      if (hint) hint.style.display = 'none';
+      if (form) form.style.display = 'block';
+      if (badge) badge.textContent = el.label || el.kind;
+
+      const setV = (id, v) => { const n = document.getElementById(id); if (n) n.value = v; };
+      setV('cdPropX', Math.round(el.x || 0));
+      setV('cdPropY', Math.round(el.y || 0));
+      setV('cdPropW', Math.round(el.w || 40));
+      setV('cdPropH', Math.round(el.h || 20));
+      setV('cdPropRot', Math.round(el.rot || 0));
+      setV('cdPropOp', Math.round(el.op ?? 100));
+
+      const isText = el.kind === 'text';
+      const tw = document.getElementById('cdTextPropsWrap');
+      if (tw) tw.style.display = isText ? 'block' : 'none';
+      if (isText) {
+        setV('cdPropText', el.text || '');
+        setV('cdPropFont', el.font || "'Inter', sans-serif");
+        setV('cdPropFontSize', Number(el.fontSize || 9));
+        setV('cdPropLs', Number(el.ls || 0));
+        setV('cdPropColor', (el.color && el.color.startsWith('#')) ? el.color : '#0f172a');
+        document.getElementById('cdPropBold')?.classList.toggle('active', !!el.bold);
+        document.getElementById('cdPropItalic')?.classList.toggle('active', !!el.italic);
+        document.getElementById('cdPropUpper')?.classList.toggle('active', !!el.upper);
+        document.querySelectorAll('[data-cd-align]').forEach((b) => b.classList.toggle('active', b.dataset.cdAlign === (el.align || 'left')));
+      }
+      const isTrans = !el.bg || el.bg === 'transparent';
+      const bgCb = document.getElementById('cdPropBgTrans');
+      if (bgCb) bgCb.checked = isTrans;
+      setV('cdPropBg', (!isTrans && el.bg.startsWith('#')) ? el.bg : '#08203e');
+      setV('cdPropBorderCol', (el.borderCol && el.borderCol.startsWith('#')) ? el.borderCol : '#d4a234');
+      setV('cdPropBorderW', Number(el.borderW || 0));
+      setV('cdPropRadius', Number(el.radius || 0));
+    }
+
+    function _cdRenderLayers() {
+      const listEl = document.getElementById('cdLayerList');
+      if (!listEl) return;
+      const els = _cdGetPage().elements || [];
+      if (!els.length) {
+        listEl.innerHTML = `<div style="font-size:11px;color:var(--text-muted);text-align:center;padding:8px;">No layers yet. Add elements from left.</div>`;
+        return;
+      }
+      listEl.innerHTML = els.slice().reverse().map((el) => `
+        <div class="cd-layer-item ${el.id === _cdState.selectedId ? 'active' : ''}" data-cd-layer="${escHtml(el.id)}">
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;">${escHtml(el.label || el.kind)}</span>
+          <span class="cd-layer-btns">
+            <button class="cd-icon-btn" type="button" data-cd-lact="up" data-cd-lid="${escHtml(el.id)}" title="Bring Forward">▲</button>
+            <button class="cd-icon-btn" type="button" data-cd-lact="down" data-cd-lid="${escHtml(el.id)}" title="Send Backward">▼</button>
+            <button class="cd-icon-btn ${el.hidden ? 'active' : ''}" type="button" data-cd-lact="hide" data-cd-lid="${escHtml(el.id)}" title="Show/Hide">👁</button>
+            <button class="cd-icon-btn ${el.locked ? 'active' : ''}" type="button" data-cd-lact="lock" data-cd-lid="${escHtml(el.id)}" title="Lock/Unlock">🔒</button>
+          </span>
+        </div>`).join('');
+    }
+
+    function _cdAddElement(type) {
+      const page = _cdGetPage();
+      const isL = _cdState.doc.orient === 'landscape';
+      const W = isL ? 342 : 216;
+      const H = isL ? 216 : 342;
+      _cdPushHistory();
+      const presets = {
+        photo: { kind: 'photo', label: 'Student Photo', x: Math.round(W/2 - 38), y: 58, w: 76, h: 90, bg: '#e2e8f0', radius: 9, borderW: 2, borderCol: '#d4a234' },
+        logo: { kind: 'logo', label: 'School Logo', x: 12, y: 12, w: 40, h: 40, bg: '#ffffff', radius: 50, borderW: 1.5, borderCol: '#d4a234' },
+        school_name: { kind: 'text', label: 'School Name', text: '{{school_name}}', x: 14, y: 14, w: W - 28, h: 22, font: "'Playfair Display', Georgia, serif", fontSize: 11, bold: true, upper: true, align: 'center', color: '#08203e', bg: 'transparent' },
+        tagline: { kind: 'text', label: 'Tagline', text: '{{tagline}}', x: 14, y: 38, w: W - 28, h: 14, font: "'Inter', sans-serif", fontSize: 7, bold: true, upper: true, align: 'center', color: '#334155', bg: 'transparent' },
+        st_name: { kind: 'text', label: 'Student Name', text: '{{name}}', x: 18, y: 152, w: W - 36, h: 20, font: "'Montserrat', sans-serif", fontSize: 11, bold: true, upper: true, align: 'center', color: '#08203e', bg: 'transparent' },
+        st_class: { kind: 'text', label: 'Class', text: 'Class : {{class}}', x: 18, y: 176, w: 140, h: 15, font: "'Inter', sans-serif", fontSize: 8, bold: true, align: 'left', color: '#0f172a', bg: 'transparent' },
+        st_roll: { kind: 'text', label: 'Roll No.', text: 'Roll No. : {{roll}}', x: 18, y: 194, w: 140, h: 15, font: "'Inter', sans-serif", fontSize: 8, bold: true, align: 'left', color: '#0f172a', bg: 'transparent' },
+        st_sr: { kind: 'text', label: 'Admission No.', text: 'Admission No. : {{sr}}', x: 18, y: 212, w: 150, h: 15, font: "'Inter', sans-serif", fontSize: 8, bold: true, align: 'left', color: '#0f172a', bg: 'transparent' },
+        st_dob: { kind: 'text', label: 'DOB', text: 'DOB : {{dob}}', x: 18, y: 230, w: 140, h: 15, font: "'Inter', sans-serif", fontSize: 8, bold: true, align: 'left', color: '#0f172a', bg: 'transparent' },
+        st_father: { kind: 'text', label: 'Father', text: 'Father : {{father}}', x: 18, y: 248, w: 160, h: 15, font: "'Inter', sans-serif", fontSize: 8, bold: true, align: 'left', color: '#0f172a', bg: 'transparent' },
+        st_gender: { kind: 'text', label: 'Gender', text: 'Gender : {{gender}}', x: 18, y: 266, w: 140, h: 15, font: "'Inter', sans-serif", fontSize: 8, bold: true, align: 'left', color: '#0f172a', bg: 'transparent' },
+        st_mobile: { kind: 'text', label: 'Mobile', text: 'Mobile : {{mobile}}', x: 18, y: 266, w: 150, h: 15, font: "'Inter', sans-serif", fontSize: 8, bold: true, align: 'left', color: '#0f172a', bg: 'transparent' },
+        sch_contact: { kind: 'text', label: 'School Address', text: '{{school_address}} · {{school_phone}}', x: 12, y: H - 46, w: W - 24, h: 18, font: "'Inter', sans-serif", fontSize: 6.8, bold: true, align: 'center', color: '#334155', bg: 'transparent' },
+        barcode: { kind: 'barcode', label: 'Barcode', x: 24, y: H - 58, w: 124, h: 28, bg: 'transparent' },
+        qr: { kind: 'qr', label: 'QR Code', x: Math.round(W/2 - 32), y: Math.round(H/2 - 32), w: 64, h: 64, bg: '#ffffff', radius: 6, borderW: 1.5, borderCol: '#d4a234' },
+        sign: { kind: 'sign', label: 'Principal Sign', x: W - 72, y: H - 56, w: 60, h: 26, bg: 'transparent', borderCol: '#08203e' },
+        text: { kind: 'text', label: 'Custom Text', text: 'Custom Text Here', x: 24, y: Math.round(H/2 - 12), w: 140, h: 22, font: "'Poppins', sans-serif", fontSize: 10, bold: true, align: 'center', color: '#08203e', bg: 'transparent' },
+        rect: { kind: 'rect', label: 'Box / Pill', x: 24, y: 120, w: 160, h: 28, bg: '#08203e', radius: 14, borderW: 1.5, borderCol: '#d4a234' },
+        circle: { kind: 'circle', label: 'Circle', x: 70, y: 110, w: 60, h: 60, bg: '#0ea5e9', radius: 50, borderW: 0, borderCol: '#08203e' },
+        line: { kind: 'line', label: 'Divider Line', x: 16, y: 160, w: W - 32, h: 2, bg: '#d4a234', radius: 2, borderW: 0 },
+        wave_top: { kind: 'wave_top', label: 'Top Wave', x: 0, y: 0, w: W, h: 72, bg: '#08203e', color: '#d4a234' },
+        wave_bot: { kind: 'wave_bot', label: 'Bottom Wave', x: 0, y: H - 34, w: W, h: 34, bg: '#08203e', color: '#d4a234' },
+        curve_left: { kind: 'curve_left', label: 'Left Curve', x: 0, y: 54, w: 38, h: 122, bg: '#08203e', color: '#d4a234' }
+      };
+      const base = presets[type];
+      if (!base) return;
+      const el = Object.assign({ id: uid('el'), rot: 0, op: 100, borderW: 0, borderCol: '#08203e', radius: 0, ls: 0, italic: false, upper: false }, base);
+      page.elements.push(el);
+      _cdState.selectedId = el.id;
+      _cdRenderCanvas();
+    }
+
+    function initCorelStudioTab() {
+      const sch = getActiveSchool();
+      if (!sch) return;
+      const cfg = getIdSettings();
+      if (!_cdState.doc) {
+        _cdState.doc = cfg.customDesign
+          ? JSON.parse(JSON.stringify(cfg.customDesign))
+          : _cdDefaultStarter('royal', cfg.orientation || 'portrait');
+      }
+      _cdState.orient = _cdState.doc.orient || 'portrait';
+
+      // Populate live student preview selector
+      const sel = document.getElementById('cdStudentPreviewSelect');
+      if (sel) {
+        const list = getActiveStudents();
+        sel.innerHTML = list.length
+          ? list.slice(0, 60).map((s) => `<option value="${escHtml(s.id)}">${escHtml(s.name || 'Student')}</option>`).join('')
+          : `<option value="">Sample: SHIVANI</option>`;
+        if (_cdState.previewStId && list.some((s) => s.id === _cdState.previewStId)) sel.value = _cdState.previewStId;
+      }
+
+      if (!_cdState.wired) {
+        _cdState.wired = true;
+        _cdWireEvents();
+      }
+      _cdRenderCanvas();
+    }
+
+    function _cdWireEvents() {
+      // Side & Orientation switches
+      document.getElementById('cdBtnSideFront')?.addEventListener('click', () => { _cdState.side = 'front'; _cdState.selectedId = null; _cdRenderCanvas(); });
+      document.getElementById('cdBtnSideBack')?.addEventListener('click', () => { _cdState.side = 'back'; _cdState.selectedId = null; _cdRenderCanvas(); });
+      document.getElementById('cdBtnPort')?.addEventListener('click', () => { _cdPushHistory(); _cdState.doc.orient = 'portrait'; _cdState.orient = 'portrait'; _cdRenderCanvas(); });
+      document.getElementById('cdBtnLand')?.addEventListener('click', () => { _cdPushHistory(); _cdState.doc.orient = 'landscape'; _cdState.orient = 'landscape'; _cdRenderCanvas(); });
+
+      // Canvas BG Color & Image
+      document.getElementById('cdCanvasBg')?.addEventListener('input', (e) => { _cdGetPage().bg = e.target.value; _cdRenderCanvas(); });
+      document.getElementById('cdCanvasBgFile')?.addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => { _cdPushHistory(); _cdGetPage().bgImg = String(r.result || ''); _cdRenderCanvas(); };
+        r.readAsDataURL(f);
+        e.target.value = '';
+      });
+      document.getElementById('cdClearCanvasBgImg')?.addEventListener('click', () => { _cdPushHistory(); _cdGetPage().bgImg = ''; _cdRenderCanvas(); });
+
+      // Add Data & Shapes palette
+      ['cdAddDataPalette', 'cdAddShapePalette'].forEach((pid) => {
+        document.getElementById(pid)?.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-cd-add]');
+          if (btn) _cdAddElement(btn.dataset.cdAdd);
+        });
+      });
+
+      // Add Custom PNG / Sticker Image
+      document.getElementById('cdAddImageFile')?.addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          _cdPushHistory();
+          const el = { id: uid('el'), kind: 'image', label: f.name.slice(0, 16) || 'Image', src: String(r.result || ''), x: 60, y: 120, w: 72, h: 90, bg: 'transparent', radius: 0, borderW: 0, borderCol: '#000000', rot: 0, op: 100 };
+          _cdGetPage().elements.push(el);
+          _cdState.selectedId = el.id;
+          _cdRenderCanvas();
+        };
+        r.readAsDataURL(f);
+        e.target.value = '';
+      });
+
+      // Presets
+      document.getElementById('cdPresetRoyal')?.addEventListener('click', () => { _cdPushHistory(); _cdState.doc = _cdDefaultStarter('royal', _cdState.orient); _cdState.selectedId = null; _cdRenderCanvas(); showToast('Loaded Royal Navy & Gold starter!', 'info'); });
+      document.getElementById('cdPresetClassic')?.addEventListener('click', () => { _cdPushHistory(); _cdState.doc = _cdDefaultStarter('classic', _cdState.orient); _cdState.selectedId = null; _cdRenderCanvas(); showToast('Loaded Classic Academy starter!', 'info'); });
+      document.getElementById('cdPresetBlank')?.addEventListener('click', () => { if (!confirm('Clear current design to blank canvas?')) return; _cdPushHistory(); _cdState.doc = _cdDefaultStarter('blank', _cdState.orient); _cdState.selectedId = null; _cdRenderCanvas(); });
+
+      // Toolbar: Undo, Redo, Grid, Zoom, Preview Student, Save & Apply
+      document.getElementById('cdBtnUndo')?.addEventListener('click', () => {
+        if (!_cdState.undoStack.length) return;
+        _cdState.redoStack.push(JSON.stringify(_cdState.doc));
+        _cdState.doc = JSON.parse(_cdState.undoStack.pop());
+        _cdState.selectedId = null;
+        _cdRenderCanvas();
+      });
+      document.getElementById('cdBtnRedo')?.addEventListener('click', () => {
+        if (!_cdState.redoStack.length) return;
+        _cdState.undoStack.push(JSON.stringify(_cdState.doc));
+        _cdState.doc = JSON.parse(_cdState.redoStack.pop());
+        _cdState.selectedId = null;
+        _cdRenderCanvas();
+      });
+      document.getElementById('cdBtnGrid')?.addEventListener('click', (e) => { _cdState.showGrid = !_cdState.showGrid; e.currentTarget.classList.toggle('btn-primary', _cdState.showGrid); _cdRenderCanvas(); });
+      document.getElementById('cdZoomSelect')?.addEventListener('change', (e) => { _cdState.zoom = Number(e.target.value || 1.5); _cdRenderCanvas(); });
+      document.getElementById('cdStudentPreviewSelect')?.addEventListener('change', (e) => { _cdState.previewStId = e.target.value; _cdRenderCanvas(); });
+
+      document.getElementById('cdBtnSaveApply')?.addEventListener('click', async () => {
+        const sch = getActiveSchool();
+        if (!sch || !_cdState.doc) return;
+        const tplId = _cdState.doc.orient === 'landscape' ? 'CUSTOM_L' : 'CUSTOM';
+        await updateIdSetting({
+          orientation: _cdState.doc.orient,
+          template: tplId,
+          customDesign: JSON.parse(JSON.stringify(_cdState.doc))
+        });
+        showToast('Custom Corel Studio design saved & applied to all cards!', 'success');
+      });
+
+      // Canvas Pointer Drag & Resize (works smoothly with both Mouse & Touch!)
+      const canvas = document.getElementById('cdCanvas');
+      const getPt = (ev) => {
+        const t = ev.touches ? ev.touches[0] : ev;
+        return { cx: t.clientX, cy: t.clientY };
+      };
+      const onDown = (ev) => {
+        const handle = ev.target.closest('[data-cd-resize]');
+        const elNode = ev.target.closest('.cd-el[data-cd-id]');
+        if (!elNode) {
+          _cdState.selectedId = null;
+          _cdRenderCanvas();
+          return;
+        }
+        const id = elNode.dataset.cdId;
+        const el = (_cdGetPage().elements || []).find((x) => x.id === id);
+        if (!el) return;
+        _cdState.selectedId = id;
+        if (el.locked) { _cdRenderCanvas(); return; }
+        ev.preventDefault();
+        _cdPushHistory();
+        const { cx, cy } = getPt(ev);
+        _cdState.drag = {
+          mode: handle ? handle.dataset.cdResize : 'move',
+          id,
+          startX: cx,
+          startY: cy,
+          origX: Number(el.x || 0),
+          origY: Number(el.y || 0),
+          origW: Number(el.w || 40),
+          origH: Number(el.h || 20)
+        };
+        _cdRenderCanvas();
+      };
+      const onMove = (ev) => {
+        const d = _cdState.drag;
+        if (!d) return;
+        ev.preventDefault();
+        const { cx, cy } = getPt(ev);
+        const dx = (cx - d.startX) / (_cdState.zoom || 1);
+        const dy = (cy - d.startY) / (_cdState.zoom || 1);
+        const el = (_cdGetPage().elements || []).find((x) => x.id === d.id);
+        if (!el) return;
+        const isL = _cdState.doc.orient === 'landscape';
+        const W = isL ? 342 : 216;
+        const H = isL ? 216 : 342;
+        const gv = document.getElementById('cdGuideV');
+        const gh = document.getElementById('cdGuideH');
+
+        if (d.mode === 'move') {
+          let nx = Math.round(d.origX + dx);
+          let ny = Math.round(d.origY + dy);
+          // Snap to horizontal / vertical center
+          const midX = Math.round((W - el.w) / 2);
+          const midY = Math.round((H - el.h) / 2);
+          if (Math.abs(nx - midX) <= 3) { nx = midX; if (gv) { gv.style.left = (W/2) + 'px'; gv.style.display = 'block'; } }
+          else if (gv) gv.style.display = 'none';
+          if (Math.abs(ny - midY) <= 3) { ny = midY; if (gh) { gh.style.top = (H/2) + 'px'; gh.style.display = 'block'; } }
+          else if (gh) gh.style.display = 'none';
+          el.x = nx;
+          el.y = ny;
+        } else {
+          if (d.mode === 'se' || d.mode === 'e') el.w = Math.max(8, Math.round(d.origW + dx));
+          if (d.mode === 'se' || d.mode === 's') el.h = Math.max(6, Math.round(d.origH + dy));
+        }
+        const dom = canvas.querySelector(`.cd-el[data-cd-id="${CSS.escape(el.id)}"]`);
+        if (dom) {
+          dom.style.left = el.x + 'px';
+          dom.style.top = el.y + 'px';
+          dom.style.width = el.w + 'px';
+          dom.style.height = el.h + 'px';
+        }
+        _cdRenderInspector();
+      };
+      const onUp = () => {
+        if (!_cdState.drag) return;
+        _cdState.drag = null;
+        const gv = document.getElementById('cdGuideV'); if (gv) gv.style.display = 'none';
+        const gh = document.getElementById('cdGuideH'); if (gh) gh.style.display = 'none';
+        _cdRenderCanvas();
+      };
+      canvas?.addEventListener('mousedown', onDown);
+      canvas?.addEventListener('touchstart', onDown, { passive: false });
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('mouseup', onUp);
+      window.addEventListener('touchend', onUp);
+
+      // Properties Inspector bindings
+      const updSel = (fn, recordUndo = false) => {
+        const el = (_cdGetPage().elements || []).find((x) => x.id === _cdState.selectedId);
+        if (!el) return;
+        if (recordUndo) _cdPushHistory();
+        fn(el);
+        _cdRenderCanvas();
+      };
+      document.getElementById('cdPropX')?.addEventListener('input', (e) => updSel((el) => { el.x = Number(e.target.value || 0); }));
+      document.getElementById('cdPropY')?.addEventListener('input', (e) => updSel((el) => { el.y = Number(e.target.value || 0); }));
+      document.getElementById('cdPropW')?.addEventListener('input', (e) => updSel((el) => { el.w = Math.max(8, Number(e.target.value || 8)); }));
+      document.getElementById('cdPropH')?.addEventListener('input', (e) => updSel((el) => { el.h = Math.max(6, Number(e.target.value || 6)); }));
+      document.getElementById('cdPropRot')?.addEventListener('input', (e) => updSel((el) => { el.rot = Number(e.target.value || 0); }));
+      document.getElementById('cdPropOp')?.addEventListener('input', (e) => updSel((el) => { el.op = Math.max(5, Math.min(100, Number(e.target.value || 100))); }));
+      document.getElementById('cdPropText')?.addEventListener('input', (e) => updSel((el) => { el.text = e.target.value; }));
+      document.getElementById('cdPropFont')?.addEventListener('change', (e) => updSel((el) => { el.font = e.target.value; }, true));
+      document.getElementById('cdPropFontSize')?.addEventListener('input', (e) => updSel((el) => { el.fontSize = Math.max(5, Math.min(48, Number(e.target.value || 9))); }));
+      document.getElementById('cdPropLs')?.addEventListener('input', (e) => updSel((el) => { el.ls = Number(e.target.value || 0); }));
+      document.getElementById('cdPropColor')?.addEventListener('input', (e) => updSel((el) => { el.color = e.target.value; }));
+      document.getElementById('cdPropBold')?.addEventListener('click', () => updSel((el) => { el.bold = !el.bold; }, true));
+      document.getElementById('cdPropItalic')?.addEventListener('click', () => updSel((el) => { el.italic = !el.italic; }, true));
+      document.getElementById('cdPropUpper')?.addEventListener('click', () => updSel((el) => { el.upper = !el.upper; }, true));
+      document.querySelectorAll('[data-cd-align]').forEach((b) => b.addEventListener('click', () => updSel((el) => { el.align = b.dataset.cdAlign; }, true)));
+      document.getElementById('cdPropBg')?.addEventListener('input', (e) => updSel((el) => { el.bg = e.target.value; }));
+      document.getElementById('cdPropBgTrans')?.addEventListener('change', (e) => updSel((el) => { el.bg = e.target.checked ? 'transparent' : (document.getElementById('cdPropBg')?.value || '#08203e'); }, true));
+      document.getElementById('cdPropBorderCol')?.addEventListener('input', (e) => updSel((el) => { el.borderCol = e.target.value; }));
+      document.getElementById('cdPropBorderW')?.addEventListener('input', (e) => updSel((el) => { el.borderW = Math.max(0, Number(e.target.value || 0)); }));
+      document.getElementById('cdPropRadius')?.addEventListener('input', (e) => updSel((el) => { el.radius = Math.max(0, Number(e.target.value || 0)); }));
+
+      // Fine 1px Nudge & Center Align buttons
+      document.querySelectorAll('[data-cd-nudge]').forEach((b) => b.addEventListener('click', () => {
+        const [nx, ny] = b.dataset.cdNudge.split(',').map(Number);
+        updSel((el) => { el.x = Math.round((el.x || 0) + nx); el.y = Math.round((el.y || 0) + ny); }, true);
+      }));
+      document.getElementById('cdAlignCenterH')?.addEventListener('click', () => {
+        const W = _cdState.doc.orient === 'landscape' ? 342 : 216;
+        updSel((el) => { el.x = Math.round((W - el.w) / 2); }, true);
+      });
+      document.getElementById('cdAlignCenterV')?.addEventListener('click', () => {
+        const H = _cdState.doc.orient === 'landscape' ? 216 : 342;
+        updSel((el) => { el.y = Math.round((H - el.h) / 2); }, true);
+      });
+
+      // Duplicate & Delete Selected
+      document.getElementById('cdBtnDupEl')?.addEventListener('click', () => {
+        const page = _cdGetPage();
+        const el = (page.elements || []).find((x) => x.id === _cdState.selectedId);
+        if (!el) return;
+        _cdPushHistory();
+        const copy = JSON.parse(JSON.stringify(el));
+        copy.id = uid('el');
+        copy.x = Math.round((copy.x || 0) + 8);
+        copy.y = Math.round((copy.y || 0) + 8);
+        copy.label = (copy.label || 'Layer') + ' copy';
+        page.elements.push(copy);
+        _cdState.selectedId = copy.id;
+        _cdRenderCanvas();
+      });
+      document.getElementById('cdBtnDelEl')?.addEventListener('click', () => {
+        const page = _cdGetPage();
+        const idx = (page.elements || []).findIndex((x) => x.id === _cdState.selectedId);
+        if (idx < 0) return;
+        _cdPushHistory();
+        page.elements.splice(idx, 1);
+        _cdState.selectedId = null;
+        _cdRenderCanvas();
+      });
+
+      // Layers List delegated actions
+      document.getElementById('cdLayerList')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-cd-lact]');
+        const page = _cdGetPage();
+        const els = page.elements || [];
+        if (btn) {
+          e.stopPropagation();
+          const lid = btn.dataset.cdLid;
+          const idx = els.findIndex((x) => x.id === lid);
+          if (idx < 0) return;
+          _cdPushHistory();
+          const act = btn.dataset.cdLact;
+          if (act === 'up' && idx < els.length - 1) { [els[idx], els[idx + 1]] = [els[idx + 1], els[idx]]; }
+          else if (act === 'down' && idx > 0) { [els[idx], els[idx - 1]] = [els[idx - 1], els[idx]]; }
+          else if (act === 'hide') { els[idx].hidden = !els[idx].hidden; }
+          else if (act === 'lock') { els[idx].locked = !els[idx].locked; }
+          _cdRenderCanvas();
+          return;
+        }
+        const row = e.target.closest('[data-cd-layer]');
+        if (row) { _cdState.selectedId = row.dataset.cdLayer; _cdRenderCanvas(); }
+      });
+
+      // Keyboard Arrow Nudge & Delete when Studio tab is active
+      window.addEventListener('keydown', (e) => {
+        if (app.activeTab !== 'studio' || !_cdState.selectedId) return;
+        const tag = (e.target && e.target.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        const step = e.shiftKey ? 5 : 1;
+        if (e.key === 'ArrowLeft') { e.preventDefault(); updSel((el) => { el.x -= step; }); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); updSel((el) => { el.x += step; }); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); updSel((el) => { el.y -= step; }); }
+        else if (e.key === 'ArrowDown') { e.preventDefault(); updSel((el) => { el.y += step; }); }
+        else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); document.getElementById('cdBtnDelEl')?.click(); }
+      });
+    }
+
+    document.getElementById('tabBtnStudio')?.addEventListener('click', () => switchTab('studio'));
 
     bootApp();
   </script>
