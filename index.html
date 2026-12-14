@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1e3a8a" id="metaThemeColor" />
-  <meta name="app-version" content="2026.12.14-v20.8" />
+  <meta name="app-version" content="2026.12.14-v20.9" />
   <meta name="description" content="ID Card Studio Pro — Offline-First Multi-School CR80 ID Card Maker PWA with 22 Templates, Smart Face-Fit, Duplex A4 PDF & Batch PNG ZIP Export." />
   <title>ID Card Studio Pro</title>
   <link rel="manifest" href="./manifest.json?v=13" />
@@ -1671,13 +1671,16 @@
     .cd-canvas.show-grid::after { content:''; position:absolute; inset:0; background-image:linear-gradient(to right, rgba(37,99,235,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(37,99,235,0.12) 1px, transparent 1px); background-size:12px 12px; pointer-events:none; z-index:990; }
     .cd-guide-v { position:absolute; top:0; bottom:0; width:1px; background:#ec4899; pointer-events:none; z-index:995; display:none; }
     .cd-guide-h { position:absolute; left:0; right:0; height:1px; background:#ec4899; pointer-events:none; z-index:995; display:none; }
-    .cd-el { position:absolute; box-sizing:border-box; cursor:move; touch-action:none; }
+    .cd-canvas { touch-action:none; }
+    .cd-el { position:absolute; box-sizing:border-box; cursor:move; touch-action:none; will-change:left,top,width,height; }
     .cd-el.cd-locked { cursor:not-allowed; }
-    .cd-el.cd-selected { outline:1.5px solid #2563eb; outline-offset:1px; }
-    .cd-handle { position:absolute; width:11px; height:11px; background:#ffffff; border:2px solid #2563eb; border-radius:50%; z-index:20; box-shadow:0 1px 4px rgba(0,0,0,0.3); }
-    .cd-handle-se { right:-6px; bottom:-6px; cursor:nwse-resize; }
-    .cd-handle-e { right:-6px; top:50%; transform:translateY(-50%); cursor:ew-resize; width:8px; height:14px; border-radius:4px; }
-    .cd-handle-s { bottom:-6px; left:50%; transform:translateX(-50%); cursor:ns-resize; width:14px; height:8px; border-radius:4px; }
+    .cd-el.cd-selected { outline:1.8px solid #2563eb; outline-offset:1px; z-index:50; }
+    .cd-el.cd-dragging { outline:2px solid #ec4899; box-shadow:0 4px 14px rgba(37,99,235,0.28); }
+    .cd-handle { position:absolute; width:16px; height:16px; background:#2563eb; border:2px solid #ffffff; border-radius:50%; z-index:60; box-shadow:0 2px 6px rgba(0,0,0,0.35); touch-action:none; }
+    .cd-handle::after { content:''; position:absolute; inset:-8px; }
+    .cd-handle-se { right:-8px; bottom:-8px; cursor:nwse-resize; }
+    .cd-handle-e { right:-7px; top:50%; transform:translateY(-50%); cursor:ew-resize; width:10px; height:18px; border-radius:5px; }
+    .cd-handle-s { bottom:-7px; left:50%; transform:translateX(-50%); cursor:ns-resize; width:18px; height:10px; border-radius:5px; }
     .cd-prop-row { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px; margin-bottom:7px; }
     .cd-prop-row-4 { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:4px; margin-bottom:7px; }
     .cd-mini-lbl { font-size:10px; font-weight:700; color:var(--text-muted); display:block; margin-bottom:2px; }
@@ -1742,7 +1745,7 @@
           <div class="brand-title" id="headerAppTitle">ID Card Studio Pro</div>
           <div class="brand-sub">
             <span id="headerSchoolSub">Multi-School Edition</span>
-            <span class="version-pill v8-pill" id="headerVersionPill">v20.8 Studio</span>
+            <span class="version-pill v8-pill" id="headerVersionPill">v20.9 Studio</span>
           </div>
         </div>
       </div>
@@ -2654,7 +2657,7 @@
         <div class="card" style="margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
-              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.14-v20.8</span></div>
+              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.14-v20.9</span></div>
               <div style="font-size:12px;color:var(--text-muted);">Check GitHub Pages / server for newer version without losing offline data.</div>
             </div>
             <button class="btn btn-soft btn-sm" id="btnCheckUpdateLive">Check for Updates</button>
@@ -3111,7 +3114,7 @@
   <script>
     'use strict';
 
-    const APP_VERSION = (document.querySelector('meta[name="app-version"]')?.content || '2026.12.14-v20.8').trim();
+    const APP_VERSION = (document.querySelector('meta[name="app-version"]')?.content || '2026.12.14-v20.9').trim();
     const IDB_NAME = 'MultiSchoolIDCardDB';
     const IDB_VERSION = 1;
     const PHOTO_JPEG_QUALITY = 0.88;
@@ -11815,101 +11818,172 @@
         showToast('Custom Corel Studio design saved & applied to all cards!', 'success');
       });
 
-      // Canvas Pointer Drag & Resize (works smoothly with both Mouse & Touch!)
+      // Ultra-smooth 60fps Pointer Events Drag & Resize (Zero DOM rebuild during touch/drag!)
       const canvas = document.getElementById('cdCanvas');
-      const getPt = (ev) => {
-        const t = ev.touches ? ev.touches[0] : ev;
-        return { cx: t.clientX, cy: t.clientY };
+      const _cdSyncSelectionDom = (newId) => {
+        _cdState.selectedId = newId;
+        if (!canvas) return;
+        canvas.querySelectorAll('.cd-el.cd-selected').forEach((n) => {
+          n.classList.remove('cd-selected', 'cd-dragging');
+          n.querySelectorAll('.cd-handle').forEach((h) => h.remove());
+        });
+        if (newId) {
+          const el = (_cdGetPage().elements || []).find((x) => x.id === newId);
+          const dom = canvas.querySelector(`.cd-el[data-cd-id="${CSS.escape(newId)}"]`);
+          if (dom && el) {
+            dom.classList.add('cd-selected');
+            if (!el.locked) {
+              dom.insertAdjacentHTML('beforeend', '<div class="cd-handle cd-handle-se" data-cd-resize="se"></div><div class="cd-handle cd-handle-e" data-cd-resize="e"></div><div class="cd-handle cd-handle-s" data-cd-resize="s"></div>');
+            }
+          }
+        }
+        _cdRenderInspector();
+        // Highlight active layer without rebuilding the whole list if possible
+        document.querySelectorAll('#cdLayerList .cd-layer-item').forEach((row) => {
+          row.classList.toggle('active', row.dataset.cdLayer === newId);
+        });
       };
-      const onDown = (ev) => {
+
+      let _cdRafId = 0;
+      const _cdApplyDragFrame = () => {
+        _cdRafId = 0;
+        const d = _cdState.drag;
+        if (!d || !d.dom) return;
+        const el = d.el;
+        const isL = _cdState.doc.orient === 'landscape';
+        const W = isL ? 342 : 216;
+        const H = isL ? 216 : 342;
+        const dx = (d.curX - d.startX) / (_cdState.zoom || 1);
+        const dy = (d.curY - d.startY) / (_cdState.zoom || 1);
+
+        if (d.mode === 'move') {
+          let nx = Math.round(d.origX + dx);
+          let ny = Math.round(d.origY + dy);
+          const midX = Math.round((W - el.w) / 2);
+          const midY = Math.round((H - el.h) / 2);
+          if (Math.abs(nx - midX) <= 3) { nx = midX; if (d.gv) { d.gv.style.left = (W / 2) + 'px'; d.gv.style.display = 'block'; } }
+          else if (d.gv) d.gv.style.display = 'none';
+          if (Math.abs(ny - midY) <= 3) { ny = midY; if (d.gh) { d.gh.style.top = (H / 2) + 'px'; d.gh.style.display = 'block'; } }
+          else if (d.gh) d.gh.style.display = 'none';
+          el.x = nx;
+          el.y = ny;
+          d.dom.style.left = nx + 'px';
+          d.dom.style.top = ny + 'px';
+          if (d.inpX) d.inpX.value = nx;
+          if (d.inpY) d.inpY.value = ny;
+        } else {
+          if (d.mode === 'se' || d.mode === 'e') {
+            el.w = Math.max(8, Math.round(d.origW + dx));
+            d.dom.style.width = el.w + 'px';
+            if (d.inpW) d.inpW.value = el.w;
+          }
+          if (d.mode === 'se' || d.mode === 's') {
+            el.h = Math.max(6, Math.round(d.origH + dy));
+            d.dom.style.height = el.h + 'px';
+            if (d.inpH) d.inpH.value = el.h;
+          }
+        }
+      };
+
+      const onPtrDown = (ev) => {
+        if (ev.button !== undefined && ev.button !== 0 && ev.pointerType === 'mouse') return;
         const handle = ev.target.closest('[data-cd-resize]');
         const elNode = ev.target.closest('.cd-el[data-cd-id]');
         if (!elNode) {
-          _cdState.selectedId = null;
-          _cdRenderCanvas();
+          _cdSyncSelectionDom(null);
           return;
         }
         const id = elNode.dataset.cdId;
         const el = (_cdGetPage().elements || []).find((x) => x.id === id);
         if (!el) return;
-        _cdState.selectedId = id;
-        if (el.locked) { _cdRenderCanvas(); return; }
+        if (_cdState.selectedId !== id) _cdSyncSelectionDom(id);
+        if (el.locked) return;
         ev.preventDefault();
-        _cdPushHistory();
-        const { cx, cy } = getPt(ev);
+        try { canvas.setPointerCapture(ev.pointerId); } catch (_) {}
+        elNode.classList.add('cd-dragging');
         _cdState.drag = {
+          pointerId: ev.pointerId,
           mode: handle ? handle.dataset.cdResize : 'move',
           id,
-          startX: cx,
-          startY: cy,
+          el,
+          dom: elNode,
+          gv: document.getElementById('cdGuideV'),
+          gh: document.getElementById('cdGuideH'),
+          inpX: document.getElementById('cdPropX'),
+          inpY: document.getElementById('cdPropY'),
+          inpW: document.getElementById('cdPropW'),
+          inpH: document.getElementById('cdPropH'),
+          startX: ev.clientX,
+          startY: ev.clientY,
+          curX: ev.clientX,
+          curY: ev.clientY,
           origX: Number(el.x || 0),
           origY: Number(el.y || 0),
           origW: Number(el.w || 40),
-          origH: Number(el.h || 20)
+          origH: Number(el.h || 20),
+          moved: false,
+          preSnap: null
         };
-        _cdRenderCanvas();
       };
-      const onMove = (ev) => {
+
+      const onPtrMove = (ev) => {
         const d = _cdState.drag;
-        if (!d) return;
+        if (!d || ev.pointerId !== d.pointerId) return;
         ev.preventDefault();
-        const { cx, cy } = getPt(ev);
-        const dx = (cx - d.startX) / (_cdState.zoom || 1);
-        const dy = (cy - d.startY) / (_cdState.zoom || 1);
-        const el = (_cdGetPage().elements || []).find((x) => x.id === d.id);
-        if (!el) return;
-        const isL = _cdState.doc.orient === 'landscape';
-        const W = isL ? 342 : 216;
-        const H = isL ? 216 : 342;
-        const gv = document.getElementById('cdGuideV');
-        const gh = document.getElementById('cdGuideH');
-
-        if (d.mode === 'move') {
-          let nx = Math.round(d.origX + dx);
-          let ny = Math.round(d.origY + dy);
-          // Snap to horizontal / vertical center
-          const midX = Math.round((W - el.w) / 2);
-          const midY = Math.round((H - el.h) / 2);
-          if (Math.abs(nx - midX) <= 3) { nx = midX; if (gv) { gv.style.left = (W/2) + 'px'; gv.style.display = 'block'; } }
-          else if (gv) gv.style.display = 'none';
-          if (Math.abs(ny - midY) <= 3) { ny = midY; if (gh) { gh.style.top = (H/2) + 'px'; gh.style.display = 'block'; } }
-          else if (gh) gh.style.display = 'none';
-          el.x = nx;
-          el.y = ny;
-        } else {
-          if (d.mode === 'se' || d.mode === 'e') el.w = Math.max(8, Math.round(d.origW + dx));
-          if (d.mode === 'se' || d.mode === 's') el.h = Math.max(6, Math.round(d.origH + dy));
+        if (!d.moved && (Math.abs(ev.clientX - d.startX) > 2 || Math.abs(ev.clientY - d.startY) > 2)) {
+          d.moved = true;
+          // Capture undo snapshot lazily only when drag actually starts (never blocks simple taps!)
+          d.preSnap = JSON.stringify(_cdState.doc);
         }
-        const dom = canvas.querySelector(`.cd-el[data-cd-id="${CSS.escape(el.id)}"]`);
-        if (dom) {
-          dom.style.left = el.x + 'px';
-          dom.style.top = el.y + 'px';
-          dom.style.width = el.w + 'px';
-          dom.style.height = el.h + 'px';
-        }
-        _cdRenderInspector();
+        if (!d.moved) return;
+        d.curX = ev.clientX;
+        d.curY = ev.clientY;
+        if (!_cdRafId) _cdRafId = requestAnimationFrame(_cdApplyDragFrame);
       };
-      const onUp = () => {
-        if (!_cdState.drag) return;
+
+      const onPtrUp = (ev) => {
+        const d = _cdState.drag;
+        if (!d || (ev && ev.pointerId !== undefined && ev.pointerId !== d.pointerId)) return;
+        if (_cdRafId) { cancelAnimationFrame(_cdRafId); _cdApplyDragFrame(); }
+        try { canvas.releasePointerCapture(d.pointerId); } catch (_) {}
+        if (d.dom) d.dom.classList.remove('cd-dragging');
+        if (d.gv) d.gv.style.display = 'none';
+        if (d.gh) d.gh.style.display = 'none';
+        const didResize = d.moved && d.mode !== 'move';
+        const needsRedraw = didResize && (d.el.kind === 'barcode' || d.el.kind === 'qr' || d.el.kind === 'sign');
+        if (d.moved && d.preSnap) {
+          _cdState.undoStack.push(d.preSnap);
+          if (_cdState.undoStack.length > 30) _cdState.undoStack.shift();
+          _cdState.redoStack = [];
+        }
         _cdState.drag = null;
-        const gv = document.getElementById('cdGuideV'); if (gv) gv.style.display = 'none';
-        const gh = document.getElementById('cdGuideH'); if (gh) gh.style.display = 'none';
-        _cdRenderCanvas();
+        if (needsRedraw) _cdRenderCanvas();
       };
-      canvas?.addEventListener('mousedown', onDown);
-      canvas?.addEventListener('touchstart', onDown, { passive: false });
-      window.addEventListener('mousemove', onMove);
-      window.addEventListener('touchmove', onMove, { passive: false });
-      window.addEventListener('mouseup', onUp);
-      window.addEventListener('touchend', onUp);
 
-      // Properties Inspector bindings
+      canvas?.addEventListener('pointerdown', onPtrDown);
+      canvas?.addEventListener('pointermove', onPtrMove);
+      canvas?.addEventListener('pointerup', onPtrUp);
+      canvas?.addEventListener('pointercancel', onPtrUp);
+
+      // Properties Inspector bindings (fast in-place DOM update, zero lag!)
       const updSel = (fn, recordUndo = false) => {
         const el = (_cdGetPage().elements || []).find((x) => x.id === _cdState.selectedId);
         if (!el) return;
         if (recordUndo) _cdPushHistory();
         fn(el);
-        _cdRenderCanvas();
+        const sch = getActiveSchool();
+        const st = _cdGetPreviewStudent();
+        const dom = canvas && canvas.querySelector(`.cd-el[data-cd-id="${CSS.escape(el.id)}"]`);
+        if (dom && sch) {
+          const isSel = dom.classList.contains('cd-selected');
+          dom.setAttribute('style', _cdElWrapperStyle(el));
+          const handles = (isSel && !el.locked)
+            ? '<div class="cd-handle cd-handle-se" data-cd-resize="se"></div><div class="cd-handle cd-handle-e" data-cd-resize="e"></div><div class="cd-handle cd-handle-s" data-cd-resize="s"></div>'
+            : '';
+          dom.innerHTML = _cdRenderSingleElInner(el, sch, st) + handles;
+        } else {
+          _cdRenderCanvas();
+        }
       };
       document.getElementById('cdPropX')?.addEventListener('input', (e) => updSel((el) => { el.x = Number(e.target.value || 0); }));
       document.getElementById('cdPropY')?.addEventListener('input', (e) => updSel((el) => { el.y = Number(e.target.value || 0); }));
