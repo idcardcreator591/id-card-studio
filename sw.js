@@ -1,6 +1,6 @@
-// Multi-School ID Card Studio Pro — Hardened Offline-First Service Worker (2026.12.14-v20.5)
+// Multi-School ID Card Studio Pro — Hardened Offline-First Service Worker (2026.12.14-v20.6)
 // Independent GitHub Pages & Firebase ready (zero hardcoded school branding)
-const APP_VERSION = '2026.12.14-v20.5';
+const APP_VERSION = '2026.12.14-v20.6';
 const CACHE_PREFIX = 'idcard-studio-pwa-';
 const CACHE_NAME = `${CACHE_PREFIX}${APP_VERSION}`;
 // Long-lived cache ONLY for verifiable CORS 200 OK CDN responses (never opaque errors)
