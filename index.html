@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1e3a8a" id="metaThemeColor" />
-  <meta name="app-version" content="2026.12.14-v18.2" />
-  <meta name="description" content="ID Card Studio Pro — Offline-First Multi-School CR80 ID Card Maker PWA with 19 Templates, Smart Face-Fit, Duplex A4 PDF & Batch PNG ZIP Export." />
+  <meta name="app-version" content="2026.12.14-v19.2" />
+  <meta name="description" content="ID Card Studio Pro — Offline-First Multi-School CR80 ID Card Maker PWA with 22 Templates, Smart Face-Fit, Duplex A4 PDF & Batch PNG ZIP Export." />
   <title>ID Card Studio Pro</title>
   <link rel="manifest" href="./manifest.json?v=13" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdn.sheetjs.com https://unpkg.com https://cdnjs.cloudflare.com blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://cdn.jsdelivr.net https://cdn.sheetjs.com https://unpkg.com https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com https://tessdata.projectnaptha.com data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'" />
@@ -1662,7 +1662,7 @@
           <div class="brand-title" id="headerAppTitle">ID Card Studio Pro</div>
           <div class="brand-sub">
             <span id="headerSchoolSub">Multi-School Edition</span>
-            <span class="version-pill v8-pill">v18.2 Studio</span>
+            <span class="version-pill v8-pill">v19.2 Studio</span>
           </div>
         </div>
       </div>
@@ -1673,9 +1673,9 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
           <span class="btn-lbl">Search</span>
         </button>
-        <button class="hdr-btn" id="btnUndo" title="Undo Last Edit (Ctrl+Z)" disabled>
+        <button class="hdr-btn" id="btnUndo" title="Undo Last Edit (7 steps · Ctrl+Z)" disabled>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
-          <span class="btn-lbl">Undo</span>
+          <span class="btn-lbl" id="btnUndoLbl">Undo</span>
         </button>
         <button class="hdr-btn" id="btnDarkMode" title="Toggle Dark / Light Mode">◐</button>
         <button class="hdr-btn" id="btnLargeText" title="Toggle Large Text (A+)">A+</button>
@@ -1733,7 +1733,7 @@
       </div>
       <h1 style="margin:0 0 8px;font-size:22px;font-weight:800;">Welcome to ID Card Studio Pro</h1>
       <p style="margin:0 0 20px;color:var(--text-muted);font-size:14px;line-height:1.5;">
-        100% offline-first Multi-School CR80 ID Card Maker with 19 templates, Smart Auto Face-Fit, Touch Photo Adjust, Batch PNG ZIP, Result Sheet JSON Import &amp; Duplex A4 PDF printing.
+        100% offline-first Multi-School CR80 ID Card Maker with 22 templates, Smart Auto Face-Fit, Touch Photo Adjust, Batch PNG ZIP, Result Sheet JSON Import &amp; Duplex A4 PDF printing.
       </p>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
         <button class="btn btn-primary" id="btnOnboardNewSchool" style="padding:10px 18px;font-size:14px;">+ Create Your First School</button>
@@ -2370,7 +2370,7 @@
         <div class="card" style="margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
-              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.14-v18.2</span></div>
+              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.14-v19.2</span></div>
               <div style="font-size:12px;color:var(--text-muted);">Check GitHub Pages / server for newer version without losing offline data.</div>
             </div>
             <button class="btn btn-soft btn-sm" id="btnCheckUpdateLive">Check for Updates</button>
@@ -2745,12 +2745,12 @@
   <script>
     'use strict';
 
-    const APP_VERSION = '2026.12.14-v18.2';
+    const APP_VERSION = '2026.12.14-v19.2';
     const IDB_NAME = 'MultiSchoolIDCardDB';
     const IDB_VERSION = 1;
     const PHOTO_JPEG_QUALITY = 0.88;
     const AUTO_LOCK_MS = 30 * 60 * 1000;
-    const MAX_UNDO_STEPS = 15;
+    const MAX_UNDO_STEPS = 7;
 
     // ==================== GLOBAL CRASH SHIELD ====================
     window.addEventListener('error', (ev) => {
@@ -3400,6 +3400,9 @@
       { id: 'P8', orient: 'portrait', name: 'Soft Pastel Easy', sub: 'Light Ink + Round Photo' },
       { id: 'P9', orient: 'portrait', name: 'Executive Stripe', sub: 'Left Color Accent Bar' },
       { id: 'P10', orient: 'portrait', name: 'Royal Gold Frame', sub: 'Double Gold Ribbon' },
+      { id: 'P11', orient: 'portrait', name: 'Royal Gold Curve', sub: 'Navy Side Rail + Gold Pill' },
+      { id: 'P12', orient: 'portrait', name: 'Executive Split Wave', sub: 'Side Photo + Wave Footer' },
+      { id: 'P13', orient: 'portrait', name: 'Imperial Ribbon Crest', sub: 'Gold Crest + Corner Wave' },
       { id: 'L1', orient: 'landscape', name: 'Corporate Classic', sub: 'Top Bar + Left Photo' },
       { id: 'L2', orient: 'landscape', name: 'Wave Horizon', sub: 'SVG Curved Header' },
       { id: 'L3', orient: 'landscape', name: 'Split Sidebar', sub: 'Colored Left Panel' },
@@ -3645,9 +3648,16 @@
     }
 
     // ==================== UNDO STACK (15 STEPS) ====================
-    function pushUndo(label) {
+    let _lastUndoPush = { label: '', ts: 0 };
+    function pushUndo(label, coalesceMs = 0) {
       const sch = getActiveSchool();
       if (!sch) return;
+      const now = Date.now();
+      if (coalesceMs > 0 && _lastUndoPush.label === label && (now - _lastUndoPush.ts) < coalesceMs && app.undoStack.length > 0) {
+        _lastUndoPush.ts = now;
+        return;
+      }
+      _lastUndoPush = { label, ts: now };
       app.undoStack.push({
         label,
         schoolId: sch.id,
@@ -3655,14 +3665,17 @@
         studentsByClass: JSON.parse(JSON.stringify(app.studentsByClass)),
         schoolSnapshot: JSON.parse(JSON.stringify(sch))
       });
-      if (app.undoStack.length > MAX_UNDO_STEPS) app.undoStack.shift();
+      while (app.undoStack.length > MAX_UNDO_STEPS) app.undoStack.shift();
       updateUndoButton();
     }
     function updateUndoButton() {
       const btn = document.getElementById('btnUndo');
       if (!btn) return;
-      btn.disabled = app.undoStack.length === 0;
-      btn.title = app.undoStack.length ? `Undo: ${app.undoStack[app.undoStack.length - 1].label} (Ctrl+Z)` : 'Undo (Ctrl+Z)';
+      const n = app.undoStack.length;
+      btn.disabled = n === 0;
+      const lbl = document.getElementById('btnUndoLbl');
+      if (lbl) lbl.textContent = n > 0 ? `Undo (${n}/${MAX_UNDO_STEPS})` : 'Undo';
+      btn.title = n ? `Undo (${n}/${MAX_UNDO_STEPS}): ${app.undoStack[n - 1].label} (Ctrl+Z)` : `Undo (0/${MAX_UNDO_STEPS} · Ctrl+Z)`;
     }
     async function performUndo() {
       if (!app.undoStack.length) return;
@@ -4140,8 +4153,216 @@
           <div style="font-size:7px;font-weight:800;color:#475569;border-top:1px solid #94a3b8;padding-top:1px;">Principal Sign</div>
         </div>` : '';
 
-      // PORTRAIT TEMPLATES (P1 - P7)
+      // PORTRAIT TEMPLATES (P1 - P13)
       if (isPort) {
+        const gold = '#d4a234';
+        const deepNavy = pri || '#0b2545';
+        const badgeFullTitle = staffMode ? 'STAFF ID CARD' : 'STUDENT ID CARD';
+        const frontBarcodeSvg = __BARCODE128.toSvg(buildStudentBarcodeText(st), tpl === 'P12' ? 176 : 114, 18);
+        const bcCodeText = buildStudentBarcodeText(st);
+
+        // Crisp monochrome vector SVG icons (zero cartoon emojis!)
+        const _ico = {
+          user: '<svg viewBox="0 0 24 24" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0"/></svg>',
+          cap: '<svg viewBox="0 0 24 24" width="7.5" height="7.5" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>',
+          hash: '<svg viewBox="0 0 24 24" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M5 9h14M5 15h14M10 4L8 20M16 4l-2 16"/></svg>',
+          cal: '<svg viewBox="0 0 24 24" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>',
+          phone: '<svg viewBox="0 0 24 24" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
+          pin: '<svg viewBox="0 0 24 24" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 21s-6-5.5-6-10a6 6 0 1 1 12 0c0 4.5-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg>',
+          leaf: '<svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 21V9"/><path d="M12 13c-4 0-6-3-6-6 3 0 6 2 6 6z"/><path d="M12 10c4 0 6-3 6-6-3 0-6 2-6 6z"/></svg>',
+          star: '<svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.1"><polygon points="12 2 15 9 22 9.5 16.5 14 18 21 12 17.5 6 21 7.5 14 2 9.5 9 9"/></svg>',
+          capLg: '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>',
+          book: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 6c3-1 7-1 10 1 3-2 7-2 10-1v13c-3-1-7-1-10 1-3-2-7-2-10-1z"/><path d="M12 7v13"/></svg>'
+        };
+        const iconDot = (svgStr) => `<span style="display:inline-flex;align-items:center;justify-content:center;width:11.5px;height:11.5px;border-radius:50%;background:${deepNavy};color:#fff;flex-shrink:0;">${svgStr}</span>`;
+        const rowIconSvg = (k) => {
+          const kl = String(k || '').toLowerCase();
+          if (kl.includes('class') || kl.includes('desig') || kl.includes('qual')) return _ico.cap;
+          if (kl.includes('roll') || kl.includes('id') || kl.includes('sr') || kl.includes('code')) return _ico.hash;
+          if (kl.includes('dob') || kl.includes('join')) return _ico.cal;
+          if (kl.includes('mobile') || kl.includes('phone')) return _ico.phone;
+          if (kl.includes('addr')) return _ico.pin;
+          return _ico.user;
+        };
+        const featherSvg = (w, h, colorMode = 'gold') => colorMode === 'gold'
+          ? `<svg viewBox="0 0 80 150" width="${w}" height="${h}" style="display:block;pointer-events:none;">
+              <path d="M44,146 Q38,94 42,16" fill="none" stroke="${gold}" stroke-width="1.8"/>
+              <path d="M42,20 C16,36 10,74 36,118 C48,92 68,66 64,34 C60,22 50,16 42,20 Z" fill="${deepNavy}" opacity="0.14"/>
+              <path d="M42,24 C22,42 18,76 38,112" fill="none" stroke="${deepNavy}" stroke-width="1.5"/>
+              <path d="M42,24 C60,40 62,74 40,114" fill="none" stroke="${acc}" stroke-width="1.5"/>
+              <path d="M38,44 C26,56 26,76 38,94" fill="none" stroke="${gold}" stroke-width="1.3"/>
+              <path d="M44,44 C56,56 56,76 42,96" fill="none" stroke="${gold}" stroke-width="1.3"/>
+              <ellipse cx="42" cy="54" rx="11" ry="15" fill="${deepNavy}"/>
+              <ellipse cx="42" cy="53" rx="7.5" ry="10.5" fill="${gold}"/>
+              <ellipse cx="42" cy="52" rx="4.5" ry="6.5" fill="${acc}"/>
+              <ellipse cx="42" cy="51" rx="2.2" ry="3.2" fill="#07162e"/>
+            </svg>`
+          : `<svg viewBox="0 0 80 150" width="${w}" height="${h}" style="display:block;pointer-events:none;opacity:0.17;">
+              <path d="M44,146 Q38,94 42,16" fill="none" stroke="${deepNavy}" stroke-width="1.8"/>
+              <path d="M42,20 C16,38 12,76 38,118 C52,92 68,66 64,34 C60,22 50,16 42,20 Z" fill="${deepNavy}" opacity="0.45"/>
+              <ellipse cx="42" cy="54" rx="10" ry="14" fill="${deepNavy}"/>
+              <ellipse cx="42" cy="53" rx="6" ry="9" fill="#ffffff"/>
+              <ellipse cx="42" cy="52" rx="3" ry="4.5" fill="${deepNavy}"/>
+            </svg>`;
+
+        const luxRowsHtml = (maxN = 6, fontSize = 7.3) => rows.slice(0, maxN).map(([k, v]) => `
+          <div style="display:flex;align-items:flex-start;gap:4px;font-size:${fontSize}px;line-height:1.25;margin-bottom:2.1px;">
+            ${iconDot(rowIconSvg(k))}
+            <span style="min-width:44px;color:${deepNavy};font-weight:800;flex-shrink:0;">${escHtml(k)}</span>
+            <span style="color:#0f172a;font-weight:700;word-break:break-word;">: ${escHtml(v)}</span>
+          </div>`).join('');
+
+        // ==================== P11: ROYAL GOLD CURVE (Exact Luxury Front) ====================
+        if (tpl === 'P11') {
+          const gid = `p11_${++_svgGradSeq}`;
+          return `<div class="cr80-card cr80-portrait" data-side="front" data-st-id="${escHtml(st.id)}" style="border:1.5px solid ${deepNavy};display:flex;flex-direction:column;background:#f8fafc;position:relative;overflow:hidden;">
+            ${frontBgHtml}${wmHtml}
+            ${!frontBgUrl ? `<svg viewBox="0 0 216 342" width="216" height="342" style="position:absolute;inset:0;z-index:0;pointer-events:none;">
+              <defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${deepNavy}"/><stop offset="100%" stop-color="#07162e"/></linearGradient></defs>
+              <path d="M0,0 L70,0 Q34,22 0,32 Z" fill="url(#${gid})"/>
+              <path d="M0,74 Q31,100 35,156 Q37,196 0,214 Z" fill="url(#${gid})"/>
+              <path d="M0,74 Q33,100 37,156 Q39,196 0,214" fill="none" stroke="${gold}" stroke-width="2.1"/>
+              <path d="M0,312 Q64,334 138,322 Q186,315 216,319 L216,342 L0,342 Z" fill="url(#${gid})"/>
+              <path d="M0,309 Q64,331 138,319 Q186,312 216,316" fill="none" stroke="${gold}" stroke-width="2.1"/>
+            </svg>` : ''}
+            <div style="position:absolute;right:4px;top:148px;z-index:1;pointer-events:none;">${featherSvg(48, 92, 'gold')}</div>
+            <div style="position:relative;z-index:2;padding:8px 8px 3px 10px;display:flex;align-items:center;gap:6px;">
+              ${logoUrl ? `<img src="${logoUrl}" alt="Logo" style="width:${Math.max(34, Math.min(44, logoPx + 6))}px;height:${Math.max(34, Math.min(44, logoPx + 6))}px;object-fit:contain;border-radius:50%;background:#fff;border:1.5px solid ${gold};padding:1.5px;flex-shrink:0;" />` : ''}
+              <div style="min-width:0;flex:1;text-align:left;">
+                <div style="font-size:${schoolFontPx}px;font-weight:900;color:${deepNavy};line-height:1.06;letter-spacing:-0.15px;word-break:break-word;">${escHtml(sch.name)}</div>
+                ${sch.tagline ? `<div style="font-size:6.7px;font-weight:800;color:${deepNavy};margin-top:1px;">— ${escHtml(sch.tagline)} —</div>` : ''}
+                ${sch.address ? `<div style="font-size:5.9px;font-weight:700;color:#334155;margin-top:1px;">${escHtml(sch.address)}</div>` : ''}
+              </div>
+            </div>
+            <div style="position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:3px 7px 3px 3px;">
+              <div style="width:28px;display:flex;flex-direction:column;align-items:center;gap:7px;color:#fff;font-size:5px;font-weight:800;letter-spacing:0.35px;text-align:center;">
+                <div style="display:flex;flex-direction:column;align-items:center;gap:1px;">${_ico.capLg}<span>LEARN</span></div>
+                <div style="display:flex;flex-direction:column;align-items:center;gap:1px;">${_ico.leaf}<span>GROW</span></div>
+                <div style="display:flex;flex-direction:column;align-items:center;gap:1px;">${_ico.star}<span>EXCEL</span></div>
+              </div>
+              <div class="id-photo-box" data-st-id="${escHtml(st.id)}" title="Drag to pan · Scroll/Pinch to zoom" style="width:82px;height:94px;border-radius:10px;border:2.4px solid ${gold};box-shadow:0 4px 10px rgba(15,23,42,0.22);background:#e2e8f0;flex-shrink:0;">
+                ${photoUrl ? `<img src="${photoUrl}" alt="" style="transform:translate(${((st.photoPosX ?? 50) - 50) * -0.5}%, ${((st.photoPosY ?? 12) - 12) * -0.5}%) scale(${st.photoZoom ?? 1});object-position:${st.photoPosX ?? 50}% ${st.photoPosY ?? 12}%;" />` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:8px;color:#94a3b8;font-weight:700;">PHOTO</div>`}
+              </div>
+              <div style="width:52px;text-align:center;color:${deepNavy};font-family:Georgia,serif;font-style:italic;font-weight:700;font-size:8.8px;line-height:1.12;margin-top:-18px;">
+                Small<br/>Steps<br/>Big<br/>Dreams
+                <div style="height:1.5px;background:${gold};margin:3px 6px 0;border-radius:9px;"></div>
+              </div>
+            </div>
+            <div style="position:relative;z-index:2;margin:1px 15px 4px;background:${deepNavy};border:1.5px solid ${gold};border-radius:999px;padding:3.5px 10px;text-align:center;box-shadow:0 3px 8px rgba(15,23,42,0.18);">
+              <div style="font-size:10.2px;font-weight:900;color:#ffffff;letter-spacing:0.3px;line-height:1.1;word-break:break-word;"><span style="color:${gold};font-size:8px;margin-right:4px;">→</span>${escHtml(st.name || defaultPersonName)}<span style="color:${gold};font-size:8px;margin-left:4px;">←</span></div>
+              <div style="font-size:6.2px;font-weight:800;color:${gold};letter-spacing:0.7px;margin-top:1px;">${badgeFullTitle}${cfg.showSession && sch.session ? ' · ' + escHtml(sch.session) : ''}</div>
+            </div>
+            <div style="position:relative;z-index:2;flex:1;padding:1px 11px 0;max-width:176px;">
+              ${luxRowsHtml(6, 7.2)}
+            </div>
+            <div style="position:relative;z-index:2;padding:2px 10px 15px;display:flex;align-items:flex-end;justify-content:space-between;gap:6px;">
+              <div style="text-align:center;line-height:1;">
+                ${frontBarcodeSvg}
+                <div style="font-size:6.1px;font-weight:800;color:#0f172a;letter-spacing:0.4px;margin-top:1px;">${escHtml(bcCodeText)}</div>
+              </div>
+              ${signBlockHtml}
+            </div>
+          </div>`;
+        }
+
+        // ==================== P12: EXECUTIVE SPLIT WAVE (Exact Luxury Front) ====================
+        if (tpl === 'P12') {
+          return `<div class="cr80-card cr80-portrait" data-side="front" data-st-id="${escHtml(st.id)}" style="border:1.5px solid ${deepNavy};display:flex;flex-direction:column;background:#ffffff;position:relative;overflow:hidden;">
+            ${frontBgHtml}${wmHtml}
+            ${!frontBgUrl ? `<svg viewBox="0 0 216 342" width="216" height="342" style="position:absolute;inset:0;z-index:0;pointer-events:none;">
+              <path d="M0,0 L216,0 L216,84 Q142,96 72,94 Q30,92 0,82 Z" fill="${deepNavy}"/>
+              <path d="M0,82 Q44,102 108,95 Q166,90 216,84 L216,104 Q150,114 78,107 Q32,103 0,111 Z" fill="${acc}" opacity="0.22"/>
+              <path d="M0,264 Q64,296 142,272 Q184,258 216,244 L216,298 L0,298 Z" fill="${acc}" opacity="0.2"/>
+              <path d="M0,302 Q58,288 122,298 Q174,306 216,296 L216,342 L0,342 Z" fill="${deepNavy}"/>
+              <path d="M36,332 Q108,323 180,331" fill="none" stroke="${gold}" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>` : ''}
+            <div style="position:relative;z-index:2;padding:7px 8px 4px;color:#fff;">
+              <div style="display:flex;align-items:center;gap:6px;">
+                ${logoUrl ? `<img src="${logoUrl}" alt="Logo" style="width:${Math.max(32, Math.min(42, logoPx + 4))}px;height:${Math.max(32, Math.min(42, logoPx + 4))}px;object-fit:contain;border-radius:50%;background:#fff;border:1.5px solid ${gold};padding:1.5px;flex-shrink:0;" />` : ''}
+                <div style="min-width:0;flex:1;text-align:${logoUrl ? 'left' : 'center'};">
+                  <div style="font-size:${schoolFontPx}px;font-weight:900;line-height:1.06;word-break:break-word;">${escHtml(sch.name)}</div>
+                  ${sch.tagline ? `<div style="font-size:6.7px;font-weight:700;opacity:0.95;margin-top:1px;">${escHtml(sch.tagline)}</div>` : ''}
+                  ${sch.address ? `<div style="font-size:5.8px;opacity:0.86;margin-top:1px;">${escHtml(sch.address)}</div>` : ''}
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:4px;font-size:6.3px;font-weight:800;color:${gold};letter-spacing:0.9px;">
+                <span style="flex:1;height:1px;background:${gold};opacity:0.75;"></span>
+                <span>LEARN &nbsp;•&nbsp; GROW &nbsp;•&nbsp; EXCEL</span>
+                <span style="flex:1;height:1px;background:${gold};opacity:0.75;"></span>
+              </div>
+            </div>
+            <div style="position:relative;z-index:2;flex:1;padding:12px 9px 4px;display:flex;gap:8px;align-items:flex-start;">
+              <div class="id-photo-box" data-st-id="${escHtml(st.id)}" title="Drag to pan · Scroll/Pinch to zoom" style="width:76px;height:102px;border-radius:8px;border:2px solid ${deepNavy};box-shadow:0 3px 8px rgba(15,23,42,0.16);background:#e2e8f0;flex-shrink:0;margin-top:4px;">
+                ${photoUrl ? `<img src="${photoUrl}" alt="" style="transform:translate(${((st.photoPosX ?? 50) - 50) * -0.5}%, ${((st.photoPosY ?? 12) - 12) * -0.5}%) scale(${st.photoZoom ?? 1});object-position:${st.photoPosX ?? 50}% ${st.photoPosY ?? 12}%;" />` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:8px;color:#94a3b8;font-weight:700;">PHOTO</div>`}
+              </div>
+              <div style="flex:1;min-width:0;">
+                <div style="background:${deepNavy};color:#fff;font-size:7.6px;font-weight:900;letter-spacing:0.4px;text-align:center;padding:3px 6px;border-radius:6px;margin-bottom:5px;">${badgeFullTitle}</div>
+                <div style="display:flex;font-size:7.2px;line-height:1.28;margin-bottom:2px;">
+                  <span style="min-width:38px;color:${deepNavy};font-weight:800;flex-shrink:0;">Name</span>
+                  <span style="color:#0f172a;font-weight:900;word-break:break-word;">: ${escHtml(st.name || defaultPersonName)}</span>
+                </div>
+                ${rows.slice(0, 6).map(([k, v]) => `
+                  <div style="display:flex;font-size:7px;line-height:1.28;margin-bottom:1.6px;">
+                    <span style="min-width:38px;color:${deepNavy};font-weight:800;flex-shrink:0;">${escHtml(k)}</span>
+                    <span style="color:#0f172a;font-weight:700;word-break:break-word;">: ${escHtml(v)}</span>
+                  </div>`).join('')}
+              </div>
+            </div>
+            <div style="position:relative;z-index:2;padding:2px 12px 7px;text-align:center;line-height:1;">
+              ${frontBarcodeSvg}
+              <div style="font-size:6.5px;font-weight:800;color:#0f172a;letter-spacing:0.6px;margin-top:2px;">${escHtml(bcCodeText)}</div>
+            </div>
+            <div style="position:relative;z-index:2;padding:6px 10px 10px;text-align:center;color:#ffffff;font-family:Georgia,serif;font-style:italic;font-size:9.3px;font-weight:700;letter-spacing:0.2px;">
+              Better Students &nbsp;•&nbsp; Brighter Future
+            </div>
+          </div>`;
+        }
+
+        // ==================== P13: IMPERIAL RIBBON CREST (Exact Luxury Front) ====================
+        if (tpl === 'P13') {
+          const gid = `p13_${++_svgGradSeq}`;
+          return `<div class="cr80-card cr80-portrait" data-side="front" data-st-id="${escHtml(st.id)}" style="border:1.5px solid ${deepNavy};display:flex;flex-direction:column;background:#fbfcfe;position:relative;overflow:hidden;">
+            ${frontBgHtml}${wmHtml}
+            ${!frontBgUrl ? `<svg viewBox="0 0 216 342" width="216" height="342" style="position:absolute;inset:0;z-index:0;pointer-events:none;">
+              <defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${deepNavy}"/><stop offset="100%" stop-color="#07162e"/></linearGradient></defs>
+              <path d="M0,298 Q54,324 128,314 Q176,308 216,334 L216,342 L0,342 Z" fill="url(#${gid})"/>
+              <path d="M0,294 Q54,320 128,310 Q176,304 216,330" fill="none" stroke="${gold}" stroke-width="2.4"/>
+            </svg>` : ''}
+            <div style="position:absolute;left:10px;bottom:4px;z-index:1;color:#fff;opacity:0.24;pointer-events:none;">${_ico.book}</div>
+            <div style="position:relative;z-index:2;padding:9px 9px 3px;display:flex;align-items:center;gap:6px;">
+              ${logoUrl ? `<img src="${logoUrl}" alt="Logo" style="width:${Math.max(34, Math.min(44, logoPx + 6))}px;height:${Math.max(34, Math.min(44, logoPx + 6))}px;object-fit:contain;border-radius:50%;background:#fff;border:1.5px solid ${deepNavy};padding:1.5px;flex-shrink:0;" />` : ''}
+              <div style="min-width:0;flex:1;text-align:${logoUrl ? 'left' : 'center'};">
+                <div style="font-size:${schoolFontPx}px;font-weight:900;color:${deepNavy};line-height:1.06;word-break:break-word;">${escHtml(sch.name)}</div>
+                ${sch.tagline ? `<div style="font-size:6.7px;font-weight:800;color:${deepNavy};margin-top:1px;"><span style="color:${gold};">—</span> ${escHtml(sch.tagline)} <span style="color:${gold};">—</span></div>` : ''}
+                ${sch.address ? `<div style="font-size:5.9px;font-weight:700;color:#334155;margin-top:1px;">${escHtml(sch.address)}</div>` : ''}
+              </div>
+            </div>
+            <div style="position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:6px;padding:3px 6px;">
+              <div style="width:48px;text-align:center;color:${deepNavy};font-family:Georgia,serif;font-style:italic;font-weight:700;font-size:8.4px;line-height:1.15;">
+                Better<br/>Students<br/>Brighter<br/>Future
+                <div style="height:1.5px;background:${gold};margin:3px 4px 0;border-radius:9px;"></div>
+              </div>
+              <div class="id-photo-box" data-st-id="${escHtml(st.id)}" title="Drag to pan · Scroll/Pinch to zoom" style="width:82px;height:94px;border-radius:10px;border:2.4px solid ${gold};box-shadow:0 4px 10px rgba(15,23,42,0.18);background:#e2e8f0;flex-shrink:0;">
+                ${photoUrl ? `<img src="${photoUrl}" alt="" style="transform:translate(${((st.photoPosX ?? 50) - 50) * -0.5}%, ${((st.photoPosY ?? 12) - 12) * -0.5}%) scale(${st.photoZoom ?? 1});object-position:${st.photoPosX ?? 50}% ${st.photoPosY ?? 12}%;" />` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:8px;color:#94a3b8;font-weight:700;">PHOTO</div>`}
+              </div>
+              <div style="width:46px;display:flex;justify-content:center;align-items:center;">${featherSvg(44, 86, 'watermark')}</div>
+            </div>
+            <div style="position:relative;z-index:2;margin:2px 16px 4px;background:${deepNavy};border-radius:999px;padding:3.5px 10px;text-align:center;box-shadow:0 3px 8px rgba(15,23,42,0.16);">
+              <div style="font-size:10.4px;font-weight:900;color:#ffffff;letter-spacing:0.3px;line-height:1.1;word-break:break-word;">${escHtml(st.name || defaultPersonName)}</div>
+              <div style="font-size:6.3px;font-weight:800;color:${gold};letter-spacing:0.7px;margin-top:1px;">${badgeFullTitle}${cfg.showSession && sch.session ? ' · ' + escHtml(sch.session) : ''}</div>
+            </div>
+            <div style="position:relative;z-index:2;flex:1;padding:1px 12px 0;">
+              ${luxRowsHtml(6, 7.2)}
+            </div>
+            <div style="position:relative;z-index:2;padding:2px 12px 16px;display:flex;align-items:flex-end;justify-content:space-between;gap:6px;">
+              <div style="text-align:center;line-height:1;">
+                ${frontBarcodeSvg}
+                <div style="font-size:6.1px;font-weight:800;color:#0f172a;letter-spacing:0.4px;margin-top:1px;">${escHtml(bcCodeText)}</div>
+              </div>
+              ${signBlockHtml}
+            </div>
+          </div>`;
+        }
         let headerBg = `background:${pri};color:#fff;`;
         let svgTop = '';
         let cardBorder = `border:1.5px solid ${pri};`;
@@ -4357,6 +4578,146 @@
 
       const backBgUrl = getPhotoUrl(photoKeyAsset(sch.id, 'backBg'));
       const backBgHtml = backBgUrl ? `<img src="${backBgUrl}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none;" />` : '';
+      const tpl = cfg.template || 'P1';
+      const gold = '#d4a234';
+      const logoUrl = getPhotoUrl(photoKeyAsset(sch.id, 'logo'));
+      const signUrl = getPhotoUrl(photoKeyAsset(sch.id, 'sign'));
+      const staffMode = isStaffCardMode(cfg);
+
+      // ==================== LUXURY BACK SIDES FOR P11 / P12 / P13 ====================
+      if (isPort && (tpl === 'P11' || tpl === 'P12' || tpl === 'P13')) {
+        const _bIco = {
+          pin: '<svg viewBox="0 0 24 24" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 21s-6-5.5-6-10a6 6 0 1 1 12 0c0 4.5-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg>',
+          phone: '<svg viewBox="0 0 24 24" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
+          cal: '<svg viewBox="0 0 24 24" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>',
+          alert: '<svg viewBox="0 0 24 24" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>',
+          book: '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6c3-1 7-1 10 1 3-2 7-2 10-1v13c-3-1-7-1-10 1-3-2-7-2-10-1z"/><path d="M12 7v13"/></svg>',
+          leaf: '<svg viewBox="0 0 24 24" width="9" height="9" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21V9"/><path d="M12 13c-4 0-6-3-6-6 3 0 6 2 6 6z"/><path d="M12 10c4 0 6-3 6-6-3 0-6 2-6 6z"/></svg>',
+          star: '<svg viewBox="0 0 24 24" width="9" height="9" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15 9 22 9.5 16.5 14 18 21 12 17.5 6 21 7.5 14 2 9.5 9 9"/></svg>',
+          user: '<svg viewBox="0 0 24 24" width="9" height="9" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0z"/></svg>'
+        };
+        const contactRow = (icoSvg, txt) => txt ? `<div style="display:flex;align-items:flex-start;gap:5px;font-size:7px;color:#0f172a;font-weight:700;line-height:1.25;margin-bottom:4px;"><span style="display:inline-flex;align-items:center;justify-content:center;width:12.5px;height:12.5px;border-radius:50%;background:${pri};color:#fff;flex-shrink:0;">${icoSvg}</span><span style="word-break:break-word;">${escHtml(txt)}</span></div>` : '';
+        const qrBox = qrSvg ? `<div style="text-align:center;flex-shrink:0;"><div style="display:inline-block;padding:3px;background:#fff;border:1.5px solid ${tpl === 'P11' ? gold : pri};border-radius:6px;">${qrSvg}</div><div style="font-size:6.1px;font-weight:800;color:${pri};margin-top:2px;">Scan for School Portal</div></div>` : '';
+
+        if (tpl === 'P11') {
+          return `<div class="cr80-card cr80-portrait" data-side="back" data-st-id="${escHtml(st.id)}" style="border:1.5px solid ${pri};display:flex;flex-direction:column;justify-content:space-between;background:#f8fafc;position:relative;overflow:hidden;">
+            ${backBgHtml}
+            ${!backBgUrl ? `<svg viewBox="0 0 216 342" width="216" height="342" style="position:absolute;inset:0;z-index:0;pointer-events:none;">
+              <path d="M0,0 L216,0 L216,112 Q108,136 0,112 Z" fill="${pri}"/>
+              <path d="M0,256 Q68,236 142,250 Q186,258 216,242 L216,342 L0,342 Z" fill="${pri}"/>
+              <path d="M0,253 Q68,233 142,247 Q186,255 216,239" fill="none" stroke="${gold}" stroke-width="2.2"/>
+              <path d="M16,306 Q20,284 30,270 M20,294 Q12,288 12,282 M23,286 Q32,282 34,276 M26,278 Q18,274 18,268" fill="none" stroke="${gold}" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>` : ''}
+            <div style="position:relative;z-index:2;padding:9px 10px 6px;color:#fff;text-align:center;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:3px;">
+                ${logoUrl ? `<img src="${logoUrl}" alt="Logo" style="width:36px;height:36px;object-fit:contain;border-radius:50%;background:#fff;border:1.5px solid ${gold};padding:1.5px;" />` : '<span></span>'}
+                <div style="font-family:Georgia,serif;font-style:italic;font-size:8.2px;line-height:1.12;text-align:right;color:#f8fafc;">Education<br/>Builds<br/>Better<br/>Tomorrows<div style="height:1.2px;background:${gold};margin-top:2px;"></div></div>
+              </div>
+              <div style="font-size:9.8px;font-weight:900;line-height:1.08;word-break:break-word;">${escHtml(sch.name)}</div>
+              ${sch.tagline ? `<div style="font-size:6.7px;font-weight:700;color:${gold};margin-top:2px;">— ${escHtml(sch.tagline)} —</div>` : ''}
+              ${sch.address ? `<div style="font-size:5.9px;opacity:0.88;margin-top:1px;">${escHtml(sch.address)}</div>` : ''}
+            </div>
+            <div style="position:relative;z-index:2;flex:1;padding:10px 10px 4px;display:flex;flex-direction:column;justify-content:space-between;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                <div style="flex:1;min-width:0;">
+                  ${contactRow(_bIco.pin, sch.address)}
+                  ${contactRow(_bIco.phone, sch.phone)}
+                  ${contactRow(_bIco.cal, sch.session ? 'Session: ' + sch.session : '')}
+                  ${contactRow(_bIco.alert, st.emergency ? 'Emergency: ' + st.emergency : '')}
+                </div>
+                ${qrBox}
+              </div>
+              <div style="background:rgba(30,58,138,0.1);border-radius:8px;padding:6px 8px;text-align:center;margin-top:4px;">
+                <div style="display:inline-flex;align-items:center;gap:4px;font-size:7.6px;font-weight:900;color:${pri};letter-spacing:0.3px;">${_bIco.user}<span>${staffMode ? 'STAFF DETAILS' : 'STUDENT DETAILS'}</span></div>
+                <div style="font-size:6.5px;font-weight:700;color:#334155;margin-top:2px;">— Discipline &nbsp;|&nbsp; Knowledge &nbsp;|&nbsp; Success —</div>
+              </div>
+            </div>
+            <div style="position:relative;z-index:2;padding:12px 10px 8px;text-align:center;color:#fff;">
+              <div style="font-family:Georgia,serif;font-style:italic;font-size:8.4px;line-height:1.2;">The future belongs<br/>to those who learn today</div>
+              <div style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:6.4px;font-weight:800;color:${gold};letter-spacing:0.7px;margin-top:6px;">
+                <span style="display:inline-flex;align-items:center;gap:2px;">${_bIco.book}LEARN</span><span>|</span>
+                <span style="display:inline-flex;align-items:center;gap:2px;">${_bIco.leaf}GROW</span><span>|</span>
+                <span style="display:inline-flex;align-items:center;gap:2px;">${_bIco.star}EXCEL</span>
+              </div>
+            </div>
+          </div>`;
+        }
+
+        if (tpl === 'P12') {
+          return `<div class="cr80-card cr80-portrait" data-side="back" data-st-id="${escHtml(st.id)}" style="border:1.5px solid ${pri};display:flex;flex-direction:column;justify-content:space-between;background:#f8fafc;position:relative;overflow:hidden;">
+            ${backBgHtml}
+            <div style="position:absolute;right:-4px;top:128px;z-index:0;opacity:0.12;pointer-events:none;">
+              <svg viewBox="0 0 80 150" width="66" height="120"><path d="M44,146 Q38,94 42,16" fill="none" stroke="${pri}" stroke-width="2"/><path d="M42,20 C16,38 12,76 38,118 C52,92 68,66 64,34 C60,22 50,16 42,20 Z" fill="${pri}" opacity="0.5"/><ellipse cx="42" cy="54" rx="10" ry="14" fill="${pri}"/></svg>
+            </div>
+            <div style="position:relative;z-index:2;padding:9px 10px 6px;border-bottom:1.5px solid ${pri};display:flex;align-items:center;gap:6px;">
+              ${logoUrl ? `<img src="${logoUrl}" alt="Logo" style="width:36px;height:36px;object-fit:contain;border-radius:50%;background:#fff;border:1.5px solid ${gold};padding:1.5px;flex-shrink:0;" />` : ''}
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:9.6px;font-weight:900;color:${pri};line-height:1.08;word-break:break-word;">${escHtml(sch.name)}</div>
+                ${sch.tagline ? `<div style="font-size:6.6px;font-weight:800;color:${pri};margin-top:1px;">— ${escHtml(sch.tagline)}</div>` : ''}
+                ${sch.address ? `<div style="font-size:5.8px;color:#334155;font-weight:700;margin-top:1px;">${escHtml(sch.address)}</div>` : ''}
+              </div>
+            </div>
+            <div style="position:relative;z-index:2;flex:1;padding:8px 11px;display:flex;flex-direction:column;justify-content:space-between;">
+              <div>
+                ${contactRow(_bIco.pin, sch.address)}
+                ${contactRow(_bIco.phone, sch.phone)}
+                ${contactRow(_bIco.cal, sch.session ? 'Session: ' + sch.session : '')}
+                ${contactRow(_bIco.alert, st.emergency ? 'Emergency: ' + st.emergency : '')}
+              </div>
+              <div style="display:flex;justify-content:center;margin:2px 0;">${qrBox}</div>
+              <div style="border-top:1px solid #cbd5e1;padding-top:5px;display:flex;justify-content:space-between;align-items:flex-end;gap:5px;text-align:center;">
+                <div style="flex:1;font-size:6px;font-weight:800;color:${pri};"><div style="height:14px;"></div><div style="border-top:1px solid #94a3b8;padding-top:1.5px;">Class Teacher</div></div>
+                <div style="flex:1;font-size:6px;font-weight:800;color:${pri};border-left:1px solid #cbd5e1;border-right:1px solid #cbd5e1;padding:0 3px;"><div style="height:14px;"></div><div style="border-top:1px solid #94a3b8;padding-top:1.5px;">Exam Incharge</div></div>
+                <div style="flex:1;font-size:6px;font-weight:800;color:${pri};">
+                  ${signUrl ? `<img src="${signUrl}" alt="Sign" style="height:15px;max-width:48px;object-fit:contain;display:block;margin:0 auto;" />` : `<div style="height:14px;"></div>`}
+                  <div style="border-top:1px solid #94a3b8;padding-top:1.5px;">Principal</div>
+                </div>
+              </div>
+            </div>
+            <div style="position:relative;z-index:2;background:${pri};color:${gold};padding:6px 8px;text-align:center;font-size:6.7px;font-weight:800;letter-spacing:1.1px;">
+              LEARN &nbsp;•&nbsp; GROW &nbsp;•&nbsp; EXCEL
+            </div>
+          </div>`;
+        }
+
+        // P13 Back
+        return `<div class="cr80-card cr80-portrait" data-side="back" data-st-id="${escHtml(st.id)}" style="border:1.5px solid ${pri};display:flex;flex-direction:column;justify-content:space-between;background:#fbfcfe;position:relative;overflow:hidden;">
+          ${backBgHtml}
+          ${!backBgUrl ? `<svg viewBox="0 0 216 342" width="216" height="342" style="position:absolute;inset:0;z-index:0;pointer-events:none;">
+            <path d="M0,0 L216,0 L216,74 Q108,92 0,74 Z" fill="${pri}"/>
+            <path d="M0,36 Q24,10 58,0 L46,0 Q18,12 0,28 Z" fill="${gold}" opacity="0.9"/>
+          </svg>` : ''}
+          <div style="position:relative;z-index:2;padding:10px 10px 6px;color:#fff;text-align:center;">
+            <div style="font-size:10px;font-weight:900;line-height:1.08;word-break:break-word;">${escHtml(sch.name)}</div>
+            ${sch.tagline ? `<div style="font-size:6.8px;font-weight:700;opacity:0.95;margin-top:2px;">${escHtml(sch.tagline)}</div>` : ''}
+            ${sch.address ? `<div style="font-size:5.8px;color:${gold};font-weight:700;margin-top:2px;">— ${escHtml(sch.address)} —</div>` : ''}
+          </div>
+          <div style="position:relative;z-index:2;flex:1;padding:6px 10px 4px;display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              ${contactRow(_bIco.pin, sch.address)}
+              ${contactRow(_bIco.phone, sch.phone)}
+              ${contactRow(_bIco.cal, sch.session ? 'Session: ' + sch.session : '')}
+              ${contactRow(_bIco.alert, st.emergency ? 'Emergency: ' + st.emergency : '')}
+            </div>
+            <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin:2px 0;">
+              ${qrBox}
+              <div style="font-family:Georgia,serif;font-style:italic;font-weight:700;font-size:9px;color:${pri};line-height:1.15;text-align:center;">Learn<br/>Grow<br/>Excel<div style="height:1.5px;background:${gold};margin-top:2px;"></div></div>
+            </div>
+            <div style="background:rgba(30,58,138,0.09);border-radius:8px;padding:5px 7px;">
+              <div style="display:inline-block;background:${pri};color:#fff;font-size:6.2px;font-weight:800;padding:1.5px 7px;border-radius:99px;letter-spacing:0.4px;margin-bottom:3px;">IMPORTANT INSTRUCTIONS</div>
+              ${rulesLines.slice(0, 4).map((l, idx) => `<div style="display:flex;gap:4px;font-size:6.2px;line-height:1.25;color:#1e293b;margin-bottom:1.5px;"><span style="display:inline-flex;align-items:center;justify-content:center;width:10px;height:10px;border-radius:50%;background:${pri};color:#fff;font-size:5.8px;font-weight:900;flex-shrink:0;">${idx + 1}</span><span>${escHtml(l.replace(/^\d+[\.)]\s*/, ''))}</span></div>`).join('')}
+            </div>
+          </div>
+          <div style="position:relative;z-index:2;background:${pri};color:${gold};padding:4px 8px 6px;text-align:center;">
+            <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:1px;">
+              <span style="flex:1;height:0.8px;background:${gold};opacity:0.65;"></span>
+              ${_bIco.book}
+              <span style="flex:1;height:0.8px;background:${gold};opacity:0.65;"></span>
+            </div>
+            <div style="font-size:6.4px;font-weight:800;letter-spacing:1.1px;">LEARN &nbsp;•&nbsp; GROW &nbsp;•&nbsp; EXCEL</div>
+          </div>
+        </div>`;
+      }
       return `<div class="cr80-card ${isPort ? 'cr80-portrait' : 'cr80-landscape'}" data-side="back" data-st-id="${escHtml(st.id)}" style="border:1.5px solid ${pri};display:flex;flex-direction:column;justify-content:space-between;background:#ffffff;">
         ${backBgHtml}
         <div style="position:relative;z-index:2;background:${backBgUrl ? 'rgba(15,23,42,0.72)' : pri};color:#fff;padding:7px 10px;text-align:center;font-size:9px;font-weight:800;letter-spacing:0.4px;">
@@ -4476,6 +4837,7 @@
         box.addEventListener('wheel', (e) => {
           const st = findSt(); if (!st) return;
           e.preventDefault();
+          pushUndo('Adjust Photo Zoom', 900);
           const cur = st.photoZoom ?? 1;
           st.photoZoom = Number(Math.max(1, Math.min(2.5, cur + (e.deltaY < 0 ? 0.08 : -0.08))).toFixed(2));
           st.updatedAt = serverNow();
@@ -4519,6 +4881,7 @@
     async function resetStudentPhotoFraming(stId) {
       const st = getActiveStudents().find((s) => s.id === stId);
       if (!st) return;
+      pushUndo('Reset Photo Framing');
       st.photoPosX = 50; st.photoPosY = 12; st.photoZoom = 1; st.updatedAt = serverNow();
       await persistActiveSchoolData();
       renderIdCardsGrid();
@@ -4531,6 +4894,7 @@
       const url = getPhotoUrl(photoKeyStudent(sch.id, st.id));
       if (!url) { showToast('No photo uploaded for this student.', 'warn'); return; }
       const fit = await autoDetectPhotoFraming(url);
+      pushUndo('Auto-Fit Photo');
       st.photoPosX = fit.photoPosX; st.photoPosY = fit.photoPosY; st.photoZoom = fit.photoZoom; st.updatedAt = serverNow();
       await persistActiveSchoolData();
       renderIdCardsGrid();
@@ -5291,7 +5655,7 @@
 
       // Base card (vector rounded rect) + optional Custom Front Background
       pdf.setFillColor(255, 255, 255);
-      pdf.setDrawColor(...(tpl === 'P3' || tpl === 'P10' ? [180, 83, 9] : pri));
+      pdf.setDrawColor(...(tpl === 'P3' || tpl === 'P10' || tpl === 'P11' || tpl === 'P13' ? [180, 130, 35] : pri));
       pdf.setLineWidth(tpl === 'P3' || tpl === 'P10' || tpl === 'L7' ? 0.55 : 0.35);
       pdf.roundedRect(x, y, w, h, 2.2, 2.2, 'FD');
       if (frontBgUrl) {
@@ -5315,8 +5679,8 @@
             if (tpl === 'P2' || tpl === 'P6') {
               pdf.setFillColor(...acc);
               pdf.triangle(x + w * 0.45, y + headH, x + w, y + headH - 3.2, x + w, y + headH, 'F');
-            } else if (tpl === 'P3' || tpl === 'P10') {
-              pdf.setFillColor(245, 158, 11);
+            } else if (tpl === 'P3' || tpl === 'P10' || tpl === 'P11' || tpl === 'P12' || tpl === 'P13') {
+              pdf.setFillColor(212, 162, 52);
               pdf.rect(x - bleed, y + headH - 1.1, w + bleed * 2, 1.1, 'F');
             } else if (tpl === 'P5') {
               pdf.setFillColor(...acc);
@@ -7030,6 +7394,7 @@
     async function updateIdSetting(patch) {
       const sch = getActiveSchool();
       if (!sch) return;
+      pushUndo('Edit ID Card Design', 900);
       sch.idSettings = Object.assign(getIdSettings(), patch);
       if (patch.orientation) {
         const prefix = patch.orientation === 'portrait' ? 'P' : 'L';
@@ -7195,6 +7560,7 @@
       const name = prompt('Enter New Class Name (e.g. Class 6 or 10-A):');
       if (!name || !name.trim()) return;
       const cls = name.trim();
+      pushUndo(`Add Class ${cls}`);
       if (!app.studentsByClass[cls]) app.studentsByClass[cls] = [];
       app.activeClass = cls;
       await persistActiveSchoolData();
@@ -7406,6 +7772,7 @@
       const sch = getActiveSchool(); if (!sch) return;
       const name = normUpper(document.getElementById('schName').value);
       if (!name) { showToast('School Name is required.', 'warn'); return; }
+      pushUndo('Edit School Profile');
       sch.name = name;
       sch.tagline = normUpper(document.getElementById('schTagline').value);
       sch.address = normUpper(document.getElementById('schAddress').value);
