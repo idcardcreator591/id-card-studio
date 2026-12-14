@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1e3a8a" id="metaThemeColor" />
-  <meta name="app-version" content="2026.12.14-v19.2" />
+  <meta name="app-version" content="2026.12.14-v20.2" />
   <meta name="description" content="ID Card Studio Pro — Offline-First Multi-School CR80 ID Card Maker PWA with 22 Templates, Smart Face-Fit, Duplex A4 PDF & Batch PNG ZIP Export." />
   <title>ID Card Studio Pro</title>
   <link rel="manifest" href="./manifest.json?v=13" />
@@ -15,7 +15,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
 
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e3a8a'/%3E%3Crect x='12' y='18' width='40' height='28' rx='4' fill='%23ffffff'/%3E%3Ccircle cx='24' cy='31' r='6' fill='%232563eb'/%3E%3Crect x='34' y='25' width='13' height='3.5' rx='1.5' fill='%231e3a8a'/%3E%3Crect x='34' y='32' width='10' height='3' rx='1.5' fill='%2394a3b8'/%3E%3C/svg%3E" />
   <style>
     :root {
       --primary: #1e3a8a;
@@ -175,7 +174,7 @@
       background: var(--surface);
       border-bottom: 1px solid var(--border);
       position: sticky;
-      top: 56px;
+      top: var(--hdr-h, 56px);
       z-index: 350;
     }
     .tab-bar-inner {
@@ -1612,6 +1611,36 @@
       transform-origin: top left;
     }
 
+
+    /* v20.0 All Students Details & Smart Scan Modal */
+    .allstu-summary-bar {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+      padding: 8px 10px; border-radius: 10px; margin-bottom: 10px;
+      background: #eef2ff; border: 1px solid #c7d2fe; font-size: 11.5px; font-weight: 700; color: #1e1b4b;
+    }
+    .allstu-summary-pill {
+      padding: 2px 8px; border-radius: 999px; background: #ffffff;
+      border: 1px solid #c7d2fe; color: #312e81; font-size: 11px;
+    }
+    .allstu-summary-pill.warn { background: #fef3c7; border-color: #fcd34d; color: #78350f; }
+    .allstu-mapper-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 8px;
+      padding: 10px; border-radius: 10px; background: #f8fafc; border: 1px solid var(--border); margin-bottom: 10px;
+    }
+    .allstu-mapper-grid .field label { font-size: 10.5px; margin-bottom: 2px; }
+    .allstu-mapper-grid .field select { padding: 4px 6px; font-size: 11.5px; }
+    tr.allstu-lowconf { background: rgba(254, 243, 199, 0.72) !important; }
+    .allstu-check-badge {
+      display: inline-block; margin-left: 4px; padding: 1px 5px; border-radius: 6px;
+      background: #fde68a; color: #78350f; font-size: 9.5px; font-weight: 800; white-space: nowrap;
+    }
+    body.dark-mode .allstu-summary-bar { background: #1e293b; border-color: #334155; color: #e2e8f0; }
+    body.dark-mode .allstu-summary-pill { background: #0f172a; border-color: #334155; color: #93c5fd; }
+    body.dark-mode .allstu-summary-pill.warn { background: #451a03; border-color: #b45309; color: #fde68a; }
+    body.dark-mode .allstu-mapper-grid { background: #0f172a; border-color: #334155; }
+    body.dark-mode tr.allstu-lowconf { background: rgba(120, 53, 15, 0.35) !important; }
+    body.dark-mode .allstu-check-badge { background: #78350f; color: #fde68a; }
+
   </style>
 </head>
 <body>
@@ -1662,7 +1691,7 @@
           <div class="brand-title" id="headerAppTitle">ID Card Studio Pro</div>
           <div class="brand-sub">
             <span id="headerSchoolSub">Multi-School Edition</span>
-            <span class="version-pill v8-pill">v19.2 Studio</span>
+            <span class="version-pill v8-pill">v20.2 Studio</span>
           </div>
         </div>
       </div>
@@ -1804,6 +1833,10 @@
               <span class="act-ico ico-pill-cyan"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg></span>
               <span>OCR Scan</span>
             </button>
+            <button class="btn btn-soft act-btn" id="btnAllStudentsAdd" title="All Students Details Add & Auto-Fill (Excel, Multi-Page PDF, Register Photos, Paste Text across All Classes)">
+              <span class="act-ico ico-pill-emerald"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg></span>
+              <span>All Students Add</span>
+            </button>
             <button class="btn btn-soft act-btn" id="btnBulkPhoto">
               <span class="act-ico ico-pill-indigo"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span>
               <span>Bulk Photos</span>
@@ -1887,7 +1920,7 @@
           </div>
 
           <div class="side-section">
-            <div class="side-title"><span>19 Easy CR80 Layouts</span><div style="display:flex;align-items:center;gap:6px;"><button class="btn btn-xs btn-soft" id="btnOpenLayoutGallery" type="button">🖼️ Gallery</button><span id="activeTplLabel" style="color:var(--primary);">P1</span></div></div>
+            <div class="side-title"><span>22 Easy CR80 Layouts</span><div style="display:flex;align-items:center;gap:6px;"><button class="btn btn-xs btn-soft" id="btnOpenLayoutGallery" type="button">🖼️ Gallery</button><span id="activeTplLabel" style="color:var(--primary);">P1</span></div></div>
             <div class="tpl-grid" id="templateGrid"></div>
           </div>
 
@@ -2370,7 +2403,7 @@
         <div class="card" style="margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
-              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.14-v19.2</span></div>
+              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.14-v20.2</span></div>
               <div style="font-size:12px;color:var(--text-muted);">Check GitHub Pages / server for newer version without losing offline data.</div>
             </div>
             <button class="btn btn-soft btn-sm" id="btnCheckUpdateLive">Check for Updates</button>
@@ -2501,7 +2534,7 @@
       </div>
       <div class="modal-body" style="padding-top:10px;">
         <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
-          <button class="btn btn-sm" id="btnLayoutGalPort" type="button">Portrait Layouts (10)</button>
+          <button class="btn btn-sm" id="btnLayoutGalPort" type="button">Portrait Layouts (13)</button>
           <button class="btn btn-sm" id="btnLayoutGalLand" type="button">Landscape Layouts (9)</button>
         </div>
         <div id="layoutGalGrid" class="layout-gal-grid" style="max-height:60vh;overflow-y:auto;"></div>
@@ -2650,6 +2683,127 @@
     </div>
   </div>
 
+  <!-- All Students Details & Smart Scan Modal (v20.0) -->
+  <div class="modal-backdrop" id="modalAllStudents">
+    <div class="modal-box" style="max-width:1020px;">
+      <div class="modal-head">
+        <h3>📋 All Students Details — Smart Auto-Fill &amp; Scan (All Classes)</h3>
+        <button class="btn btn-xs" onclick="closeModal('modalAllStudents')">✕</button>
+      </div>
+      <div class="modal-body" style="max-height:76vh;overflow-y:auto;">
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:10px;">
+          <div class="field" style="min-width:230px;flex:1;">
+            <label>Target Class Routing</label>
+            <select id="allStuTargetClass" class="input"></select>
+          </div>
+          <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+            📊 Excel / CSV
+            <input type="file" id="allStuExcelInput" accept=".xlsx,.xls,.csv" style="display:none;" />
+          </label>
+          <label class="btn btn-accent btn-sm" style="cursor:pointer;">
+            📄 PDF (All Pages)
+            <input type="file" id="allStuPdfInput" accept=".pdf,application/pdf" style="display:none;" />
+          </label>
+          <label class="btn btn-soft btn-sm" style="cursor:pointer;">
+            📷 Register Photo(s)
+            <input type="file" id="allStuPhotoInput" accept="image/*" multiple style="display:none;" />
+          </label>
+          <label class="btn btn-sm" style="cursor:pointer;">
+            🗂️ Mixed Batch
+            <input type="file" id="allStuFileInput" accept=".xlsx,.xls,.csv,.pdf,image/*" multiple style="display:none;" />
+          </label>
+          <button type="button" class="btn btn-sm" id="btnAllStuRotateRetry" style="display:none;">↻ Rotate 90° &amp; Re-Scan</button>
+        </div>
+
+        <div id="allStuProgressWrap" style="display:none;margin-bottom:10px;">
+          <div style="font-size:12px;font-weight:700;" id="allStuProgressText">Processing...</div>
+          <div style="height:8px;background:var(--border);border-radius:99px;overflow:hidden;margin-top:4px;">
+            <div id="allStuProgressBar" style="height:100%;width:10%;background:var(--primary);transition:width 0.25s;"></div>
+          </div>
+        </div>
+
+        <div id="allStuExcelSheetWrap" style="display:none;margin-bottom:8px;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:12px;font-weight:700;">Excel Sheet:</span>
+            <select id="allStuExcelSheetSelect" class="input" style="max-width:340px;padding:5px 8px;font-size:12px;"></select>
+          </div>
+        </div>
+
+        <div id="allStuColMapperGrid" class="allstu-mapper-grid" style="display:none;">
+          <div class="field"><label>Class (Auto-Route)</label><select id="allStuMapClass" class="input"></select></div>
+          <div class="field"><label>Roll No</label><select id="allStuMapRoll" class="input"></select></div>
+          <div class="field"><label>SR No</label><select id="allStuMapSr" class="input"></select></div>
+          <div class="field"><label>NIC / PEN</label><select id="allStuMapNic" class="input"></select></div>
+          <div class="field"><label>Student Name *</label><select id="allStuMapName" class="input"></select></div>
+          <div class="field"><label>Father Name</label><select id="allStuMapFather" class="input"></select></div>
+          <div class="field"><label>Mother Name</label><select id="allStuMapMother" class="input"></select></div>
+          <div class="field"><label>DOB</label><select id="allStuMapDob" class="input"></select></div>
+          <div class="field"><label>Blood Group</label><select id="allStuMapBlood" class="input"></select></div>
+          <div class="field"><label>Mobile</label><select id="allStuMapMobile" class="input"></select></div>
+          <div class="field"><label>Address</label><select id="allStuMapAddress" class="input"></select></div>
+        </div>
+
+        <details style="margin-bottom:10px;">
+          <summary style="cursor:pointer;font-size:12px;font-weight:700;color:var(--primary);">📝 Quick Paste Text / WhatsApp Bio-Data / Register Lines</summary>
+          <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;">
+            <textarea id="allStuTextArea" class="input" rows="4" placeholder="Paste Excel rows, register text, or WhatsApp bio-data (Name: ..., Father: ..., Class: ..., Mobile: ...)"></textarea>
+            <div style="display:flex;gap:8px;justify-content:flex-end;">
+              <button type="button" class="btn btn-sm btn-primary" id="btnParseAllStuText">Analyze Text</button>
+            </div>
+          </div>
+        </details>
+
+        <div id="allStuClassSummaryBar" class="allstu-summary-bar" style="display:none;"></div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+          <div style="font-size:12.5px;font-weight:800;">
+            Preview (<span id="allStuCount">0</span> student(s))
+            <span style="font-weight:500;color:var(--text-muted);font-size:11.5px;">— Amber rows need verification</span>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <label style="font-size:12px;font-weight:700;display:flex;align-items:center;gap:5px;cursor:pointer;">
+              <input type="checkbox" id="allStuReplaceToggle" />
+              Replace Existing Class Data
+            </label>
+            <button type="button" class="btn btn-xs btn-soft" id="btnAddAllStuRow">+ Add Blank Row</button>
+          </div>
+        </div>
+
+        <div class="table-wrap" style="max-height:38vh;overflow:auto;">
+          <table class="data-table" style="min-width:860px;">
+            <thead>
+              <tr>
+                <th style="width:28px;"><input type="checkbox" id="allStuCheckAll" checked /></th>
+                <th style="width:118px;">Class</th>
+                <th style="width:56px;">Roll</th>
+                <th style="width:66px;">SR</th>
+                <th style="width:96px;">NIC</th>
+                <th style="min-width:130px;">Student Name</th>
+                <th style="min-width:120px;">Father Name</th>
+                <th style="min-width:110px;">Mother Name</th>
+                <th style="width:92px;">DOB</th>
+                <th style="width:56px;">Blood</th>
+                <th style="width:98px;">Mobile</th>
+                <th style="min-width:110px;">Address</th>
+                <th style="width:30px;"></th>
+              </tr>
+            </thead>
+            <tbody id="allStuPreviewTbody"></tbody>
+          </table>
+        </div>
+
+        <div id="allStuSkippedWrap" style="display:none;margin-top:10px;border-top:1px solid var(--border);padding-top:8px;">
+          <div style="font-size:12px;font-weight:700;margin-bottom:6px;">Skipped / Unparsed Lines (<span id="allStuSkippedCount">0</span>) — Click + Add to Rescue</div>
+          <div id="allStuSkippedList" class="promote-list" style="max-height:120px;"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeModal('modalAllStudents')">Cancel</button>
+        <button class="btn btn-primary" id="btnConfirmAllStu">Save / Auto-Update Students</button>
+      </div>
+    </div>
+  </div>
+
   <!-- OCR Register Scanner — Crop & Rotate Modal -->
   <div class="modal-backdrop" id="modalOcrCrop">
     <div class="modal-box" style="max-width:640px;">
@@ -2690,45 +2844,6 @@
     </div>
   </div>
 
-  <!-- OCR Smart Review Table Modal -->
-  <div class="modal-backdrop" id="modalOcrReview">
-    <div class="modal-box" style="max-width:860px;">
-      <div class="modal-head">
-        <h3>OCR Smart Review — Verify Before Import</h3>
-        <button class="btn btn-xs" onclick="closeModal('modalOcrReview')">✕</button>
-      </div>
-      <div class="modal-body">
-        <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">
-          Amber rows have missing mobile or low OCR confidence — edit inline before importing to <strong id="ocrTargetClassLabel"></strong>.
-        </div>
-        <div class="table-wrap" style="max-height:42vh;overflow-y:auto;">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th style="width:32px;"><input type="checkbox" id="ocrCheckAll" checked /></th>
-                <th style="width:60px;">Roll</th>
-                <th>Student Name</th>
-                <th>Father Name</th>
-                <th style="width:120px;">Mobile</th>
-                <th style="width:76px;">SR No</th>
-                <th style="width:100px;">DOB</th>
-              </tr>
-            </thead>
-            <tbody id="ocrReviewTbody"></tbody>
-          </table>
-        </div>
-        <div id="ocrSkippedWrap" style="display:none;margin-top:12px;border-top:1px solid var(--border);padding-top:10px;">
-          <div style="font-size:12px;font-weight:700;margin-bottom:6px;">Skipped / Bina-Mobile Lines (Click + Add to Rescue)</div>
-          <div id="ocrSkippedList" class="promote-list" style="max-height:130px;"></div>
-        </div>
-      </div>
-      <div class="modal-foot">
-        <button class="btn" onclick="closeModal('modalOcrReview')">Cancel</button>
-        <button class="btn btn-primary" id="btnImportOcrRows">Import Selected to Class</button>
-      </div>
-    </div>
-  </div>
-
   <div class="pin-screen" id="pinLockScreen">
     <div class="pin-card">
       <h2 style="margin:0 0 6px;font-size:20px;">ID Card Studio Locked</h2>
@@ -2745,7 +2860,7 @@
   <script>
     'use strict';
 
-    const APP_VERSION = '2026.12.14-v19.2';
+    const APP_VERSION = '2026.12.14-v20.2';
     const IDB_NAME = 'MultiSchoolIDCardDB';
     const IDB_VERSION = 1;
     const PHOTO_JPEG_QUALITY = 0.88;
@@ -3532,6 +3647,24 @@
     async function _saveDeletedStudents() {
       try { await idbPut('meta', { key: 'deletedStudents', value: app.deletedStudents || {} }); } catch (e) {}
     }
+    async function _saveDeletedClasses() {
+      try { await idbPut('meta', { key: 'deletedClasses', value: app.deletedClasses || {} }); } catch (e) {}
+    }
+    async function _recordDeletedClass(schoolId, clsName) {
+      if (!schoolId || !clsName) return;
+      app.deletedClasses = app.deletedClasses || {};
+      app.deletedClasses[schoolId] = app.deletedClasses[schoolId] || {};
+      app.deletedClasses[schoolId][safeClassFbKey(clsName)] = serverNow();
+      await _saveDeletedClasses();
+    }
+    async function _clearDeletedClass(schoolId, clsName) {
+      if (!schoolId || !clsName || !app.deletedClasses || !app.deletedClasses[schoolId]) return;
+      const cKey = safeClassFbKey(clsName);
+      if (app.deletedClasses[schoolId][cKey]) {
+        delete app.deletedClasses[schoolId][cKey];
+        await _saveDeletedClasses();
+      }
+    }
     async function _saveStudentsEtagMap() {
       try { await idbPut('meta', { key: 'fbStudentsEtag', value: app.fbStudentsEtag || {} }); } catch (e) {}
     }
@@ -3560,6 +3693,8 @@
         app.deletedPhotos = (dRec && dRec.value && typeof dRec.value === 'object') ? dRec.value : {};
         const dsRec = await idbGet('meta', 'deletedStudents');
         app.deletedStudents = (dsRec && dsRec.value && typeof dsRec.value === 'object') ? dsRec.value : {};
+        const dclRec = await idbGet('meta', 'deletedClasses');
+        app.deletedClasses = (dclRec && dclRec.value && typeof dclRec.value === 'object') ? dclRec.value : {};
         const sRec = await idbGet('meta', 'fbLastSyncMap');
         app.fbLastSyncMap = (sRec && sRec.value && typeof sRec.value === 'object') ? sRec.value : {};
         const eRec = await idbGet('meta', 'fbStudentsEtag');
@@ -3579,6 +3714,7 @@
       } catch (e) {
         app.deletedPhotos = app.deletedPhotos || {};
         app.deletedStudents = app.deletedStudents || {};
+        app.deletedClasses = app.deletedClasses || {};
         app.fbLastSyncMap = app.fbLastSyncMap || {};
         app.fbStudentsEtag = app.fbStudentsEtag || {};
         app.fbClassEtags = app.fbClassEtags || {};
@@ -3701,6 +3837,17 @@
         }
         if (_clearedAny) _saveDeletedStudents();
       }
+      if (_uSch && app.deletedClasses && app.deletedClasses[_uSch.id]) {
+        let _clearedCls = false;
+        for (const clsName of Object.keys(app.studentsByClass || {})) {
+          const cKey = safeClassFbKey(clsName);
+          if (app.deletedClasses[_uSch.id][cKey]) {
+            delete app.deletedClasses[_uSch.id][cKey];
+            _clearedCls = true;
+          }
+        }
+        if (_clearedCls) _saveDeletedClasses();
+      }
       const idx = app.schools.findIndex((s) => s.id === snap.schoolId);
       if (idx !== -1) app.schools[idx] = snap.schoolSnapshot;
       await persistActiveSchoolData({ allClasses: true });
@@ -3756,7 +3903,10 @@
         _markProfileDirty(sch.id);
       }
       await idbPut('schools', sch);
-      if (!opts || !opts.fromCloud) broadcastMutation();
+      if (!opts || !opts.fromCloud) {
+        broadcastMutation();
+        triggerAutoPushIfEnabled();
+      }
     }
 
     async function loadSchoolPhotosFromIdb(schoolId) {
@@ -3851,10 +4001,11 @@
         idSettings: DEFAULT_ID_SETTINGS(),
         updatedAt: Date.now()
       };
-      const s1 = { id: uid('st'), roll: '01', name: 'AARAV SHARMA', father: 'RAJESH SHARMA', mother: 'SUNITA SHARMA', dob: '14/08/2014', blood: 'B+', sr: '1001', nic: 'PEN2026001', mobile: '9829011223', emergency: '9829011224', address: 'SECTOR 4, MODEL TOWN', photoZoom: 1, photoPosX: 50, photoPosY: 12 };
-      const s2 = { id: uid('st'), roll: '02', name: 'ANANYA VERMA', father: 'VIKRAM VERMA', mother: 'POOJA VERMA', dob: '22/03/2015', blood: 'O+', sr: '1002', nic: 'PEN2026002', mobile: '9829022334', emergency: '', address: 'CIVIL LINES, JAIPUR', photoZoom: 1, photoPosX: 50, photoPosY: 12 };
-      const s3 = { id: uid('st'), roll: '03', name: 'ROHAN PATEL', father: 'MAHESH PATEL', mother: 'REKHA PATEL', dob: '05/11/2014', blood: 'A+', sr: '1003', nic: 'PEN2026003', mobile: '9829033445', emergency: '', address: 'SHANTI NAGAR, JAIPUR', photoZoom: 1, photoPosX: 50, photoPosY: 12 };
-      const s4 = { id: uid('st'), roll: '04', name: 'PRIYA RATHORE', father: 'SURESH RATHORE', mother: 'MEENA RATHORE', dob: '19/01/2015', blood: 'AB+', sr: '1004', nic: 'PEN2026004', mobile: '', emergency: '', address: 'STATION ROAD, JAIPUR', photoZoom: 1, photoPosX: 50, photoPosY: 12 };
+      const _demoTs = serverNow();
+      const s1 = { id: uid('st'), roll: '01', name: 'AARAV SHARMA', father: 'RAJESH SHARMA', mother: 'SUNITA SHARMA', dob: '14/08/2014', blood: 'B+', sr: '1001', nic: 'PEN2026001', mobile: '9829011223', emergency: '9829011224', address: 'SECTOR 4, MODEL TOWN', photoZoom: 1, photoPosX: 50, photoPosY: 12, updatedAt: _demoTs };
+      const s2 = { id: uid('st'), roll: '02', name: 'ANANYA VERMA', father: 'VIKRAM VERMA', mother: 'POOJA VERMA', dob: '22/03/2015', blood: 'O+', sr: '1002', nic: 'PEN2026002', mobile: '9829022334', emergency: '', address: 'CIVIL LINES, JAIPUR', photoZoom: 1, photoPosX: 50, photoPosY: 12, updatedAt: _demoTs };
+      const s3 = { id: uid('st'), roll: '03', name: 'ROHAN PATEL', father: 'MAHESH PATEL', mother: 'REKHA PATEL', dob: '05/11/2014', blood: 'A+', sr: '1003', nic: 'PEN2026003', mobile: '9829033445', emergency: '', address: 'SHANTI NAGAR, JAIPUR', photoZoom: 1, photoPosX: 50, photoPosY: 12, updatedAt: _demoTs };
+      const s4 = { id: uid('st'), roll: '04', name: 'PRIYA RATHORE', father: 'SURESH RATHORE', mother: 'MEENA RATHORE', dob: '19/01/2015', blood: 'AB+', sr: '1004', nic: 'PEN2026004', mobile: '', emergency: '', address: 'STATION ROAD, JAIPUR', photoZoom: 1, photoPosX: 50, photoPosY: 12, updatedAt: _demoTs };
 
       app.schools.push(demoSch);
       await persistSchoolProfile(demoSch);
@@ -4155,6 +4306,7 @@
 
       // PORTRAIT TEMPLATES (P1 - P13)
       if (isPort) {
+        const photoUrl = getPhotoUrl(photoKeyStudent(sch.id, st.id));
         const gold = '#d4a234';
         const deepNavy = pri || '#0b2545';
         const badgeFullTitle = staffMode ? 'STAFF ID CARD' : 'STUDENT ID CARD';
@@ -4227,7 +4379,7 @@
             </svg>` : ''}
             <div style="position:absolute;right:4px;top:148px;z-index:1;pointer-events:none;">${featherSvg(48, 92, 'gold')}</div>
             <div style="position:relative;z-index:2;padding:8px 8px 3px 10px;display:flex;align-items:center;gap:6px;">
-              ${logoUrl ? `<img src="${logoUrl}" alt="Logo" style="width:${Math.max(34, Math.min(44, logoPx + 6))}px;height:${Math.max(34, Math.min(44, logoPx + 6))}px;object-fit:contain;border-radius:50%;background:#fff;border:1.5px solid ${gold};padding:1.5px;flex-shrink:0;" />` : ''}
+              ${logoUrl ? `<img src="${logoUrl}" alt="Logo" style="width:${Math.max(34, Math.min(44, logoSz + 6))}px;height:${Math.max(34, Math.min(44, logoSz + 6))}px;object-fit:contain;border-radius:50%;background:#fff;border:1.5px solid ${gold};padding:1.5px;flex-shrink:0;" />` : ''}
               <div style="min-width:0;flex:1;text-align:left;">
                 <div style="font-size:${schoolFontPx}px;font-weight:900;color:${deepNavy};line-height:1.06;letter-spacing:-0.15px;word-break:break-word;">${escHtml(sch.name)}</div>
                 ${sch.tagline ? `<div style="font-size:6.7px;font-weight:800;color:${deepNavy};margin-top:1px;">— ${escHtml(sch.tagline)} —</div>` : ''}
@@ -4241,7 +4393,7 @@
                 <div style="display:flex;flex-direction:column;align-items:center;gap:1px;">${_ico.star}<span>EXCEL</span></div>
               </div>
               <div class="id-photo-box" data-st-id="${escHtml(st.id)}" title="Drag to pan · Scroll/Pinch to zoom" style="width:82px;height:94px;border-radius:10px;border:2.4px solid ${gold};box-shadow:0 4px 10px rgba(15,23,42,0.22);background:#e2e8f0;flex-shrink:0;">
-                ${photoUrl ? `<img src="${photoUrl}" alt="" style="transform:translate(${((st.photoPosX ?? 50) - 50) * -0.5}%, ${((st.photoPosY ?? 12) - 12) * -0.5}%) scale(${st.photoZoom ?? 1});object-position:${st.photoPosX ?? 50}% ${st.photoPosY ?? 12}%;" />` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:8px;color:#94a3b8;font-weight:700;">PHOTO</div>`}
+                ${photoUrl ? `<img src="${photoUrl}" alt="" style="object-position:${st.photoPosX ?? 50}% ${st.photoPosY ?? 12}%;transform:scale(${st.photoZoom ?? 1});" /><div class="id-photo-hint">Drag / Pinch</div>` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:8px;color:#94a3b8;font-weight:700;">PHOTO</div>`}
               </div>
               <div style="width:52px;text-align:center;color:${deepNavy};font-family:Georgia,serif;font-style:italic;font-weight:700;font-size:8.8px;line-height:1.12;margin-top:-18px;">
                 Small<br/>Steps<br/>Big<br/>Dreams
@@ -4260,7 +4412,7 @@
                 ${frontBarcodeSvg}
                 <div style="font-size:6.1px;font-weight:800;color:#0f172a;letter-spacing:0.4px;margin-top:1px;">${escHtml(bcCodeText)}</div>
               </div>
-              ${signBlockHtml}
+              ${signBlock}
             </div>
           </div>`;
         }
@@ -4278,7 +4430,7 @@
             </svg>` : ''}
             <div style="position:relative;z-index:2;padding:7px 8px 4px;color:#fff;">
               <div style="display:flex;align-items:center;gap:6px;">
-                ${logoUrl ? `<img src="${logoUrl}" alt="Logo" style="width:${Math.max(32, Math.min(42, logoPx + 4))}px;height:${Math.max(32, Math.min(42, logoPx + 4))}px;object-fit:contain;border-radius:50%;background:#fff;border:1.5px solid ${gold};padding:1.5px;flex-shrink:0;" />` : ''}
+                ${logoUrl ? `<img src="${logoUrl}" alt="Logo" style="width:${Math.max(32, Math.min(42, logoSz + 4))}px;height:${Math.max(32, Math.min(42, logoSz + 4))}px;object-fit:contain;border-radius:50%;background:#fff;border:1.5px solid ${gold};padding:1.5px;flex-shrink:0;" />` : ''}
                 <div style="min-width:0;flex:1;text-align:${logoUrl ? 'left' : 'center'};">
                   <div style="font-size:${schoolFontPx}px;font-weight:900;line-height:1.06;word-break:break-word;">${escHtml(sch.name)}</div>
                   ${sch.tagline ? `<div style="font-size:6.7px;font-weight:700;opacity:0.95;margin-top:1px;">${escHtml(sch.tagline)}</div>` : ''}
@@ -4293,7 +4445,7 @@
             </div>
             <div style="position:relative;z-index:2;flex:1;padding:12px 9px 4px;display:flex;gap:8px;align-items:flex-start;">
               <div class="id-photo-box" data-st-id="${escHtml(st.id)}" title="Drag to pan · Scroll/Pinch to zoom" style="width:76px;height:102px;border-radius:8px;border:2px solid ${deepNavy};box-shadow:0 3px 8px rgba(15,23,42,0.16);background:#e2e8f0;flex-shrink:0;margin-top:4px;">
-                ${photoUrl ? `<img src="${photoUrl}" alt="" style="transform:translate(${((st.photoPosX ?? 50) - 50) * -0.5}%, ${((st.photoPosY ?? 12) - 12) * -0.5}%) scale(${st.photoZoom ?? 1});object-position:${st.photoPosX ?? 50}% ${st.photoPosY ?? 12}%;" />` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:8px;color:#94a3b8;font-weight:700;">PHOTO</div>`}
+                ${photoUrl ? `<img src="${photoUrl}" alt="" style="object-position:${st.photoPosX ?? 50}% ${st.photoPosY ?? 12}%;transform:scale(${st.photoZoom ?? 1});" /><div class="id-photo-hint">Drag / Pinch</div>` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:8px;color:#94a3b8;font-weight:700;">PHOTO</div>`}
               </div>
               <div style="flex:1;min-width:0;">
                 <div style="background:${deepNavy};color:#fff;font-size:7.6px;font-weight:900;letter-spacing:0.4px;text-align:center;padding:3px 6px;border-radius:6px;margin-bottom:5px;">${badgeFullTitle}</div>
@@ -4330,7 +4482,7 @@
             </svg>` : ''}
             <div style="position:absolute;left:10px;bottom:4px;z-index:1;color:#fff;opacity:0.24;pointer-events:none;">${_ico.book}</div>
             <div style="position:relative;z-index:2;padding:9px 9px 3px;display:flex;align-items:center;gap:6px;">
-              ${logoUrl ? `<img src="${logoUrl}" alt="Logo" style="width:${Math.max(34, Math.min(44, logoPx + 6))}px;height:${Math.max(34, Math.min(44, logoPx + 6))}px;object-fit:contain;border-radius:50%;background:#fff;border:1.5px solid ${deepNavy};padding:1.5px;flex-shrink:0;" />` : ''}
+              ${logoUrl ? `<img src="${logoUrl}" alt="Logo" style="width:${Math.max(34, Math.min(44, logoSz + 6))}px;height:${Math.max(34, Math.min(44, logoSz + 6))}px;object-fit:contain;border-radius:50%;background:#fff;border:1.5px solid ${deepNavy};padding:1.5px;flex-shrink:0;" />` : ''}
               <div style="min-width:0;flex:1;text-align:${logoUrl ? 'left' : 'center'};">
                 <div style="font-size:${schoolFontPx}px;font-weight:900;color:${deepNavy};line-height:1.06;word-break:break-word;">${escHtml(sch.name)}</div>
                 ${sch.tagline ? `<div style="font-size:6.7px;font-weight:800;color:${deepNavy};margin-top:1px;"><span style="color:${gold};">—</span> ${escHtml(sch.tagline)} <span style="color:${gold};">—</span></div>` : ''}
@@ -4343,7 +4495,7 @@
                 <div style="height:1.5px;background:${gold};margin:3px 4px 0;border-radius:9px;"></div>
               </div>
               <div class="id-photo-box" data-st-id="${escHtml(st.id)}" title="Drag to pan · Scroll/Pinch to zoom" style="width:82px;height:94px;border-radius:10px;border:2.4px solid ${gold};box-shadow:0 4px 10px rgba(15,23,42,0.18);background:#e2e8f0;flex-shrink:0;">
-                ${photoUrl ? `<img src="${photoUrl}" alt="" style="transform:translate(${((st.photoPosX ?? 50) - 50) * -0.5}%, ${((st.photoPosY ?? 12) - 12) * -0.5}%) scale(${st.photoZoom ?? 1});object-position:${st.photoPosX ?? 50}% ${st.photoPosY ?? 12}%;" />` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:8px;color:#94a3b8;font-weight:700;">PHOTO</div>`}
+                ${photoUrl ? `<img src="${photoUrl}" alt="" style="object-position:${st.photoPosX ?? 50}% ${st.photoPosY ?? 12}%;transform:scale(${st.photoZoom ?? 1});" /><div class="id-photo-hint">Drag / Pinch</div>` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:8px;color:#94a3b8;font-weight:700;">PHOTO</div>`}
               </div>
               <div style="width:46px;display:flex;justify-content:center;align-items:center;">${featherSvg(44, 86, 'watermark')}</div>
             </div>
@@ -4359,7 +4511,7 @@
                 ${frontBarcodeSvg}
                 <div style="font-size:6.1px;font-weight:800;color:#0f172a;letter-spacing:0.4px;margin-top:1px;">${escHtml(bcCodeText)}</div>
               </div>
-              ${signBlockHtml}
+              ${signBlock}
             </div>
           </div>`;
         }
@@ -4461,7 +4613,7 @@
 
       if (tpl === 'L3') {
         return `<div class="cr80-card cr80-landscape" data-side="front" data-st-id="${escHtml(st.id)}" style="${cardBorderL}display:flex;">
-          ${wmHtml}
+          ${frontBgHtml}${wmHtml}
           <div style="position:relative;z-index:2;width:112px;background:linear-gradient(180deg, ${pri} 0%, ${acc} 100%);color:#fff;padding:10px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;">
             ${logoHtml}
             ${renderPhotoHtml(sch, st, 72, 88, '8px', '#ffffff')}
@@ -4470,7 +4622,7 @@
           <div style="position:relative;z-index:2;flex:1;padding:9px 10px 6px;display:flex;flex-direction:column;justify-content:space-between;min-width:0;">
             <div>
               <div style="font-size:${schoolFontPx}px;font-weight:900;color:${pri};line-height:1.12;">${escHtml(sch.name)}</div>
-              <div style="font-size:11px;font-weight:900;color:#0f172a;margin:5px 0 4px;border-bottom:1.5px solid ${acc};padding-bottom:2px;">${escHtml(st.name || 'STUDENT NAME')}</div>
+              <div style="font-size:11px;font-weight:900;color:#0f172a;margin:5px 0 4px;border-bottom:1.5px solid ${acc};padding-bottom:2px;">${escHtml(st.name || defaultPersonName)}</div>
               ${rowsHtml}
             </div>
             <div style="display:flex;justify-content:space-between;align-items:flex-end;">
@@ -4755,7 +4907,23 @@
 
       const grid = document.getElementById('cardsPreviewGrid');
       if (!list.length) {
-        grid.innerHTML = `<div class="empty-state">No students in <strong>${escHtml(app.activeClass)}</strong> yet. Add students in the <strong>Students Details</strong> tab first.</div>`;
+        const staffPrev = isStaffCardMode(cfg);
+        const samplePerson = staffPrev
+          ? { id: '__sample_preview__', roll: 'EMP-01', name: 'SAMPLE TEACHER', father: 'SENIOR TEACHER', mother: 'ENGLISH', qualification: 'M.A., B.ED.', dob: '15/08/1992', blood: 'B+', sr: '01/07/2023', mobile: '9876543210', emergency: '9876543211', address: sch.address || 'SCHOOL CAMPUS', photoPosX: 50, photoPosY: 12, photoZoom: 1 }
+          : { id: '__sample_preview__', roll: '01', name: 'SAMPLE STUDENT', father: 'FATHER NAME', mother: 'MOTHER NAME', dob: '14/08/2012', blood: 'B+', sr: '2026/101', mobile: '9876543210', emergency: '9876543211', address: sch.address || 'CITY, RAJASTHAN', photoPosX: 50, photoPosY: 12, photoZoom: 1 };
+        const frontSample = (cfg.side === 'front' || cfg.side === 'both') ? renderFrontCardHtml(sch, samplePerson, cfg) : '';
+        const backSample = (cfg.side === 'back' || cfg.side === 'both') ? renderBackCardHtml(sch, samplePerson, cfg) : '';
+        grid.innerHTML = `
+          <div class="card-slot" style="grid-column:1 / -1;max-width:100%;">
+            <div class="card-slot-head" style="flex-wrap:wrap;gap:8px;">
+              <span class="badge badge-info">LIVE DESIGN PREVIEW (Sample · ${escHtml(app.activeClass)} has 0 entries)</span>
+              <button class="btn btn-xs btn-primary" type="button" onclick="openStudentModal()">+ Add ${staffPrev ? 'Teacher / Staff' : 'Student'}</button>
+            </div>
+            <div class="card-pair" style="justify-content:center;">${frontSample}${backSample}</div>
+            <div style="text-align:center;font-size:11.5px;color:var(--text-muted);margin-top:6px;">
+              You can freely test all <strong>22 Layouts</strong>, colors, logo size &amp; Front/Back here — add ${staffPrev ? 'staff' : 'students'} anytime when ready!
+            </div>
+          </div>`;
         return;
       }
 
@@ -4802,7 +4970,8 @@
     let _wheelSaveTimer = null;
     window.addEventListener('mouseup', () => {
       if (_activePhotoDrag) {
-        if (_activePhotoDrag.st) _activePhotoDrag.st.updatedAt = serverNow();
+        const st = getActiveStudents().find((s) => s.id === _activePhotoDrag.stId);
+        if (st) st.updatedAt = serverNow();
         _activePhotoDrag = null;
         persistActiveSchoolData();
       }
@@ -4827,6 +4996,7 @@
 
         box.addEventListener('mousedown', (e) => {
           const st = findSt(); if (!st) return;
+          pushUndo('Adjust Photo Position', 900);
           _activePhotoDrag = {
             box, stId,
             startX: e.clientX, startY: e.clientY,
@@ -5269,7 +5439,8 @@
                 address: normUpper(s.address || ''),
                 photoZoom: Number(s.photoZoom || 1),
                 photoPosX: Number(s.photoPosX ?? 50),
-                photoPosY: Number(s.photoPosY ?? 12)
+                photoPosY: Number(s.photoPosY ?? 12),
+                updatedAt: serverNow()
               });
               if (s.photo && typeof s.photo === 'string' && s.photo.startsWith('data:image')) {
                 await setPhotoRecord(photoKeyStudent(sch.id, newId), s.photo);
@@ -5367,7 +5538,8 @@
               address: normUpper(s.address || ''),
               photoZoom: Number(s.photoZoom || 1),
               photoPosX: Number(s.photoPosX ?? 50),
-              photoPosY: Number(s.photoPosY ?? 12)
+              photoPosY: Number(s.photoPosY ?? 12),
+              updatedAt: serverNow()
             });
             const cleanPh = safeImgUrl(s.photo);
             if (cleanPh) {
@@ -5622,6 +5794,8 @@
       const logoMm = Math.max(5.5, Math.min(10.5, Number(cfg.logoSize || 32) * 0.23));
 
       const staffMode = isStaffCardMode(cfg);
+      const defaultPersonName = staffMode ? 'STAFF NAME' : 'STUDENT NAME';
+      const badgeFullTitle = staffMode ? 'STAFF IDENTITY CARD' : 'STUDENT IDENTITY CARD';
       const frontBgUrl = getPhotoUrl(photoKeyAsset(sch.id, 'frontBg'));
       const bleed = cfg.pvcBleed2mm ? 2.0 : 0;
       const rows = [];
@@ -5660,6 +5834,221 @@
       pdf.roundedRect(x, y, w, h, 2.2, 2.2, 'FD');
       if (frontBgUrl) {
         _safePdfImg(pdf, frontBgUrl, x - bleed, y - bleed, w + bleed * 2, h + bleed * 2);
+      }
+      if (cfg.showWatermark && logoUrl) {
+        try {
+          if (typeof pdf.saveGraphicsState === 'function' && typeof pdf.GState === 'function') {
+            pdf.saveGraphicsState();
+            pdf.setGState(new pdf.GState({ opacity: 0.08 }));
+            const wmSz = Math.min(w, h) * 0.52;
+            _safePdfImg(pdf, logoUrl, x + (w - wmSz) / 2, y + (h - wmSz) / 2, wmSz, wmSz);
+            pdf.restoreGraphicsState();
+          }
+        } catch (_) {}
+      }
+
+      // Luxury Portrait Templates Vector Parity (P11, P12, P13)
+      if (isPort && (tpl === 'P11' || tpl === 'P12' || tpl === 'P13')) {
+        const deepNavy = [13, 39, 77];
+        const gold = [212, 162, 52];
+        const bcCodeText = buildStudentBarcodeText(st);
+
+        if (tpl === 'P11') {
+          if (!frontBgUrl) {
+            pdf.setFillColor(...deepNavy);
+            pdf.rect(x - bleed, y - bleed, w + bleed * 2, 18.5 + bleed, 'F');
+            pdf.setFillColor(...gold);
+            pdf.rect(x - bleed, y + 18.5, w + bleed * 2, 1.0, 'F');
+            pdf.setFillColor(...deepNavy);
+            pdf.rect(x - bleed, y + h - 4.2, w + bleed * 2, 4.2 + bleed, 'F');
+            pdf.setFillColor(...gold);
+            pdf.rect(x - bleed, y + h - 5.0, w + bleed * 2, 0.8, 'F');
+          }
+          if (logoUrl) {
+            pdf.setFillColor(255, 255, 255);
+            pdf.setDrawColor(...gold); pdf.setLineWidth(0.4);
+            pdf.circle(x + 2.4 + logoMm / 2, y + 2.4 + logoMm / 2, logoMm / 2 + 0.3, 'FD');
+            _safePdfImg(pdf, logoUrl, x + 2.7, y + 2.7, logoMm - 0.6, logoMm - 0.6);
+          }
+          const tx = logoUrl ? x + 3.2 + logoMm + 1.2 : x + w / 2;
+          const alignH = logoUrl ? 'left' : 'center';
+          pdf.setFont('helvetica', 'bold'); pdf.setFontSize(7.2 * nameScale); pdf.setTextColor(255, 255, 255);
+          const sLines = pdf.splitTextToSize(sch.name || '', logoUrl ? w - logoMm - 6 : w - 5).slice(0, 2);
+          pdf.text(sLines, tx, y + 5.6, { align: alignH });
+          if (sch.tagline) {
+            pdf.setFont('helvetica', 'normal'); pdf.setFontSize(4.7); pdf.setTextColor(...gold);
+            pdf.text(pdf.splitTextToSize(sch.tagline, w - 6)[0] || '', tx, y + 5.6 + sLines.length * 2.7, { align: alignH });
+          }
+          if (sch.address) {
+            pdf.setFont('helvetica', 'normal'); pdf.setFontSize(4.4); pdf.setTextColor(226, 232, 240);
+            pdf.text(pdf.splitTextToSize(sch.address, w - 6)[0] || '', tx, y + 5.6 + sLines.length * 2.7 + (sch.tagline ? 2.4 : 0), { align: alignH });
+          }
+          const pw = 20.5, ph = 23.5, px = x + (w - pw) / 2, py = y + 21.0;
+          pdf.setFillColor(226, 232, 240); pdf.setDrawColor(...gold); pdf.setLineWidth(0.65);
+          pdf.roundedRect(px, py, pw, ph, 2.2, 2.2, 'FD');
+          if (framedPhoto) _safePdfImg(pdf, framedPhoto, px + 0.35, py + 0.35, pw - 0.7, ph - 0.7);
+          else { pdf.setFontSize(5.5); pdf.setTextColor(148, 163, 184); pdf.text('PHOTO', px + pw / 2, py + ph / 2 + 1, { align: 'center' }); }
+
+          const pillY = py + ph + 2.0;
+          pdf.setFillColor(...deepNavy); pdf.setDrawColor(...gold); pdf.setLineWidth(0.4);
+          pdf.roundedRect(x + 3.6, pillY, w - 7.2, 7.6, 3.8, 3.8, 'FD');
+          pdf.setFont('helvetica', 'bold'); pdf.setFontSize(7.4); pdf.setTextColor(255, 255, 255);
+          pdf.text(pdf.splitTextToSize(st.name || defaultPersonName, w - 10)[0] || '', x + w / 2, pillY + 3.6, { align: 'center' });
+          pdf.setFontSize(4.7); pdf.setTextColor(...gold);
+          pdf.text(`${badgeFullTitle}${cfg.showSession && sch.session ? ' · ' + sch.session : ''}`, x + w / 2, pillY + 6.3, { align: 'center' });
+
+          let curY = pillY + 10.6;
+          for (const [k, v] of rows.slice(0, 6)) {
+            if (curY > y + h - 13.5) break;
+            pdf.setFont('helvetica', 'bold'); pdf.setFontSize(5.6); pdf.setTextColor(...deepNavy);
+            pdf.text(`${k}:`, x + 3.2, curY);
+            pdf.setTextColor(15, 23, 42);
+            const vl = pdf.splitTextToSize(String(v || ''), w - 16.5).slice(0, k === 'Address' ? 2 : 1);
+            pdf.text(vl, x + 14.0, curY);
+            curY += vl.length * 2.45 + 0.6;
+          }
+          if (cfg.showBarcode) {
+            __BARCODE128.drawVectorPdf(pdf, bcCodeText, x + 3.2, y + h - 11.4, 24.0, 4.2);
+          }
+          if (cfg.showSign) {
+            const sx = x + w - 17.5;
+            if (signUrl) _safePdfImg(pdf, signUrl, sx, y + h - 12.2, 14.5, 4.2);
+            pdf.setDrawColor(148, 163, 184); pdf.setLineWidth(0.2); pdf.line(sx, y + h - 7.6, sx + 14.5, y + h - 7.6);
+            pdf.setFont('helvetica', 'bold'); pdf.setFontSize(4.6); pdf.setTextColor(51, 65, 85);
+            pdf.text('Principal Sign', sx + 7.25, y + h - 5.9, { align: 'center' });
+          }
+          return;
+        }
+
+        if (tpl === 'P12') {
+          if (!frontBgUrl) {
+            pdf.setFillColor(...deepNavy);
+            pdf.rect(x - bleed, y - bleed, w + bleed * 2, 21.5 + bleed, 'F');
+            pdf.setFillColor(...acc);
+            pdf.rect(x - bleed, y + 21.5, w + bleed * 2, 1.2, 'F');
+            pdf.setFillColor(...deepNavy);
+            pdf.rect(x - bleed, y + h - 9.0, w + bleed * 2, 9.0 + bleed, 'F');
+            pdf.setDrawColor(...gold); pdf.setLineWidth(0.45);
+            pdf.line(x + 9, y + h - 2.2, x + w - 9, y + h - 2.2);
+          }
+          if (logoUrl) {
+            pdf.setFillColor(255, 255, 255); pdf.setDrawColor(...gold); pdf.setLineWidth(0.35);
+            pdf.circle(x + 2.4 + logoMm / 2, y + 2.4 + logoMm / 2, logoMm / 2 + 0.25, 'FD');
+            _safePdfImg(pdf, logoUrl, x + 2.7, y + 2.7, logoMm - 0.6, logoMm - 0.6);
+          }
+          const tx = logoUrl ? x + 3.0 + logoMm + 1.4 : x + w / 2;
+          const alignH = logoUrl ? 'left' : 'center';
+          pdf.setFont('helvetica', 'bold'); pdf.setFontSize(7.1 * nameScale); pdf.setTextColor(255, 255, 255);
+          const sLines = pdf.splitTextToSize(sch.name || '', logoUrl ? w - logoMm - 6 : w - 5).slice(0, 2);
+          pdf.text(sLines, tx, y + 5.6, { align: alignH });
+          if (sch.tagline) {
+            pdf.setFont('helvetica', 'normal'); pdf.setFontSize(4.7); pdf.setTextColor(241, 245, 249);
+            pdf.text(pdf.splitTextToSize(sch.tagline, w - 6)[0] || '', tx, y + 5.6 + sLines.length * 2.6, { align: alignH });
+          }
+          pdf.setFont('helvetica', 'bold'); pdf.setFontSize(4.7); pdf.setTextColor(...gold);
+          pdf.text('LEARN  •  GROW  •  EXCEL', x + w / 2, y + 19.6, { align: 'center' });
+
+          // Split body: Left photo, right badge + details
+          const px = x + 2.6, py = y + 25.0, pw = 18.8, ph = 25.2;
+          pdf.setFillColor(226, 232, 240); pdf.setDrawColor(...deepNavy); pdf.setLineWidth(0.55);
+          pdf.roundedRect(px, py, pw, ph, 1.8, 1.8, 'FD');
+          if (framedPhoto) _safePdfImg(pdf, framedPhoto, px + 0.3, py + 0.3, pw - 0.6, ph - 0.6);
+          else { pdf.setFontSize(5.2); pdf.setTextColor(148, 163, 184); pdf.text('PHOTO', px + pw / 2, py + ph / 2 + 1, { align: 'center' }); }
+
+          const rx = px + pw + 2.2, rw = x + w - rx - 2.4;
+          pdf.setFillColor(...deepNavy);
+          pdf.roundedRect(rx, py, rw, 4.4, 1.2, 1.2, 'F');
+          pdf.setFont('helvetica', 'bold'); pdf.setFontSize(4.9); pdf.setTextColor(255, 255, 255);
+          pdf.text(badgeFullTitle, rx + rw / 2, py + 3.0, { align: 'center' });
+
+          let curY = py + 7.4;
+          pdf.setFont('helvetica', 'bold'); pdf.setFontSize(5.5); pdf.setTextColor(...deepNavy);
+          pdf.text('Name:', rx, curY);
+          pdf.setTextColor(15, 23, 42);
+          const nmLines = pdf.splitTextToSize(st.name || defaultPersonName, rw - 9.2).slice(0, 2);
+          pdf.text(nmLines, rx + 9.2, curY);
+          curY += nmLines.length * 2.5 + 0.8;
+
+          for (const [k, v] of rows.slice(0, 6)) {
+            if (curY > y + h - 22.0) break;
+            pdf.setFont('helvetica', 'bold'); pdf.setFontSize(5.2); pdf.setTextColor(...deepNavy);
+            pdf.text(`${k}:`, rx, curY);
+            pdf.setTextColor(15, 23, 42);
+            const vl = pdf.splitTextToSize(String(v || ''), rw - 9.2).slice(0, k === 'Address' ? 2 : 1);
+            pdf.text(vl, rx + 9.2, curY);
+            curY += vl.length * 2.35 + 0.6;
+          }
+          if (cfg.showBarcode) {
+            __BARCODE128.drawVectorPdf(pdf, bcCodeText, x + 7.0, y + h - 18.2, w - 14.0, 5.2);
+          }
+          pdf.setFont('helvetica', 'bolditalic'); pdf.setFontSize(6.2); pdf.setTextColor(255, 255, 255);
+          pdf.text('Better Students  •  Brighter Future', x + w / 2, y + h - 4.3, { align: 'center' });
+          return;
+        }
+
+        if (tpl === 'P13') {
+          if (!frontBgUrl) {
+            pdf.setFillColor(251, 252, 254);
+            pdf.roundedRect(x, y, w, h, 2.2, 2.2, 'F');
+            pdf.setFillColor(...deepNavy);
+            pdf.rect(x - bleed, y + h - 5.2, w + bleed * 2, 5.2 + bleed, 'F');
+            pdf.setFillColor(...gold);
+            pdf.rect(x - bleed, y + h - 6.0, w + bleed * 2, 0.8, 'F');
+          }
+          if (logoUrl) {
+            pdf.setFillColor(255, 255, 255); pdf.setDrawColor(...deepNavy); pdf.setLineWidth(0.35);
+            pdf.circle(x + 2.4 + logoMm / 2, y + 2.6 + logoMm / 2, logoMm / 2 + 0.3, 'FD');
+            _safePdfImg(pdf, logoUrl, x + 2.7, y + 2.9, logoMm - 0.6, logoMm - 0.6);
+          }
+          const tx = logoUrl ? x + 3.2 + logoMm + 1.2 : x + w / 2;
+          const alignH = logoUrl ? 'left' : 'center';
+          pdf.setFont('helvetica', 'bold'); pdf.setFontSize(7.2 * nameScale); pdf.setTextColor(...deepNavy);
+          const sLines = pdf.splitTextToSize(sch.name || '', logoUrl ? w - logoMm - 6 : w - 5).slice(0, 2);
+          pdf.text(sLines, tx, y + 5.8, { align: alignH });
+          if (sch.tagline) {
+            pdf.setFont('helvetica', 'bold'); pdf.setFontSize(4.7); pdf.setTextColor(...deepNavy);
+            pdf.text(pdf.splitTextToSize(sch.tagline, w - 6)[0] || '', tx, y + 5.8 + sLines.length * 2.6, { align: alignH });
+          }
+          if (sch.address) {
+            pdf.setFont('helvetica', 'normal'); pdf.setFontSize(4.4); pdf.setTextColor(51, 65, 85);
+            pdf.text(pdf.splitTextToSize(sch.address, w - 6)[0] || '', tx, y + 5.8 + sLines.length * 2.6 + (sch.tagline ? 2.4 : 0), { align: alignH });
+          }
+          const pw = 20.5, ph = 23.5, px = x + (w - pw) / 2, py = y + 17.5;
+          pdf.setFillColor(226, 232, 240); pdf.setDrawColor(...gold); pdf.setLineWidth(0.65);
+          pdf.roundedRect(px, py, pw, ph, 2.2, 2.2, 'FD');
+          if (framedPhoto) _safePdfImg(pdf, framedPhoto, px + 0.35, py + 0.35, pw - 0.7, ph - 0.7);
+          else { pdf.setFontSize(5.5); pdf.setTextColor(148, 163, 184); pdf.text('PHOTO', px + pw / 2, py + ph / 2 + 1, { align: 'center' }); }
+
+          const pillY = py + ph + 2.0;
+          pdf.setFillColor(...deepNavy);
+          pdf.roundedRect(x + 3.8, pillY, w - 7.6, 7.6, 3.8, 3.8, 'F');
+          pdf.setFont('helvetica', 'bold'); pdf.setFontSize(7.5); pdf.setTextColor(255, 255, 255);
+          pdf.text(pdf.splitTextToSize(st.name || defaultPersonName, w - 10)[0] || '', x + w / 2, pillY + 3.6, { align: 'center' });
+          pdf.setFontSize(4.7); pdf.setTextColor(...gold);
+          pdf.text(`${badgeFullTitle}${cfg.showSession && sch.session ? ' · ' + sch.session : ''}`, x + w / 2, pillY + 6.3, { align: 'center' });
+
+          let curY = pillY + 10.6;
+          for (const [k, v] of rows.slice(0, 6)) {
+            if (curY > y + h - 14.5) break;
+            pdf.setFont('helvetica', 'bold'); pdf.setFontSize(5.6); pdf.setTextColor(...deepNavy);
+            pdf.text(`${k}:`, x + 3.2, curY);
+            pdf.setTextColor(15, 23, 42);
+            const vl = pdf.splitTextToSize(String(v || ''), w - 16.5).slice(0, k === 'Address' ? 2 : 1);
+            pdf.text(vl, x + 14.0, curY);
+            curY += vl.length * 2.45 + 0.6;
+          }
+          if (cfg.showBarcode) {
+            __BARCODE128.drawVectorPdf(pdf, bcCodeText, x + 3.2, y + h - 12.2, 24.0, 4.2);
+          }
+          if (cfg.showSign) {
+            const sx = x + w - 17.5;
+            if (signUrl) _safePdfImg(pdf, signUrl, sx, y + h - 13.0, 14.5, 4.2);
+            pdf.setDrawColor(148, 163, 184); pdf.setLineWidth(0.2); pdf.line(sx, y + h - 8.4, sx + 14.5, y + h - 8.4);
+            pdf.setFont('helvetica', 'bold'); pdf.setFontSize(4.6); pdf.setTextColor(51, 65, 85);
+            pdf.text('Principal Sign', sx + 7.25, y + h - 6.7, { align: 'center' });
+          }
+          return;
+        }
       }
 
       if (isPort) {
@@ -5729,7 +6118,7 @@
 
         curY += ph + 3.8;
         pdf.setFont('helvetica', 'bold'); pdf.setFontSize(8.2); pdf.setTextColor(...pri);
-        pdf.text(pdf.splitTextToSize(st.name || 'STUDENT NAME', w - 5)[0] || '', x + w / 2, curY, { align: 'center' });
+        pdf.text(pdf.splitTextToSize(st.name || defaultPersonName, w - 5)[0] || '', x + w / 2, curY, { align: 'center' });
 
         curY += 2.0;
         pdf.setDrawColor(226, 232, 240); pdf.setLineWidth(0.2);
@@ -5768,7 +6157,9 @@
       // LANDSCAPE CR80 (85.6 x 54 mm)
       if (tpl === 'L3') {
         const sideW = 28.0;
-        pdf.setFillColor(...pri); pdf.rect(x, y, sideW, h, 'F');
+        if (!frontBgUrl) {
+          pdf.setFillColor(...pri); pdf.rect(x - bleed, y - bleed, sideW + bleed, h + bleed * 2, 'F');
+        }
         if (logoUrl) {
           pdf.setFillColor(255, 255, 255); pdf.roundedRect(x + sideW / 2 - logoMm / 2, y + 2.5, logoMm, logoMm, 0.9, 0.9, 'F');
           _safePdfImg(pdf, logoUrl, x + sideW / 2 - logoMm / 2 + 0.3, y + 2.8, logoMm - 0.6, logoMm - 0.6);
@@ -5785,7 +6176,7 @@
         pdf.setFont('helvetica', 'bold'); pdf.setFontSize(8.2 * nameScale); pdf.setTextColor(...pri);
         pdf.text(pdf.splitTextToSize(sch.name || '', rw)[0] || '', rx, y + 6.4);
         pdf.setFontSize(8.4); pdf.setTextColor(15, 23, 42);
-        pdf.text(pdf.splitTextToSize(st.name || 'STUDENT NAME', rw)[0] || '', rx, y + 12.2);
+        pdf.text(pdf.splitTextToSize(st.name || defaultPersonName, rw)[0] || '', rx, y + 12.2);
         pdf.setDrawColor(...acc); pdf.setLineWidth(0.4); pdf.line(rx, y + 13.6, x + w - 2.5, y + 13.6);
         let curY = y + 17.5;
         for (const [k, v] of rows.slice(0, 6)) {
@@ -5808,18 +6199,25 @@
         return;
       }
 
-      // Standard Landscape (L1, L2, L4, L5, L6, L7)
+      // Standard Landscape (L1, L2, L4, L5, L6, L7, L8, L9)
       const headH = 12.8;
-      if (tpl === 'L5') {
-        pdf.setDrawColor(...pri); pdf.setLineWidth(0.45); pdf.line(x, y + headH, x + w, y + headH);
-      } else {
-        pdf.setFillColor(...(tpl === 'L4' ? [15, 23, 42] : pri));
-        pdf.rect(x, y, w, headH, 'F');
-        if (tpl === 'L2' || tpl === 'L6') {
-          pdf.setFillColor(...acc);
-          pdf.triangle(x + w * 0.62, y, x + w, y, x + w, y + headH, 'F');
-        } else if (tpl === 'L4') {
-          pdf.setFillColor(...acc); pdf.rect(x, y + headH - 0.9, w, 0.9, 'F');
+      if (!frontBgUrl) {
+        if (tpl === 'L5' || tpl === 'L9') {
+          if (tpl === 'L9') {
+            pdf.setFillColor(...pri); pdf.rect(x - bleed, y - bleed, 2.4 + bleed, h + bleed * 2, 'F');
+          }
+          pdf.setDrawColor(...(tpl === 'L9' ? acc : pri)); pdf.setLineWidth(0.45); pdf.line(x, y + headH, x + w, y + headH);
+        } else {
+          pdf.setFillColor(...(tpl === 'L4' || tpl === 'L8' ? [15, 23, 42] : pri));
+          pdf.rect(x - bleed, y - bleed, w + bleed * 2, headH + bleed, 'F');
+          if (tpl === 'L2' || tpl === 'L6') {
+            pdf.setFillColor(...acc);
+            pdf.triangle(x + w * 0.62, y, x + w, y, x + w, y + headH, 'F');
+          } else if (tpl === 'L4') {
+            pdf.setFillColor(...acc); pdf.rect(x - bleed, y + headH - 0.9, w + bleed * 2, 0.9, 'F');
+          } else if (tpl === 'L7' || tpl === 'L8') {
+            pdf.setFillColor(212, 162, 52); pdf.rect(x - bleed, y + headH - 1.0, w + bleed * 2, 1.0, 'F');
+          }
         }
       }
       if (logoUrl) {
@@ -5828,7 +6226,7 @@
       }
       const hx = x + (logoUrl ? 2.5 + logoMm + 2.2 : 3.2);
       pdf.setFont('helvetica', 'bold'); pdf.setFontSize(8.2 * nameScale);
-      pdf.setTextColor(tpl === 'L5' ? pri[0] : 255, tpl === 'L5' ? pri[1] : 255, tpl === 'L5' ? pri[2] : 255);
+      const lightHdrL = frontBgUrl || tpl === 'L5' || tpl === 'L9'; pdf.setTextColor(lightHdrL ? pri[0] : 255, lightHdrL ? pri[1] : 255, lightHdrL ? pri[2] : 255);
       pdf.text(pdf.splitTextToSize(sch.name || '', w - (hx - x) - 14)[0] || '', hx, y + 5.8);
       if (sch.address) {
         pdf.setFont('helvetica', 'normal'); pdf.setFontSize(5.0);
@@ -5846,7 +6244,7 @@
 
       const rx = px + pw + 3.4, rw = x + w - rx - 3.0;
       pdf.setFont('helvetica', 'bold'); pdf.setFontSize(8.6); pdf.setTextColor(...pri);
-      pdf.text(pdf.splitTextToSize(st.name || 'STUDENT NAME', rw)[0] || '', rx, py + 3.4);
+      pdf.text(pdf.splitTextToSize(st.name || defaultPersonName, rw)[0] || '', rx, py + 3.4);
 
       let curY = py + 7.2;
       for (const [k, v] of rows.slice(0, 6)) {
@@ -5951,6 +6349,19 @@
         }
       }
 
+      if (isPort && (cfg.template || 'P1') === 'P12') {
+        const sigY = y + h - 13.0;
+        const colW = (w - 6.0) / 3;
+        const signUrlB = getPhotoUrl(photoKeyAsset(sch.id, 'sign'));
+        if (signUrlB) _safePdfImg(pdf, signUrlB, x + 3.0 + colW + 1.0, sigY - 4.2, colW - 2.0, 3.6);
+        ['Class Teacher', 'Principal', 'Director'].forEach((lbl, idx) => {
+          const sx = x + 3.0 + idx * colW;
+          pdf.setDrawColor(148, 163, 184); pdf.setLineWidth(0.2);
+          pdf.line(sx + 0.8, sigY, sx + colW - 0.8, sigY);
+          pdf.setFont('helvetica', 'bold'); pdf.setFontSize(4.2); pdf.setTextColor(51, 65, 85);
+          pdf.text(lbl, sx + colW / 2, sigY + 1.8, { align: 'center' });
+        });
+      }
       const footH = 8.4;
       pdf.setFillColor(248, 250, 252); pdf.rect(x, y + h - footH, w, footH, 'F');
       pdf.setDrawColor(...pri); pdf.setLineWidth(0.35); pdf.line(x, y + h - footH, x + w, y + h - footH);
@@ -6321,7 +6732,13 @@
       const base = (app.fbConfig.dbUrl || '').trim().replace(/\/+$/, '');
       if (!base) throw new Error('Enter Firebase Realtime Database URL first.');
       const auth = await getFbAuthToken(forceRefresh);
-      return `${base}${path}.json${auth ? '?auth=' + encodeURIComponent(auth) : ''}`;
+      const qIdx = String(path || '').indexOf('?');
+      const cleanPath = qIdx >= 0 ? path.slice(0, qIdx) : path;
+      const existingQuery = qIdx >= 0 ? path.slice(qIdx + 1) : '';
+      const params = [];
+      if (existingQuery) params.push(existingQuery);
+      if (auth) params.push('auth=' + encodeURIComponent(auth));
+      return `${base}${cleanPath}.json${params.length ? '?' + params.join('&') : ''}`;
     }
 
     async function fbFetch(path, opts = {}) {
@@ -6508,6 +6925,22 @@
           if (!pushed) {
             throw new Error(`High contention on ${clsName} after 3 auto-merge retries — please try Push again.`);
           }
+        }
+
+        // Propagate locally deleted classes to Firebase (remove /classes/<cKey> and null out /classIndex/<cKey>)
+        app.deletedClasses = app.deletedClasses || {};
+        const delClsMap = _pruneOldTombstones(app.deletedClasses[sch.id] || {});
+        app.deletedClasses[sch.id] = delClsMap;
+        await _saveDeletedClasses();
+        for (const [delCKey, delTs] of Object.entries(delClsMap)) {
+          const existsLocally = allClassNames.some((c) => safeClassFbKey(c) === delCKey);
+          if (existsLocally) { delete delClsMap[delCKey]; continue; }
+          try {
+            await fbFetch(`${basePath}/classes/${encodeURIComponent(delCKey)}`, { method: 'DELETE' });
+          } catch (_) {}
+          classIndexPatch[delCKey] = null;
+          if (app.fbClassEtags[sch.id]) delete app.fbClassEtags[sch.id][delCKey];
+          if (app.fbClassSyncTs[sch.id]) delete app.fbClassSyncTs[sch.id][delCKey];
         }
 
         // Atomic PATCH on /classIndex (only modified classes — zero conflict across 10+ phones!)
@@ -6758,11 +7191,15 @@
           const mergedClasses = ensureStandardClasses(app.studentsByClass);
           const entries = Object.entries(ciData).filter(([, meta]) => meta && typeof meta === 'object');
           // Pull only classes whose cloud updatedAt is newer than local sync (or missing locally)
+          const localDelCls = (app.deletedClasses && app.deletedClasses[sch.id]) || {};
           const toPull = entries.filter(([cKey, meta]) => {
+            const delTs = Number(localDelCls[cKey] || 0);
+            const remTs = Number(meta.updatedAt || 0);
+            if (delTs && delTs >= remTs) return false;
             const locTs = Number(app.fbClassSyncTs[sch.id][cKey] || 0);
             const clsName = meta.className || cKey;
             const localEmpty = !Array.isArray(mergedClasses[clsName]) || mergedClasses[clsName].length === 0;
-            return (Number(meta.updatedAt || 0) > locTs) || (localEmpty && Number(meta.count || 0) > 0) || !app.fbClassEtags[sch.id][cKey];
+            return (remTs > locTs) || (localEmpty && Number(meta.count || 0) > 0) || !app.fbClassEtags[sch.id][cKey];
           });
 
           const BATCH = 5;
@@ -7117,7 +7554,8 @@
         if (mode === 'alpha') list.sort((a, b) => (parseInt(a.roll, 10) || 0) - (parseInt(b.roll, 10) || 0));
         const _tsR = serverNow(); list.forEach((s) => { s.updatedAt = _tsR; });
       }
-      await persistActiveSchoolData();
+      const rollScope = document.getElementById('autoRollScope')?.value || 'active';
+      await persistActiveSchoolData({ allClasses: rollScope === 'all' });
       renderAll();
       closeModal('modalAutoRoll');
       logActivity('Auto Roll Number', `Updated ${plan.length} student(s)`);
@@ -7318,7 +7756,7 @@
         return;
       }
       resEl.innerHTML = hits.map(({ cls, st }) => `
-        <div class="search-result-item" onclick="jumpToStudent('${escHtml(cls)}', '${escHtml(st.id)}')">
+        <div class="search-result-item" data-jump-cls="${escHtml(cls)}" data-jump-id="${escHtml(st.id)}">
           <div>
             <div style="font-weight:800;font-size:13px;">${escHtml(st.name)} <span style="font-weight:600;color:var(--text-muted);">(Roll ${escHtml(st.roll || '-')})</span></div>
             <div style="font-size:11.5px;color:var(--text-muted);">${escHtml(cls)} · Father: ${escHtml(st.father || '-')} · ${escHtml(st.mobile || 'No Mobile')}</div>
@@ -7542,9 +7980,28 @@
     }
 
     // Bind UI Events
-    document.getElementById('btnApplyUpdate').addEventListener('click', () => {
-      if (_waitingSw) _waitingSw.postMessage({ type: 'SKIP_WAITING' });
-      else location.reload();
+    document.getElementById('btnApplyUpdate').addEventListener('click', async () => {
+      if (_waitingSw) {
+        _waitingSw.postMessage({ type: 'SKIP_WAITING' });
+        return;
+      }
+      try {
+        if ('serviceWorker' in navigator) {
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (reg) {
+            await reg.update();
+            if (reg.waiting) {
+              reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+              return;
+            }
+          }
+        }
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.filter((k) => k.startsWith('idcard-studio-pwa-')).map((k) => caches.delete(k)));
+        }
+      } catch (_) {}
+      location.reload();
     });
     document.getElementById('tabBtnStudents').addEventListener('click', () => switchTab('students'));
     document.getElementById('tabBtnCards').addEventListener('click', () => switchTab('cards'));
@@ -7562,6 +8019,8 @@
       const cls = name.trim();
       pushUndo(`Add Class ${cls}`);
       if (!app.studentsByClass[cls]) app.studentsByClass[cls] = [];
+      const _addSch = getActiveSchool();
+      if (_addSch) await _clearDeletedClass(_addSch.id, cls);
       app.activeClass = cls;
       await persistActiveSchoolData();
       renderAll();
@@ -7573,13 +8032,15 @@
       if (!confirm(`Delete "${app.activeClass}" and its students?`)) return;
       pushUndo('Delete Class');
       const schDel = getActiveSchool();
+      const deletedClsName = app.activeClass;
       if (schDel) {
         for (const st of getActiveStudents()) {
           await deletePhotoRecord(photoKeyStudent(schDel.id, st.id));
           await _recordDeletedStudent(schDel.id, st.id);
         }
+        await _recordDeletedClass(schDel.id, deletedClsName);
       }
-      delete app.studentsByClass[app.activeClass];
+      delete app.studentsByClass[deletedClsName];
       app.activeClass = Object.keys(app.studentsByClass)[0];
       await persistActiveSchoolData();
       renderAll();
@@ -7599,6 +8060,12 @@
       setTimeout(() => inp.focus(), 50);
     });
     document.getElementById('globalSearchInput').addEventListener('input', (e) => renderGlobalSearch(e.target.value));
+    document.getElementById('globalSearchResults').addEventListener('click', (e) => {
+      if (e.target.closest('a')) return;
+      const row = e.target.closest('.search-result-item[data-jump-id]');
+      if (!row) return;
+      jumpToStudent(row.dataset.jumpCls || '', row.dataset.jumpId || '');
+    });
     document.getElementById('btnUndo').addEventListener('click', performUndo);
     document.getElementById('btnLargeText').addEventListener('click', (e) => {
       const on = document.body.classList.toggle('large-text-mode');
@@ -7835,6 +8302,7 @@
 
     // Global Keyboard Shortcuts (Ctrl+K Search, Ctrl+Z Undo, Escape close modals)
     window.addEventListener('keydown', (e) => {
+      if (document.getElementById('pinLockScreen')?.classList.contains('open')) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         document.getElementById('btnGlobalSearch').click();
@@ -7863,6 +8331,19 @@
     window.jumpToStudent = jumpToStudent;
     window.closeModal = closeModal;
     window.__IDCARD_STUDIO__ = { app, __QR, PureZip, autoDetectPhotoFraming, handleJsonImport, exportContactsVCF };
+    (function syncStickyHeaderHeight() {
+      const hdr = document.querySelector('.app-header');
+      if (!hdr) return;
+      const updateH = () => {
+        const h = Math.ceil(hdr.getBoundingClientRect().height || 56);
+        document.documentElement.style.setProperty('--hdr-h', h + 'px');
+      };
+      updateH();
+      window.addEventListener('resize', updateH, { passive: true });
+      if (typeof ResizeObserver === 'function') {
+        new ResizeObserver(updateH).observe(hdr);
+      }
+    })();
 
 
     // ==================== v7 MODULES: DARK MODE, CALL CHIP, AUDIT LOG, WA PREVIEW, PROMOTE, DIRECTORY PDF, PROOF SHEET, REGISTER OCR ====================
@@ -8221,84 +8702,901 @@
       openWaPreview('', `Please verify the Photo Proof Sheet for ${app.activeClass} (Page ${_proofPage + 1}). Sheet PNG has been saved — please attach it here.`, 'Share Proof Sheet');
     });
 
-    // 7. Smart Photo & PDF Register OCR Scanner (SRI PDF.js + SRI Tesseract.js + Crop/Rotate + Smart Review)
+    // 7. v20.0 All Students Details & Smart Scan Engine (Excel Multi-Sheet + Column Mapper + Digital/Scanned PDF + Shadow-Flattened Band OCR + ALL_AUTO Class Routing + Safe Matching)
     const OCR_PDF_JS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
     const OCR_PDF_SRI = 'sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e';
     const OCR_PDF_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     const OCR_TESS_JS = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
     const OCR_TESS_SRI = 'sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F';
-    const _ocrState = { img: null, rot: 0, rows: [], skipped: [] };
+    const _ocrState = { img: null, rot: 0, cropResolve: null };
+
+    const _allStuState = {
+      rows: [],
+      skipped: [],
+      workbook: null,
+      aoa: [],
+      headerIdx: -1,
+      sheetFallbackClass: '',
+      lastOcrFile: null,
+      lastOcrRot: 0
+    };
+
+    const SMART_MONTH_MAP = {
+      JAN: '01', FEB: '02', MAR: '03', APR: '04', MAY: '05', JUN: '06',
+      JUL: '07', AUG: '08', SEP: '09', SEPT: '09', OCT: '10', NOV: '11', DEC: '12'
+    };
+    const SMART_COMMON_SURNAMES = new Set([
+      'SHARMA', 'SINGH', 'KUMAR', 'KUMARI', 'DEVI', 'RAM', 'LAL', 'CHAND', 'PATEL', 'CHOUDHARY', 'CHAUDHARY',
+      'BISHNOI', 'JAT', 'RAJPUROHIT', 'PUROHIT', 'MEENA', 'MALI', 'PRAJAPAT', 'PRAJAPATI', 'SUTHAR', 'LOHAR',
+      'VERMA', 'GUPTA', 'YADAV', 'KHAN', 'BANO', 'KANWAR', 'KUNWAR', 'DEORA', 'RATHORE', 'SOLANKI', 'CHAUHAN',
+      'PARIHAR', 'GEHLOT', 'VYAS', 'JOSHI', 'TIWARI', 'PANWAR', 'SONI', 'JAIN', 'AGARWAL', 'SEN', 'NAYAK',
+      'BHIL', 'GARASIA', 'MEGHWAL', 'KUMHAR', 'DARJI', 'VAISHNAV', 'SWAMI', 'GIRI', 'PURI', 'GOSWAMI',
+      'DAN', 'CHARAN', 'BAIRWA', 'REGAR', 'KHATIK', 'GURJAR', 'GUJJAR', 'RAWAL', 'THAKUR', 'BHATI', 'SISODIYA',
+      'SHEKHAWAT', 'KUMAWAT', 'SAINI', 'DEVASI', 'REBASI', 'RABARI', 'KALBI', 'BHAMBHI', 'SARGARA', 'RAO'
+    ]);
+
+    function getAllIdStudioClasses() {
+      const set = new Set(STANDARD_CLASSES);
+      Object.keys(app.studentsByClass || {}).forEach((k) => { if (k) set.add(k); });
+      return Array.from(set);
+    }
+
+    function normalizeIdStudioClassKey(raw) {
+      if (!raw) return '';
+      const rawStr = String(raw).trim();
+      const allCls = getAllIdStudioClasses();
+      const exactHit = allCls.find((c) => c.toUpperCase() === rawStr.toUpperCase());
+      if (exactHit) return exactHit;
+
+      const numMap = {
+        '1': 'Class 1', '01': 'Class 1', 'I': 'Class 1', '1ST': 'Class 1', 'FIRST': 'Class 1', 'ONE': 'Class 1',
+        '2': 'Class 2', '02': 'Class 2', 'II': 'Class 2', '2ND': 'Class 2', 'SECOND': 'Class 2', 'TWO': 'Class 2',
+        '3': 'Class 3', '03': 'Class 3', 'III': 'Class 3', '3RD': 'Class 3', 'THIRD': 'Class 3', 'THREE': 'Class 3',
+        '4': 'Class 4', '04': 'Class 4', 'IV': 'Class 4', '4TH': 'Class 4', 'FOURTH': 'Class 4', 'FOUR': 'Class 4',
+        '5': 'Class 5', '05': 'Class 5', 'V': 'Class 5', '5TH': 'Class 5', 'FIFTH': 'Class 5', 'FIVE': 'Class 5',
+        '6': 'Class 6', '06': 'Class 6', 'VI': 'Class 6', '6TH': 'Class 6', 'SIXTH': 'Class 6', 'SIX': 'Class 6',
+        '7': 'Class 7', '07': 'Class 7', 'VII': 'Class 7', '7TH': 'Class 7', 'SEVENTH': 'Class 7', 'SEVEN': 'Class 7',
+        '8': 'Class 8', '08': 'Class 8', 'VIII': 'Class 8', '8TH': 'Class 8', 'EIGHTH': 'Class 8', 'EIGHT': 'Class 8',
+        '9': 'Class 9', '09': 'Class 9', 'IX': 'Class 9', '9TH': 'Class 9', 'NINTH': 'Class 9', 'NINETH': 'Class 9', 'NINE': 'Class 9',
+        '10': 'Class 10', 'X': 'Class 10', '10TH': 'Class 10', 'TENTH': 'Class 10', 'TEN': 'Class 10',
+        '11': 'Class 11', 'XI': 'Class 11', '11TH': 'Class 11', 'ELEVENTH': 'Class 11', 'ELEVEN': 'Class 11',
+        '12': 'Class 12', 'XII': 'Class 12', '12TH': 'Class 12', 'TWELFTH': 'Class 12', 'TWELVE': 'Class 12'
+      };
+      const matchToken = (token) => {
+        let t = String(token || '').toUpperCase().trim();
+        t = t.replace(/^(CLASS|STD|STANDARD|GRADE|KAKSHA|CLS)[\s.:\-_]*/i, '').trim();
+        t = t.replace(/[\s\-_]+[A-D]\s*$/, '').trim();
+        const compact = t.replace(/[\s.\-_()+]/g, '');
+        if (/^(PP3|NURSERY|NUR|PLAY|PLAYGROUP|PG|PREPRIMARY3|BALVATIKA1)$/.test(compact)) return 'PP3';
+        if (/^(PP4|LKG|KG1|PREPRIMARY4|PREP1|BALVATIKA2)$/.test(compact)) return 'PP4';
+        if (/^(PP5|UKG|KG2|HKG|PREPRIMARY5|PREP2|PREP|BALVATIKA3)$/.test(compact)) return 'PP5';
+        if (/^(STAFF|TEACHER|TEACHERS|FACULTY|STAFFTEACHERS|EMPLOYEE|EMP)$/.test(compact)) return 'Staff / Teachers';
+        if (numMap[compact]) return numMap[compact];
+        const numSec = compact.match(/^(\d{1,2})[A-D]$/);
+        if (numSec && numMap[numSec[1]]) return numMap[numSec[1]];
+        return '';
+      };
+
+      const upper = rawStr.toUpperCase();
+      let hit = matchToken(upper);
+      if (hit) return hit;
+
+      const withoutParen = upper.replace(/\s*\([^)]*\)\s*/g, ' ').trim();
+      if (withoutParen && withoutParen !== upper) {
+        hit = matchToken(withoutParen);
+        if (hit) return hit;
+      }
+      const parenMatch = upper.match(/\(([^)]+)\)/);
+      if (parenMatch && parenMatch[1]) {
+        hit = matchToken(parenMatch[1]);
+        if (hit) return hit;
+      }
+      const parts = upper.split(/[—–\-\/|]+/).map((p) => p.trim()).filter(Boolean);
+      for (const p of parts) {
+        hit = matchToken(p);
+        if (hit) return hit;
+      }
+      return '';
+    }
+
+    function normalizeSmartDob(raw) {
+      if (!raw) return '';
+      let s = String(raw).trim();
+      s = s.replace(/[oO](?=\d|[\/\-.])/g, '0').replace(/(?<=\d|[\/\-.])[oO]/g, '0')
+           .replace(/[lI](?=\d|[\/\-.])/g, '1').replace(/(?<=\d|[\/\-.])[lI]/g, '1');
+      const mAlpha = s.match(/^(\d{1,2})[\s\/\-.]+([A-Za-z]{3,4})[\s\/\-.]+(\d{2,4})$/);
+      if (mAlpha) {
+        const mm = SMART_MONTH_MAP[mAlpha[2].toUpperCase()];
+        if (mm) {
+          const dd = mAlpha[1].padStart(2, '0');
+          let yy = mAlpha[3];
+          if (yy.length === 2) yy = (Number(yy) > 35 ? '19' : '20') + yy;
+          return `${dd}/${mm}/${yy}`;
+        }
+      }
+      const mIso = s.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/);
+      if (mIso) return `${mIso[3].padStart(2, '0')}/${mIso[2].padStart(2, '0')}/${mIso[1]}`;
+      const mDmy = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);
+      if (mDmy) {
+        let yy = mDmy[3];
+        if (yy.length === 2) yy = (Number(yy) > 35 ? '19' : '20') + yy;
+        return `${mDmy[1].padStart(2, '0')}/${mDmy[2].padStart(2, '0')}/${yy}`;
+      }
+      return s;
+    }
+
+    function formatExcelDateCell(val) {
+      if (val === undefined || val === null || val === '') return '';
+      if (typeof val === 'number' && val > 1000 && val < 90000) {
+        const utcDays = Math.floor(val - 25569);
+        const dt = new Date(utcDays * 86400 * 1000);
+        if (!isNaN(dt.getTime())) {
+          const dd = String(dt.getUTCDate()).padStart(2, '0');
+          const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+          const yy = dt.getUTCFullYear();
+          return `${dd}/${mm}/${yy}`;
+        }
+      }
+      return normalizeSmartDob(String(val));
+    }
+
+    function cleanPersonName(raw) {
+      return normUpper(
+        String(raw || '')
+          .replace(/\b(SHRI|SH\.|SMT\.|MR\.|MRS\.|MS\.|KU\.|KM\.|MASTER|LATE)\b\.?/gi, ' ')
+          .replace(/^[^A-Za-z]+|[^A-Za-z.\s]+$/g, '')
+          .replace(/\s+/g, ' ')
+          .trim()
+      );
+    }
+
+    function splitGluedIndianNames(fullText) {
+      const cleaned = cleanPersonName(fullText);
+      if (!cleaned) return [];
+      const relMatch = cleaned.match(/^(.+?)\s+(?:S\/O|D\/O|W\/O|C\/O)\s+(.+)$/i);
+      if (relMatch) {
+        const first = cleanPersonName(relMatch[1]);
+        const rest = cleanPersonName(relMatch[2]);
+        const restSplit = splitGluedIndianNames(rest);
+        return [first, ...restSplit].filter(Boolean);
+      }
+      const toks = cleaned.split(/\s+/).filter(Boolean);
+      if (toks.length <= 3) return [cleaned];
+      const groups = [];
+      let cur = [];
+      for (let i = 0; i < toks.length; i++) {
+        cur.push(toks[i]);
+        const up = toks[i].toUpperCase().replace(/[^A-Z]/g, '');
+        const remaining = toks.length - 1 - i;
+        if (cur.length >= 2 && SMART_COMMON_SURNAMES.has(up) && remaining >= 2 && groups.length < 2) {
+          groups.push(cur.join(' '));
+          cur = [];
+        }
+      }
+      if (cur.length) {
+        if (cur.length === 1 && groups.length > 0) groups[groups.length - 1] += ' ' + cur[0];
+        else groups.push(cur.join(' '));
+      }
+      return groups.filter(Boolean);
+    }
 
     function __ocrFixDigits(str) {
       const devMap = { '०':'0','१':'1','२':'2','३':'3','४':'4','५':'5','६':'6','७':'7','८':'8','९':'9' };
-      return String(str || '')
-        .replace(/[०-९]/g, (c) => devMap[c] || c)
-        .replace(/[OoQD]/g, '0')
-        .replace(/[Il|!]/g, '1')
-        .replace(/[Zz]/g, '2')
-        .replace(/[Ss]/g, '5')
-        .replace(/[Bb]/g, '8');
+      return String(str || '').replace(/[०-९]/g, (c) => devMap[c] || c);
     }
-    function __ocrFlat(ctx, w, h) {
-      const id = ctx.getImageData(0, 0, w, h);
-      const d = id.data;
-      let min = 255, max = 0;
-      for (let i = 0; i < d.length; i += 4) {
-        const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-        if (g < min) min = g;
-        if (g > max) max = g;
-      }
-      const span = Math.max(1, max - min);
-      for (let i = 0; i < d.length; i += 4) {
-        let g = ((0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2] - min) / span) * 255;
-        g = g < 155 ? Math.max(0, g * 0.72) : Math.min(255, g * 1.12);
-        d[i] = d[i + 1] = d[i + 2] = g;
-      }
-      ctx.putImageData(id, 0, 0);
-    }
-    function __ocrSharpen(ctx, w, h) {
-      const src = ctx.getImageData(0, 0, w, h);
-      const out = ctx.createImageData(w, h);
-      const s = src.data, o = out.data;
-      for (let y = 1; y < h - 1; y++) {
-        for (let x = 1; x < w - 1; x++) {
-          const i = (y * w + x) * 4;
-          const v = 5 * s[i] - s[i - 4] - s[i + 4] - s[i - w * 4] - s[i + w * 4];
-          const c = Math.max(0, Math.min(255, v));
-          o[i] = o[i + 1] = o[i + 2] = c;
-          o[i + 3] = 255;
+
+    // Integral-image adaptive shadow flattener (removes camera lighting gradients & yellow paper tint)
+    function _idFlattenShadowGray(gray, W, H) {
+      const S = new Float64Array((W + 1) * (H + 1));
+      for (let y = 0; y < H; y++) {
+        let rowSum = 0;
+        const off = y * W;
+        const sRow = (y + 1) * (W + 1);
+        const sPrev = y * (W + 1);
+        for (let x = 0; x < W; x++) {
+          rowSum += gray[off + x];
+          S[sRow + x + 1] = S[sPrev + x + 1] + rowSum;
         }
       }
-      ctx.putImageData(out, 0, 0);
-    }
-    function __ocrParseLines(rawText) {
-      const lines = String(rawText || '').split(/\r?\n/).map((l) => l.trim()).filter((l) => l.length >= 3);
-      const rows = [], skipped = [];
-      for (const line of lines) {
-        const mobMatch = __ocrFixDigits(line).match(/(?:\+?91[\s-]*)?([6-9]\d{9})/);
-        const mobile = mobMatch ? mobMatch[1] : '';
-        const dobMatch = __ocrFixDigits(line).match(/\b(\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4})\b/);
-        const dob = dobMatch ? dobMatch[1] : '';
-        const rollMatch = line.match(/^\s*(\d{1,4})[\.)\s-]+/);
-        const roll = rollMatch ? rollMatch[1] : '';
-        let cleaned = line
-          .replace(/^\s*\d{1,4}[\.)\s-]+/, '')
-          .replace(/(?:\+?91[\s-]*)?[6-9]\d{9}/g, '')
-          .replace(/\b\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}\b/g, '')
-          .replace(/[|]/g, ' ')
-          .replace(/\s+/g, ' ')
-          .trim();
-        const parts = cleaned.split(/\s*(?:S\/O|D\/O|C\/O|FATHER|F\s*:|\/|,|\t|-{2,})\s*/i).map((x) => x.trim()).filter(Boolean);
-        const name = normUpper(parts[0] || '');
-        const father = normUpper(parts[1] || '');
-        const srMatch = line.match(/\bSR[\s.:-]*(\d{2,6})\b/i);
-        const sr = srMatch ? srMatch[1] : '';
-        if (!name || name.length < 2 || /^(S\.?\s*NO|SR\.?\s*NO|ROLL\s*NO|STUDENT\s*NAME|FATHER\s*NAME|MOBILE\b|HEADER\b)/i.test(line)) { skipped.push(line); continue; }
-        if (!mobile && name.split(' ').length < 2) { skipped.push(line); continue; }
-        rows.push({ checked: true, roll, name, father, mobile, sr, dob, lowConf: !mobile || !father });
+      const rad = Math.max(18, Math.min(48, Math.round(Math.min(W, H) * 0.032)));
+      const out = new Uint8ClampedArray(W * H);
+      for (let y = 0; y < H; y++) {
+        const y0 = Math.max(0, y - rad);
+        const y1 = Math.min(H - 1, y + rad);
+        const r0 = y0 * (W + 1);
+        const r1 = (y1 + 1) * (W + 1);
+        const off = y * W;
+        for (let x = 0; x < W; x++) {
+          const x0 = Math.max(0, x - rad);
+          const x1 = Math.min(W - 1, x + rad);
+          const area = (y1 - y0 + 1) * (x1 - x0 + 1);
+          const mean = (S[r1 + x1 + 1] - S[r0 + x1 + 1] - S[r1 + x0] + S[r0 + x0]) / area;
+          const ratio = mean > 8 ? (gray[off + x] / mean) * 238 : gray[off + x];
+          out[off + x] = ratio > 224 ? 255 : (ratio < 65 ? Math.max(0, ratio * 0.72) : Math.max(0, Math.min(255, ratio)));
+        }
       }
-      return { rows, skipped };
+      return out;
     }
+
+    function _idSharpenGray(gray, W, H) {
+      const out = new Uint8ClampedArray(gray.length);
+      out.set(gray);
+      for (let y = 1; y < H - 1; y++) {
+        const off = y * W;
+        for (let x = 1; x < W - 1; x++) {
+          const i = off + x;
+          const v = 5 * gray[i] - gray[i - 1] - gray[i + 1] - gray[i - W] - gray[i + W];
+          out[i] = v < 0 ? 0 : (v > 255 ? 255 : v);
+        }
+      }
+      return out;
+    }
+
+    async function _idPreprocessCanvasForOcr(fileOrCanvas, rotDeg = 0) {
+      let srcCanvas;
+      if (fileOrCanvas instanceof HTMLCanvasElement) {
+        srcCanvas = fileOrCanvas;
+      } else {
+        const imgUrl = URL.createObjectURL(fileOrCanvas);
+        try {
+          const img = await loadImgAsync(imgUrl);
+          const rot = ((rotDeg % 360) + 360) % 360;
+          const swap = rot === 90 || rot === 270;
+          const rw = swap ? img.naturalHeight : img.naturalWidth;
+          const rh = swap ? img.naturalWidth : img.naturalHeight;
+          const maxDim = 2400;
+          const minTargetW = 1600;
+          let scale = 1;
+          if (rw < minTargetW) scale = Math.min(2.2, minTargetW / Math.max(rw, 1));
+          if (Math.max(rw, rh) * scale > maxDim) scale = maxDim / Math.max(rw, rh);
+          srcCanvas = document.createElement('canvas');
+          srcCanvas.width = Math.max(1, Math.round(rw * scale));
+          srcCanvas.height = Math.max(1, Math.round(rh * scale));
+          const ctx0 = srcCanvas.getContext('2d');
+          ctx0.fillStyle = '#ffffff';
+          ctx0.fillRect(0, 0, srcCanvas.width, srcCanvas.height);
+          ctx0.imageSmoothingEnabled = true;
+          ctx0.imageSmoothingQuality = 'high';
+          ctx0.translate(srcCanvas.width / 2, srcCanvas.height / 2);
+          ctx0.rotate((rot * Math.PI) / 180);
+          ctx0.drawImage(img, -(img.naturalWidth * scale) / 2, -(img.naturalHeight * scale) / 2, img.naturalWidth * scale, img.naturalHeight * scale);
+        } finally {
+          URL.revokeObjectURL(imgUrl);
+        }
+      }
+      const cv = document.createElement('canvas');
+      cv.width = srcCanvas.width;
+      cv.height = srcCanvas.height;
+      const ctx = cv.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(srcCanvas, 0, 0);
+      try {
+        const W = cv.width, H = cv.height;
+        const imgData = ctx.getImageData(0, 0, W, H);
+        const d = imgData.data;
+        const gray = new Uint8ClampedArray(W * H);
+        for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+          gray[p] = Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+        }
+        const flat = _idFlattenShadowGray(gray, W, H);
+        const sharp = _idSharpenGray(flat, W, H);
+        for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+          d[i] = d[i + 1] = d[i + 2] = sharp[p];
+        }
+        ctx.putImageData(imgData, 0, 0);
+      } catch (e) {}
+      return cv;
+    }
+
+    function _idSliceTallBands(canvas) {
+      const W = canvas.width, H = canvas.height;
+      if (H <= 1850 || H / Math.max(W, 1) < 1.35) return [{ canvas, yOffset: 0 }];
+      const bandH = 1150, overlap = 110, bands = [];
+      for (let y = 0; y < H; y += (bandH - overlap)) {
+        const h = Math.min(bandH, H - y);
+        if (h < 140 && bands.length > 0) break;
+        const bc = document.createElement('canvas');
+        bc.width = W; bc.height = h;
+        bc.getContext('2d').drawImage(canvas, 0, y, W, h, 0, 0, W, h);
+        bands.push({ canvas: bc, yOffset: y });
+        if (y + h >= H) break;
+      }
+      return bands;
+    }
+
+    function setAllStuProgress(show, msg, pct) {
+      const w = document.getElementById('allStuProgressWrap');
+      const t = document.getElementById('allStuProgressText');
+      const b = document.getElementById('allStuProgressBar');
+      if (!w) return;
+      w.style.display = show ? 'block' : 'none';
+      if (t && msg) t.textContent = msg;
+      if (b && typeof pct === 'number') b.style.width = Math.max(4, Math.min(100, Math.round(pct))) + '%';
+    }
+
+    async function _idRunOcrDetailed(source, labelPrefix, rotDeg = 0, progressCb = setAllStuProgress) {
+      if (!window.Tesseract) {
+        progressCb(true, `${labelPrefix} Loading Tesseract OCR engine...`, 8);
+        await loadScript(OCR_TESS_JS, OCR_TESS_SRI);
+      }
+      const preCanvas = await _idPreprocessCanvasForOcr(source, rotDeg);
+      const bands = _idSliceTallBands(preCanvas);
+      const allWords = [];
+      const allTexts = [];
+
+      const recognizeBand = async (bandCanvas, bIdx) => {
+        const opts = {
+          logger: (m) => {
+            if (m && m.status === 'recognizing text') {
+              const base = (bIdx / bands.length) * 75;
+              const part = ((m.progress || 0) / bands.length) * 75;
+              progressCb(true, `${labelPrefix} Scanning${bands.length > 1 ? ` part ${bIdx + 1}/${bands.length}` : ''}...`, 15 + base + part);
+            }
+          }
+        };
+        try {
+          return await window.Tesseract.recognize(bandCanvas, 'eng+hin', opts);
+        } catch (e) {
+          return await window.Tesseract.recognize(bandCanvas, 'eng', opts);
+        }
+      };
+
+      for (let b = 0; b < bands.length; b++) {
+        const res = await recognizeBand(bands[b].canvas, b);
+        const data = (res && res.data) ? res.data : {};
+        if (data.text) allTexts.push(__ocrFixDigits(data.text));
+        const yOff = bands[b].yOffset;
+        const bWords = (Array.isArray(data.words) ? data.words : [])
+          .filter((w) => w && w.text && w.text.trim() && (w.confidence === undefined || w.confidence >= 22))
+          .map((w) => {
+            const bBox = w.bbox || { x0: 0, y0: 0, x1: 0, y1: 0 };
+            return {
+              x0: bBox.x0, x1: bBox.x1, cx: (bBox.x0 + bBox.x1) / 2,
+              y: yOff + (bBox.y0 + bBox.y1) / 2,
+              conf: typeof w.confidence === 'number' ? w.confidence : 80,
+              str: __ocrFixDigits(w.text.trim())
+            };
+          });
+        allWords.push(...bWords);
+      }
+      return { text: allTexts.join('\n'), words: allWords, height: preCanvas.height || 1000 };
+    }
+
+    function _idParseWordBoxesToStudents(words, pageH, prevColBounds) {
+      if (!Array.isArray(words) || !words.length) return { students: [], colBounds: prevColBounds || null };
+      const hdrKeywords = [
+        'FATHER', 'FAHTER', 'MOTHER', 'NIC', 'PEN', 'APAAR', 'DOB', 'BIRTH', 'ADMISSION',
+        'SR', 'SCHOLAR', 'ROLL', 'AADHAR', 'CASTE', 'GENDER', 'MEDIUM', 'MOBILE', 'PHONE', 'STUDENT', 'PUPIL', 'BLOOD', 'ADDRESS', 'CLASS'
+      ];
+      const hdrHits = words.filter((w) => {
+        const k = w.str.toUpperCase().replace(/[^A-Z]/g, '');
+        return hdrKeywords.includes(k) && w.y < pageH * 0.45;
+      });
+      let colBounds = null, hdrMaxY = 0;
+
+      if (hdrHits.length >= 3) {
+        const sortedY = hdrHits.map((w) => w.y).sort((a, b) => a - b);
+        const medHdrY = sortedY[Math.floor(sortedY.length / 2)];
+        const bandHits = hdrHits.filter((w) => Math.abs(w.y - medHdrY) <= Math.max(36, pageH * 0.045));
+        const hdrMinY = Math.min(...bandHits.map((w) => w.y)) - Math.max(12, pageH * 0.015);
+        hdrMaxY = Math.max(...bandHits.map((w) => w.y)) + Math.max(10, pageH * 0.012);
+        const hdrWords = words.filter((w) => w.y >= hdrMinY && w.y <= hdrMaxY);
+        const findHdrX = (pred) => {
+          const m = hdrWords.filter(pred);
+          return m.length ? m.reduce((s, w) => s + w.cx, 0) / m.length : null;
+        };
+        const colAnchors = [];
+        const addAnchor = (key, xVal) => {
+          if (xVal !== null && !colAnchors.some((c) => c.key === key)) colAnchors.push({ key, x: xVal });
+        };
+        addAnchor('sno', findHdrX((w) => /^S\.?NO\.?$|^SL\.?NO\.?$/i.test(w.str)));
+        addAnchor('nic', findHdrX((w) => /^(NIC|PEN|APAAR|SHALA)$/i.test(w.str.replace(/[^A-Za-z]/g, ''))));
+        addAnchor('father', findHdrX((w) => /^FATHER|^FAHTER|^F\.?NAME|^GUARDIAN/i.test(w.str)));
+        addAnchor('mother', findHdrX((w) => /^MOTHER|^M\.?NAME/i.test(w.str)));
+        addAnchor('aadhar', findHdrX((w) => /^AADHAR|^VERIFIED/i.test(w.str)));
+        addAnchor('cls', findHdrX((w) => /^CLASS$|^STD$/i.test(w.str)));
+        addAnchor('sr', findHdrX((w) => /^(ADMISSION|ADM|SR|SRNO|SCHOLAR|REG)$/i.test(w.str.replace(/[^A-Za-z]/g, ''))));
+        addAnchor('roll', findHdrX((w) => /^ROLL/i.test(w.str)));
+        addAnchor('dob', findHdrX((w) => /^(DOB|BIRTH|DATEOFBIRTH)$/i.test(w.str.replace(/[^A-Za-z]/g, ''))));
+        addAnchor('blood', findHdrX((w) => /^BLOOD|^B\.?G\.?$/i.test(w.str)));
+        addAnchor('mobile', findHdrX((w) => /^MOBILE|^PHONE|^MOB|^CONTACT/i.test(w.str)));
+        addAnchor('address', findHdrX((w) => /^ADDRESS|^VILLAGE/i.test(w.str)));
+
+        const nicObj = colAnchors.find((c) => c.key === 'nic');
+        const srObj = colAnchors.find((c) => c.key === 'sr');
+        const fatObj = colAnchors.find((c) => c.key === 'father');
+        const leftRef = nicObj || srObj;
+        const minNameX = leftRef ? leftRef.x + 12 : 20;
+        const maxNameX = fatObj ? fatObj.x - 10 : pageH * 0.6;
+        const stuNameX = findHdrX((w) => /^(STUDENT|NAME|PUPIL|CANDIDATE)$/i.test(w.str.replace(/[^A-Za-z]/g, '')) && w.cx > minNameX && w.cx < maxNameX);
+        if (stuNameX !== null) addAnchor('name', stuNameX);
+        else if (leftRef && fatObj) addAnchor('name', (leftRef.x + fatObj.x) / 2);
+
+        if (colAnchors.length >= 3) {
+          colAnchors.sort((a, b) => a.x - b.x);
+          colBounds = colAnchors.map((c, idx) => ({
+            key: c.key,
+            minX: idx === 0 ? 0 : (colAnchors[idx - 1].x + c.x) / 2,
+            maxX: idx === colAnchors.length - 1 ? 999999 : (c.x + colAnchors[idx + 1].x) / 2
+          }));
+        }
+      } else if (prevColBounds && prevColBounds.length >= 3) {
+        colBounds = prevColBounds;
+        hdrMaxY = 0;
+      }
+
+      if (!colBounds) return { students: [], colBounds: null };
+      const bodyWords = words.filter((w) => w.y > hdrMaxY);
+      const findColKey = (cx) => {
+        const found = colBounds.find((b) => cx >= b.minX && cx < b.maxX);
+        return found ? found.key : '';
+      };
+
+      let rowAnchors = bodyWords.filter((w) => findColKey(w.cx) === 'nic' && /^\d{6,15}$/.test(w.str.replace(/\D/g, '')));
+      if (rowAnchors.length < 2) rowAnchors = bodyWords.filter((w) => /^\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}$/.test(w.str));
+      if (rowAnchors.length < 2) {
+        const firstKey = colBounds[0].key;
+        rowAnchors = bodyWords.filter((w) => {
+          const k = findColKey(w.cx);
+          return (k === 'sr' || k === 'roll' || k === 'sno' || k === firstKey) && /^\d{1,6}$/.test(w.str.replace(/[^0-9]/g, ''));
+        });
+      }
+      if (rowAnchors.length < 2) {
+        const nameWords = bodyWords.filter((w) => findColKey(w.cx) === 'name' && /[A-Za-z]{2,}/.test(w.str)).sort((a, b) => a.y - b.y);
+        rowAnchors = [];
+        nameWords.forEach((w) => {
+          if (!rowAnchors.length || Math.abs(w.y - rowAnchors[rowAnchors.length - 1].y) > Math.max(12, pageH * 0.018)) rowAnchors.push(w);
+        });
+      }
+
+      rowAnchors.sort((a, b) => a.y - b.y);
+      const dedupAnchors = [];
+      rowAnchors.forEach((a) => {
+        if (!dedupAnchors.length || Math.abs(a.y - dedupAnchors[dedupAnchors.length - 1].y) > 8) dedupAnchors.push(a);
+      });
+
+      const students = [];
+      if (dedupAnchors.length >= 1) {
+        const diffs = [];
+        for (let i = 1; i < dedupAnchors.length; i++) diffs.push(dedupAnchors[i].y - dedupAnchors[i - 1].y);
+        const medStep = diffs.length ? diffs.sort((a, b) => a - b)[Math.floor(diffs.length / 2)] : Math.max(42, pageH * 0.048);
+        const halfBand = Math.max(16, medStep * 0.54);
+        const lastRowBotPad = Math.max(halfBand, medStep * 0.75);
+        const lineTol = Math.max(4, medStep * 0.16);
+
+        dedupAnchors.forEach((anchor, i) => {
+          const yTop = i === 0 ? Math.max(hdrMaxY, anchor.y - halfBand) : (dedupAnchors[i - 1].y + anchor.y) / 2;
+          const yBot = i === dedupAnchors.length - 1 ? anchor.y + lastRowBotPad : (anchor.y + dedupAnchors[i + 1].y) / 2;
+          const rowWords = bodyWords.filter((w) => w.y >= yTop && w.y < yBot);
+          const buckets = {};
+          rowWords.forEach((w) => {
+            const k = findColKey(w.cx);
+            if (!k) return;
+            if (!buckets[k]) buckets[k] = [];
+            buckets[k].push(w);
+          });
+          const joinCol = (k) => {
+            if (!buckets[k]) return '';
+            return buckets[k]
+              .sort((a, b) => (Math.abs(a.y - b.y) > lineTol ? a.y - b.y : a.x0 - b.x0))
+              .map((w) => w.str).join(' ').trim();
+          };
+          const name = cleanPersonName(joinCol('name'));
+          const nic = joinCol('nic').replace(/\D/g, '');
+          const mobileRaw = joinCol('mobile').replace(/\D/g, '');
+          const mobile = mobileRaw.length >= 10 ? mobileRaw.slice(-10) : mobileRaw;
+          if (!name && !nic) return;
+          if (/^(STUDENT NAME|NAME OF STUDENT|FATHER|MOTHER|TOTAL)$/i.test(name)) return;
+          const confWords = rowWords.filter((w) => typeof w.conf === 'number');
+          const avgConf = confWords.length ? (confWords.reduce((s, w) => s + w.conf, 0) / confWords.length) : undefined;
+          const father = cleanPersonName(joinCol('father'));
+          students.push({
+            checked: true,
+            ocrConfidence: avgConf,
+            lowConf: (typeof avgConf === 'number' && avgConf < 65) || !mobile || !father,
+            targetClass: normalizeIdStudioClassKey(joinCol('cls')),
+            sr: joinCol('sr').replace(/[^0-9A-Za-z\/-]/g, ''),
+            nic,
+            roll: joinCol('roll').replace(/[^0-9A-Za-z-]/g, '') || joinCol('sno').replace(/\D/g, '') || '',
+            name,
+            father,
+            mother: cleanPersonName(joinCol('mother')),
+            dob: normalizeSmartDob(joinCol('dob')),
+            blood: normUpper(joinCol('blood')),
+            mobile,
+            address: joinCol('address')
+          });
+        });
+      }
+      return { students, colBounds };
+    }
+
+    function _idDetectExcelColumns(aoa) {
+      let headerIdx = -1, bestScore = 0, maxCols = 0;
+      for (let r = 0; r < Math.min(aoa.length, 20); r++) {
+        const row = (aoa[r] || []).map((c) => String(c || '').trim().toUpperCase());
+        maxCols = Math.max(maxCols, row.length);
+        let score = 0;
+        if (row.some((c) => c.includes('STUDENT') || c === 'NAME' || c.includes('PUPIL'))) score += 3;
+        if (row.some((c) => c.includes('FATHER') || c.includes('FAHTER'))) score += 2;
+        if (row.some((c) => c.includes('MOTHER'))) score += 2;
+        if (row.some((c) => c.includes('SR') || c.includes('SCHOLAR') || c.includes('NIC'))) score += 2;
+        if (row.some((c) => c.includes('ROLL') || c.includes('DOB') || c.includes('BIRTH') || c.includes('MOBILE') || c === 'CLASS' || c.includes('STD'))) score += 1;
+        if (score > bestScore && score >= 3) { bestScore = score; headerIdx = r; }
+      }
+      const headerRow = headerIdx >= 0 ? aoa[headerIdx] : (aoa[0] || []);
+      const colLabels = [];
+      const colCount = Math.min(Math.max(headerRow.length, maxCols, 10), 28);
+      for (let c = 0; c < colCount; c++) {
+        const hText = String(headerRow[c] || '').trim();
+        const colLetter = XLSX.utils.encode_col(c);
+        colLabels.push({ idx: c, upper: hText.toUpperCase(), label: hText ? `${colLetter}: ${hText}` : `Col ${colLetter}` });
+      }
+      const findCol = (pred) => { const f = colLabels.find(pred); return f ? f.idx : -1; };
+      const nameExact = findCol((c) => (c.upper.includes('STUDENT') && c.upper.includes('NAME')) || c.upper === 'NAME' || c.upper.includes('PUPIL') || c.upper.includes('CANDIDATE'));
+      const autoMap = {
+        allStuMapName: nameExact !== -1 ? nameExact : findCol((c) => c.upper.includes('NAME') && !c.upper.includes('FATHER') && !c.upper.includes('FAHTER') && !c.upper.includes('MOTHER') && !c.upper.includes('SCHOOL')),
+        allStuMapFather: findCol((c) => c.upper.includes('FATHER') || c.upper.includes('FAHTER') || c.upper === 'F.NAME' || c.upper.includes('GUARDIAN')),
+        allStuMapMother: findCol((c) => c.upper.includes('MOTHER') || c.upper === 'M.NAME'),
+        allStuMapNic: findCol((c) => c.upper.includes('NIC') || c.upper.includes('SHALA') || c.upper.includes('SD ID') || c.upper.includes('PEN') || c.upper.includes('APAAR') || c.upper.includes('STUDENT ID')),
+        allStuMapSr: findCol((c) => (c.upper.includes('SR') && !c.upper.includes('SANSKRIT')) || c.upper.includes('SCHOLAR') || c.upper.includes('ADM')),
+        allStuMapRoll: findCol((c) => c.upper.includes('ROLL')),
+        allStuMapDob: findCol((c) => c.upper.includes('BIRTH') || c.upper === 'DOB' || c.upper === 'D.O.B' || c.upper.includes('D.O.B')),
+        allStuMapBlood: findCol((c) => c.upper.includes('BLOOD') || c.upper === 'BG' || c.upper === 'B.G.'),
+        allStuMapMobile: findCol((c) => c.upper.includes('MOBILE') || c.upper.includes('PHONE') || c.upper.includes('CONTACT') || c.upper === 'MOB'),
+        allStuMapAddress: findCol((c) => c.upper.includes('ADDRESS') || c.upper.includes('VILLAGE') || c.upper === 'ADDR'),
+        allStuMapClass: findCol((c) => c.upper === 'CLASS' || c.upper === 'CLS' || c.upper === 'STD' || c.upper.includes('STANDARD') || c.upper.includes('GRADE') || c.upper.includes('KAKSHA') || (c.upper.includes('CLASS') && !c.upper.includes('TEACHER')))
+      };
+      return { headerIdx, colLabels, autoMap };
+    }
+
+    function _idExtractRowsFromAoa(aoa, headerIdx, colMap, fallbackClass) {
+      const extracted = [];
+      const startR = headerIdx >= 0 ? headerIdx + 1 : 0;
+      const badNameWords = ['NAME OF STUDENT', 'STUDENT NAME', 'PUPIL NAME', 'CLASS AVERAGE', 'TOTAL', 'GRAND TOTAL'];
+      for (let r = startR; r < aoa.length; r++) {
+        const row = aoa[r];
+        if (!row || row.every((c) => String(c || '').trim() === '')) continue;
+        const nameVal = colMap.name >= 0 ? normUpper(row[colMap.name] || '') : '';
+        if (!nameVal || !/[A-Z]/.test(nameVal) || badNameWords.some((w) => nameVal === w)) continue;
+        const rawCls = colMap.cls >= 0 ? String(row[colMap.cls] || '').trim() : '';
+        const normCls = normalizeIdStudioClassKey(rawCls) || fallbackClass || '';
+        const mobile = colMap.mobile >= 0 ? String(row[colMap.mobile] || '').replace(/\D/g, '').slice(-10) : '';
+        const father = colMap.father >= 0 ? normUpper(row[colMap.father] || '') : '';
+        extracted.push({
+          checked: true,
+          lowConf: false,
+          targetClass: normCls,
+          sr: colMap.sr >= 0 ? String(row[colMap.sr] || '').trim() : '',
+          nic: colMap.nic >= 0 ? String(row[colMap.nic] || '').trim() : '',
+          roll: colMap.roll >= 0 ? String(row[colMap.roll] || '').trim() : '',
+          name: nameVal,
+          father,
+          mother: colMap.mother >= 0 ? normUpper(row[colMap.mother] || '') : '',
+          dob: colMap.dob >= 0 ? formatExcelDateCell(row[colMap.dob]) : '',
+          blood: colMap.blood >= 0 ? normUpper(row[colMap.blood] || '') : '',
+          mobile,
+          address: colMap.address >= 0 ? String(row[colMap.address] || '').trim() : ''
+        });
+      }
+      return extracted;
+    }
+
+    function _idAutoSwitchTargetClass(rows) {
+      const distinctClasses = new Set(rows.map((r) => normalizeIdStudioClassKey(r.targetClass)).filter(Boolean));
+      const tSel = document.getElementById('allStuTargetClass');
+      if (!tSel) return;
+      if (distinctClasses.size >= 2) {
+        tSel.value = 'ALL_AUTO';
+      } else if (distinctClasses.size === 1) {
+        const onlyCls = Array.from(distinctClasses)[0];
+        if (onlyCls && tSel.value !== 'ALL_AUTO') tSel.value = onlyCls;
+      }
+    }
+
+    function _idRenderAllStuSummaryBar() {
+      const bar = document.getElementById('allStuClassSummaryBar');
+      if (!bar) return;
+      if (!_allStuState.rows.length) { bar.style.display = 'none'; bar.innerHTML = ''; return; }
+      const counts = new Map();
+      let unmapped = 0, lowConf = 0;
+      _allStuState.rows.forEach((r) => {
+        const ck = normalizeIdStudioClassKey(r.targetClass);
+        if (ck) counts.set(ck, (counts.get(ck) || 0) + 1);
+        else unmapped++;
+        if ((typeof r.ocrConfidence === 'number' && r.ocrConfidence < 65) || r.lowConf) lowConf++;
+      });
+      const pills = [];
+      getAllIdStudioClasses().forEach((c) => {
+        if (counts.has(c)) pills.push(`<span class="allstu-summary-pill">${escHtml(c)}: <b>${counts.get(c)}</b></span>`);
+      });
+      if (unmapped > 0) pills.push(`<span class="allstu-summary-pill warn">⚠️ Unassigned: <b>${unmapped}</b></span>`);
+      if (lowConf > 0) pills.push(`<span class="allstu-summary-pill warn">🔍 Check / Verify: <b>${lowConf}</b></span>`);
+      bar.innerHTML = `<span>Class Breakdown (${counts.size} cls):</span>` + pills.join('');
+      bar.style.display = 'flex';
+    }
+
+    function renderAllStuModal() {
+      const cntEl = document.getElementById('allStuCount');
+      if (cntEl) cntEl.textContent = String(_allStuState.rows.length);
+      _idRenderAllStuSummaryBar();
+      const allClasses = getAllIdStudioClasses();
+      const buildClsOpts = (val) => {
+        const norm = normalizeIdStudioClassKey(val);
+        return `<option value="">Auto</option>` + allClasses.map((c) => `<option value="${escHtml(c)}" ${norm === c ? 'selected' : ''}>${escHtml(c)}</option>`).join('');
+      };
+      const tbody = document.getElementById('allStuPreviewTbody');
+      if (tbody) {
+        tbody.innerHTML = _allStuState.rows.map((r, i) => {
+          const isLow = (typeof r.ocrConfidence === 'number' && r.ocrConfidence < 65) || r.lowConf;
+          const badge = (typeof r.ocrConfidence === 'number' && r.ocrConfidence < 65)
+            ? `<span class="allstu-check-badge" title="OCR confidence ${Math.round(r.ocrConfidence)}%">⚠️ Check</span>` : '';
+          return `
+            <tr class="${isLow ? 'allstu-lowconf' : ''}">
+              <td><input type="checkbox" ${r.checked !== false ? 'checked' : ''} data-as-row="${i}" data-as-f="checked" /></td>
+              <td><select class="input" style="padding:3px 5px;font-size:11px;font-weight:700;" data-as-row="${i}" data-as-f="targetClass">${buildClsOpts(r.targetClass)}</select></td>
+              <td><input class="input" style="padding:3px 5px;font-size:11.5px;text-align:center;" value="${escHtml(r.roll || '')}" data-as-row="${i}" data-as-f="roll" /></td>
+              <td><input class="input" style="padding:3px 5px;font-size:11.5px;text-align:center;" value="${escHtml(r.sr || '')}" data-as-row="${i}" data-as-f="sr" /></td>
+              <td><input class="input" style="padding:3px 5px;font-size:11.5px;" value="${escHtml(r.nic || '')}" data-as-row="${i}" data-as-f="nic" /></td>
+              <td><div style="display:flex;align-items:center;"><input class="input" style="padding:3px 6px;font-size:11.5px;font-weight:700;" value="${escHtml(r.name || '')}" data-as-row="${i}" data-as-f="name" />${badge}</div></td>
+              <td><input class="input" style="padding:3px 6px;font-size:11.5px;" value="${escHtml(r.father || '')}" data-as-row="${i}" data-as-f="father" /></td>
+              <td><input class="input" style="padding:3px 6px;font-size:11.5px;" value="${escHtml(r.mother || '')}" data-as-row="${i}" data-as-f="mother" /></td>
+              <td><input class="input" style="padding:3px 5px;font-size:11.5px;" value="${escHtml(r.dob || '')}" data-as-row="${i}" data-as-f="dob" /></td>
+              <td><input class="input" style="padding:3px 5px;font-size:11.5px;text-align:center;" value="${escHtml(r.blood || '')}" data-as-row="${i}" data-as-f="blood" /></td>
+              <td><input class="input" style="padding:3px 5px;font-size:11.5px;" value="${escHtml(r.mobile || '')}" data-as-row="${i}" data-as-f="mobile" /></td>
+              <td><input class="input" style="padding:3px 6px;font-size:11.5px;" value="${escHtml(r.address || '')}" data-as-row="${i}" data-as-f="address" /></td>
+              <td><button type="button" class="btn btn-xs" data-as-del="${i}" title="Remove row">✕</button></td>
+            </tr>
+          `;
+        }).join('') || `<tr><td colspan="13"><div class="empty-state">No students loaded yet. Upload Excel, PDF, Register Photos, or paste text above.</div></td></tr>`;
+      }
+      const skipWrap = document.getElementById('allStuSkippedWrap');
+      const skipCnt = document.getElementById('allStuSkippedCount');
+      const skipList = document.getElementById('allStuSkippedList');
+      if (skipWrap && skipCnt && skipList) {
+        skipCnt.textContent = String(_allStuState.skipped.length);
+        if (_allStuState.skipped.length) {
+          skipWrap.style.display = 'block';
+          skipList.innerHTML = _allStuState.skipped.map((ln, idx) => `
+            <div class="promote-item" style="justify-content:space-between;gap:8px;">
+              <span style="font-family:monospace;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(ln)}</span>
+              <button type="button" class="btn btn-xs btn-soft" data-as-rescue="${idx}">+ Add</button>
+            </div>
+          `).join('');
+        } else {
+          skipWrap.style.display = 'none';
+          skipList.innerHTML = '';
+        }
+      }
+    }
+
+    function populateAllStuClassDropdown() {
+      const sel = document.getElementById('allStuTargetClass');
+      if (!sel) return;
+      const allCls = getAllIdStudioClasses();
+      sel.innerHTML = `<option value="ALL_AUTO">ALL CLASSES (Auto-Detect &amp; Route)</option>` +
+        allCls.map((c) => `<option value="${escHtml(c)}">${escHtml(c)}</option>`).join('');
+      sel.value = allCls.includes(app.activeClass) ? app.activeClass : 'ALL_AUTO';
+    }
+
+    function openAllStudentsModal(keepExistingData = false) {
+      populateAllStuClassDropdown();
+      if (!keepExistingData) {
+        _allStuState.rows = [];
+        _allStuState.skipped = [];
+        _allStuState.workbook = null;
+        _allStuState.aoa = [];
+        _allStuState.lastOcrFile = null;
+        _allStuState.lastOcrRot = 0;
+        document.getElementById('allStuExcelSheetWrap').style.display = 'none';
+        document.getElementById('allStuColMapperGrid').style.display = 'none';
+        document.getElementById('btnAllStuRotateRetry').style.display = 'none';
+        document.getElementById('allStuTextArea').value = '';
+        const _repEl = document.getElementById('allStuReplaceToggle'); if (_repEl) _repEl.checked = false;
+      }
+      setAllStuProgress(false, '', 0);
+      renderAllStuModal();
+      openModal('modalAllStudents');
+    }
+
+    function _idApplyExcelColMapping() {
+      const g = (id) => { const el = document.getElementById(id); return el ? Number(el.value) : -1; };
+      const colMap = {
+        cls: g('allStuMapClass'), roll: g('allStuMapRoll'), sr: g('allStuMapSr'), nic: g('allStuMapNic'),
+        name: g('allStuMapName'), father: g('allStuMapFather'), mother: g('allStuMapMother'),
+        dob: g('allStuMapDob'), blood: g('allStuMapBlood'), mobile: g('allStuMapMobile'), address: g('allStuMapAddress')
+      };
+      _allStuState.rows = _idExtractRowsFromAoa(_allStuState.aoa, _allStuState.headerIdx, colMap, _allStuState.sheetFallbackClass);
+      _allStuState.skipped = [];
+      _idAutoSwitchTargetClass(_allStuState.rows);
+      renderAllStuModal();
+    }
+
+    function _idParseExcelSheet(ws, sheetName) {
+      const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
+      _allStuState.aoa = aoa;
+      _allStuState.sheetFallbackClass = normalizeIdStudioClassKey(sheetName || '');
+      const { headerIdx, colLabels, autoMap } = _idDetectExcelColumns(aoa);
+      _allStuState.headerIdx = headerIdx;
+      const optsHtml = '<option value="-1">— None —</option>' + colLabels.map((c) => `<option value="${c.idx}">${escHtml(c.label)}</option>`).join('');
+      Object.keys(autoMap).forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) { el.innerHTML = optsHtml; el.value = String(autoMap[id]); }
+      });
+      document.getElementById('allStuExcelSheetWrap').style.display = 'block';
+      document.getElementById('allStuColMapperGrid').style.display = 'grid';
+      _idApplyExcelColMapping();
+      showToast(`Analyzed ${_allStuState.rows.length} student(s)! Adjust column dropdowns if needed.`, _allStuState.rows.length ? 'success' : 'info');
+    }
+
+    function _idParseAllExcelSheets(wb) {
+      const allRows = [];
+      wb.SheetNames.forEach((sName) => {
+        const ws = wb.Sheets[sName];
+        if (!ws) return;
+        const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
+        if (!aoa || !aoa.length) return;
+        const { headerIdx, autoMap } = _idDetectExcelColumns(aoa);
+        if (autoMap.allStuMapName < 0) return;
+        const colMap = {
+          cls: autoMap.allStuMapClass, roll: autoMap.allStuMapRoll, sr: autoMap.allStuMapSr, nic: autoMap.allStuMapNic,
+          name: autoMap.allStuMapName, father: autoMap.allStuMapFather, mother: autoMap.allStuMapMother,
+          dob: autoMap.allStuMapDob, blood: autoMap.allStuMapBlood, mobile: autoMap.allStuMapMobile, address: autoMap.allStuMapAddress
+        };
+        allRows.push(..._idExtractRowsFromAoa(aoa, headerIdx, colMap, normalizeIdStudioClassKey(sName)));
+      });
+      _allStuState.rows = allRows;
+      _allStuState.skipped = [];
+      document.getElementById('allStuExcelSheetWrap').style.display = 'block';
+      document.getElementById('allStuColMapperGrid').style.display = 'none';
+      _idAutoSwitchTargetClass(_allStuState.rows);
+      renderAllStuModal();
+      const clsCount = new Set(allRows.map((r) => normalizeIdStudioClassKey(r.targetClass)).filter(Boolean)).size;
+      showToast(`Loaded ${allRows.length} student(s) from ${wb.SheetNames.length} sheet(s)${clsCount ? ` (${clsCount} classes)` : ''}!`, allRows.length ? 'success' : 'info');
+    }
+
+    function _idParseTextToStudents(rawText) {
+      const rawLines = String(rawText || '').split(/\r?\n/).map((l) => l.trim());
+      const nonEmpty = rawLines.filter((l) => l.length > 1);
+      const kvFieldRe = /^(?:CLASS|STD|STANDARD|GRADE|KAKSHA|SR\.?\s*NO\.?|SCHOLAR\s*NO\.?|ADM\.?\s*NO\.?|ROLL\s*NO\.?|NIC(?:\s*CODE|\s*ID)?|PEN|STUDENT(?:'S)?\s*NAME|PUPIL\s*NAME|NAME|FATHER(?:'S)?\s*NAME|FATHER|F\.?\s*NAME|MOTHER(?:'S)?\s*NAME|MOTHER|M\.?\s*NAME|D\.?O\.?B\.?|DATE\s*OF\s*BIRTH|BIRTH\s*DATE|BLOOD(?:\s*GROUP)?|MOBILE(?:\s*NO\.?)?|PHONE(?:\s*NO\.?)?|CONTACT|ADDRESS)\s*[:=\-]\s*(.+)$/i;
+      const kvHits = nonEmpty.filter((l) => kvFieldRe.test(l)).length;
+      if (kvHits >= 2 && kvHits >= nonEmpty.length * 0.45) {
+        const cards = [];
+        let cur = null;
+        const flush = () => { if (cur && (cur.name || cur.sr || cur.nic)) cards.push(cur); cur = null; };
+        rawLines.forEach((line) => {
+          if (!line) { flush(); return; }
+          const m = line.match(/^([^:=\-]{2,28})\s*[:=\-]\s*(.+)$/);
+          if (!m) return;
+          const key = m[1].trim().toUpperCase().replace(/[^A-Z]/g, '');
+          const val = m[2].trim();
+          if (!val) return;
+          const isNameKey = (key === 'NAME' || key === 'STUDENTNAME' || key === 'PUPILNAME' || key === 'CANDIDATENAME');
+          if (isNameKey && cur && cur.name) flush();
+          if (!cur) cur = { checked: true, lowConf: false, targetClass: '', sr: '', nic: '', roll: '', name: '', father: '', mother: '', dob: '', blood: '', mobile: '', address: '' };
+          if (key === 'CLASS' || key === 'STD' || key === 'STANDARD' || key === 'GRADE' || key === 'KAKSHA') cur.targetClass = normalizeIdStudioClassKey(val);
+          else if (isNameKey) cur.name = cleanPersonName(val);
+          else if (key.includes('FATHER') || key === 'FNAME') cur.father = cleanPersonName(val);
+          else if (key.includes('MOTHER') || key === 'MNAME') cur.mother = cleanPersonName(val);
+          else if (key.includes('SR') || key.includes('SCHOLAR') || key.includes('ADM')) cur.sr = val.replace(/[^0-9A-Za-z\/-]/g, '');
+          else if (key.includes('ROLL')) cur.roll = val.replace(/[^0-9A-Za-z-]/g, '');
+          else if (key.includes('NIC') || key === 'PEN' || key.includes('APAAR')) cur.nic = val.replace(/\D/g, '');
+          else if (key.includes('DOB') || key.includes('BIRTH')) cur.dob = normalizeSmartDob(val);
+          else if (key.includes('BLOOD')) cur.blood = normUpper(val);
+          else if (key.includes('MOBILE') || key.includes('PHONE') || key.includes('CONTACT')) cur.mobile = val.replace(/\D/g, '').slice(-10);
+          else if (key.includes('ADDRESS')) cur.address = val;
+        });
+        flush();
+        if (cards.length) {
+          _allStuState.rows = cards;
+          _allStuState.skipped = [];
+          _idAutoSwitchTargetClass(_allStuState.rows);
+          renderAllStuModal();
+          return;
+        }
+      }
+
+      const skipHeaderRe = /\b(STUDENT NAME|NAME OF STUDENT|FATHER'?S? NAME|MOTHER'?S? NAME|ROLL NO|SR\.?\s*NO|NIC CODE|SESSION\s*20|REPORT CARD|SIGNATURE|RESULT SHEET|SHALADARPAN|PAGE\s*\d+)\b/i;
+      const noiseTokenRe = /^(MALE|FEMALE|M|F|BOY|GIRL|GEN|GENERAL|OBC|SC|ST|EWS|MBC|SBC|HINDU|MUSLIM|SIKH|JAIN|YES|NO|VERIFIED|HINDI|ENGLISH|PP\.?\d\+?|FIRST|SECOND|THIRD|FOURTH|FIFTH|SIXTH|SEVENTH|EIGHTH|NINTH|NINETH|TENTH|ELEVENTH|TWELFTH|I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII|CLASS\s*\d+)$/i;
+      const parsed = [];
+      let currentSectionClass = '';
+
+      nonEmpty.forEach((line) => {
+        const clsHdrMatch = line.match(/^(?:CLASS|STD|STANDARD|KAKSHA)\s*[:=\-]?\s*([A-Za-z0-9.+()\/ ]{1,24})$/i);
+        if (clsHdrMatch) {
+          const normHdr = normalizeIdStudioClassKey(clsHdrMatch[1]);
+          if (normHdr) { currentSectionClass = normHdr; return; }
+        }
+        const _actSchNm = String(getActiveSchool()?.name || '').trim().toUpperCase();
+        if (skipHeaderRe.test(line) || (_actSchNm.length >= 5 && line.toUpperCase().includes(_actSchNm))) return;
+        let work = line;
+        let rowDetectedClass = currentSectionClass;
+
+        let dob = '';
+        const dobMatch = work.match(/\b(\d{1,2}[\s\/\-.](?:JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|SEPT|OCT|NOV|DEC)[A-Za-z]*[\s\/\-.]\d{2,4}|\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}|\d{4}[\/\-.]\d{1,2}[\/\-.]\d{1,2}|[0-3O][0-9OlI][\/\-.][01O][0-9OlI][\/\-.][12][09O][0-9OlI]{2})\b/i);
+        if (dobMatch) { dob = normalizeSmartDob(dobMatch[1]); work = work.replace(dobMatch[0], ' | '); }
+
+        let mobile = '';
+        const mobMatch = __ocrFixDigits(work).match(/(?:\+91[\s\-]?|\b91[\s\-])?([6-9]\d{9})\b/);
+        if (mobMatch) { mobile = mobMatch[1]; work = work.replace(mobMatch[0], ' | '); }
+
+        let nic = '';
+        const nicMatch = __ocrFixDigits(work).match(/\b(\d{6,15})\b/);
+        if (nicMatch) { nic = nicMatch[1]; work = work.replace(nicMatch[0], ' | '); }
+
+        const parts = work.includes('|') ? work.split('|').map((p) => p.trim()).filter(Boolean)
+          : work.includes('\t') ? work.split('\t').map((p) => p.trim()).filter(Boolean)
+          : work.includes(',') ? work.split(',').map((p) => p.trim()).filter(Boolean)
+          : work.split(/\s{2,}/).map((p) => p.trim()).filter(Boolean);
+
+        const nums = [], textCols = [];
+        parts.forEach((p) => {
+          const clean = p.replace(/^[:\-–—•]+|[:\-–—•]+$/g, '').trim();
+          if (!clean) return;
+          const maybeCls = normalizeIdStudioClassKey(clean);
+          if (maybeCls && /^(PP\.?\d\+?|NURSERY|LKG|UKG|FIRST|SECOND|THIRD|FOURTH|FIFTH|SIXTH|SEVENTH|EIGHTH|NINTH|NINETH|TENTH|ELEVENTH|TWELFTH|I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII|CLASS\s*\d{1,2}|\d{1,2}(?:ST|ND|RD|TH)|STAFF.*)$/i.test(clean)) {
+            rowDetectedClass = maybeCls;
+            return;
+          }
+          if (noiseTokenRe.test(clean)) return;
+          if (/^\d{1,5}$/.test(clean)) nums.push(clean);
+          else if (/[a-zA-Z]/.test(clean)) {
+            let rest = clean;
+            while (true) {
+              const mLead = rest.match(/^(\d{1,5})[.)]?\s+(.+)$/);
+              if (!mLead) break;
+              nums.push(mLead[1]);
+              rest = mLead[2].trim();
+            }
+            const cleanWords = rest.split(/\s+/).filter((t) => !noiseTokenRe.test(t));
+            const joined = cleanPersonName(cleanWords.join(' '));
+            if (joined) textCols.push(joined);
+          }
+        });
+        if (!textCols.length) return;
+
+        let finalNames = textCols;
+        if (textCols.length === 1) finalNames = splitGluedIndianNames(textCols[0]);
+        else if (textCols.length === 2 && textCols[1].split(/\s+/).length >= 4) {
+          const split2 = splitGluedIndianNames(textCols[1]);
+          if (split2.length >= 2) finalNames = [textCols[0], split2[0], split2[1]];
+        }
+
+        let sr = '', roll = '';
+        if (nums.length >= 3) { sr = nums[1]; roll = nums[2]; }
+        else if (nums.length === 2) {
+          if (Number(nums[0]) === parsed.length + 1 && Number(nums[1]) >= 100 && Number(nums[0]) < 100) sr = nums[1];
+          else { sr = nums[0]; roll = nums[1]; }
+        } else if (nums.length === 1) {
+          if (Number(nums[0]) === parsed.length + 1 && Number(nums[0]) <= 80) roll = nums[0];
+          else sr = nums[0];
+        }
+        const father = finalNames[1] || '';
+        parsed.push({
+          checked: true,
+          lowConf: !mobile || !father,
+          targetClass: rowDetectedClass || '',
+          sr, nic, roll,
+          name: finalNames[0] || '',
+          father,
+          mother: finalNames[2] || '',
+          dob, blood: '', mobile, address: ''
+        });
+      });
+
+      _allStuState.rows = parsed;
+      const matchedNames = new Set(parsed.map((r) => String(r.name || '').toUpperCase().trim()).filter(Boolean));
+      const candidateRawLines = String(rawText || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      _allStuState.skipped = candidateRawLines.filter((ln) => {
+        if (ln.length < 4 || !/[A-Za-z\u0900-\u097F]{3,}/.test(ln)) return false;
+        const up = ln.toUpperCase();
+        if (/^(S\.?NO|SR\.?NO|ROLL|STUDENT\s*NAME|FATHER|MOTHER|CLASS|TOTAL|PAGE|SCHOOL|ACADEMY|VIDYALAYA)/.test(up)) return false;
+        for (const nm of matchedNames) { if (nm.length >= 3 && up.includes(nm)) return false; }
+        return true;
+      }).slice(0, 40);
+      _idAutoSwitchTargetClass(_allStuState.rows);
+      renderAllStuModal();
+    }
+
     function drawOcrPreviewCanvas() {
       const cv = document.getElementById('ocrCropCanvas');
       if (!cv || !_ocrState.img) return;
@@ -8328,68 +9626,475 @@
       ctx.lineWidth = 2;
       ctx.strokeRect(cv.width * cl, cv.height * ct, cv.width * (1 - cl - cr), cv.height * (1 - ct - cb));
     }
-    function buildCroppedOcrCanvas() {
+
+    function buildRawCroppedOcrCanvas() {
       const im = _ocrState.img;
       const rot = _ocrState.rot % 360;
       const rw = (rot === 90 || rot === 270) ? im.height : im.width;
       const rh = (rot === 90 || rot === 270) ? im.width : im.height;
+      const maxDim = 2400, minTargetW = 1600;
+      let sc = 1;
+      if (rw < minTargetW) sc = Math.min(2.2, minTargetW / Math.max(rw, 1));
+      if (Math.max(rw, rh) * sc > maxDim) sc = maxDim / Math.max(rw, rh);
       const full = document.createElement('canvas');
-      full.width = rw; full.height = rh;
+      full.width = Math.max(1, Math.round(rw * sc));
+      full.height = Math.max(1, Math.round(rh * sc));
       const fctx = full.getContext('2d');
-      fctx.translate(rw / 2, rh / 2);
+      fctx.fillStyle = '#ffffff';
+      fctx.fillRect(0, 0, full.width, full.height);
+      fctx.imageSmoothingEnabled = true;
+      fctx.imageSmoothingQuality = 'high';
+      fctx.translate(full.width / 2, full.height / 2);
       fctx.rotate((rot * Math.PI) / 180);
-      fctx.drawImage(im, -im.width / 2, -im.height / 2);
+      fctx.drawImage(im, -(im.width * sc) / 2, -(im.height * sc) / 2, im.width * sc, im.height * sc);
+
       const ct = Number(document.getElementById('ocrCutTop').value) / 100;
       const cb = Number(document.getElementById('ocrCutBottom').value) / 100;
       const cl = Number(document.getElementById('ocrCutLeft').value) / 100;
       const cr = Number(document.getElementById('ocrCutRight').value) / 100;
-      const sx = Math.round(rw * cl), sy = Math.round(rh * ct);
-      const sw = Math.max(20, Math.round(rw * (1 - cl - cr)));
-      const sh = Math.max(20, Math.round(rh * (1 - ct - cb)));
+      const sx = Math.round(full.width * cl), sy = Math.round(full.height * ct);
+      const sw = Math.max(40, Math.round(full.width * (1 - cl - cr)));
+      const sh = Math.max(40, Math.round(full.height * (1 - ct - cb)));
       const out = document.createElement('canvas');
       out.width = sw; out.height = sh;
-      const octx = out.getContext('2d');
-      octx.drawImage(full, sx, sy, sw, sh, 0, 0, sw, sh);
-      __ocrFlat(octx, sw, sh);
-      __ocrSharpen(octx, sw, sh);
+      out.getContext('2d').drawImage(full, sx, sy, sw, sh, 0, 0, sw, sh);
       return out;
     }
-    function renderOcrReviewModal() {
-      document.getElementById('ocrTargetClassLabel').textContent = app.activeClass;
-      const tbody = document.getElementById('ocrReviewTbody');
-      tbody.innerHTML = _ocrState.rows.map((r, i) => `
-        <tr class="ocr-review-row ${r.lowConf ? 'low-conf' : ''}">
-          <td><input type="checkbox" ${r.checked ? 'checked' : ''} onchange="_ocrUpdateField(${i}, 'checked', this.checked)" /></td>
-          <td><input class="input" style="padding:4px 6px;" value="${escHtml(r.roll)}" onchange="_ocrUpdateField(${i}, 'roll', this.value)" /></td>
-          <td><input class="input" style="padding:4px 6px;" value="${escHtml(r.name)}" onchange="_ocrUpdateField(${i}, 'name', normUpper(this.value))" /></td>
-          <td><input class="input" style="padding:4px 6px;" value="${escHtml(r.father)}" onchange="_ocrUpdateField(${i}, 'father', normUpper(this.value))" /></td>
-          <td><input class="input" style="padding:4px 6px;" value="${escHtml(r.mobile)}" onchange="_ocrUpdateField(${i}, 'mobile', this.value)" /></td>
-          <td><input class="input" style="padding:4px 6px;" value="${escHtml(r.sr)}" onchange="_ocrUpdateField(${i}, 'sr', this.value)" /></td>
-          <td><input class="input" style="padding:4px 6px;" value="${escHtml(r.dob)}" onchange="_ocrUpdateField(${i}, 'dob', this.value)" /></td>
-        </tr>
-      `).join('') || `<tr><td colspan="7"><div class="empty-state">No structured student rows detected. Check skipped lines below.</div></td></tr>`;
-      const skipWrap = document.getElementById('ocrSkippedWrap');
-      const skipList = document.getElementById('ocrSkippedList');
-      if (_ocrState.skipped.length) {
-        skipWrap.style.display = 'block';
-        skipList.innerHTML = _ocrState.skipped.map((line, i) => `
-          <div class="promote-item" style="justify-content:space-between;">
-            <span style="font-family:monospace;font-size:11.5px;">${escHtml(line)}</span>
-            <button class="btn btn-xs btn-soft" onclick="_ocrRescueSkipped(${i})">+ Add</button>
-          </div>
-        `).join('');
-      } else {
-        skipWrap.style.display = 'none';
+
+    async function openCropModalForFilePromise(file) {
+      const url = URL.createObjectURL(file);
+      try {
+        _ocrState.img = await loadImgAsync(url);
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+      _ocrState.rot = 0;
+      ['ocrCutTop', 'ocrCutBottom', 'ocrCutLeft', 'ocrCutRight'].forEach((id) => { document.getElementById(id).value = 0; });
+      drawOcrPreviewCanvas();
+      document.getElementById('btnStartOcrScan').disabled = false;
+      document.getElementById('ocrStatusLabel').textContent = `Crop/Rotate "${file.name}" then click Scan & Extract Students.`;
+      openModal('modalOcrCrop');
+      return new Promise((resolve) => { _ocrState.cropResolve = resolve; });
+    }
+
+    async function handleAllStudentsFiles(fileList) {
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+      const isExcelFile = (f) => { const n = (f.name || '').toLowerCase(); return n.endsWith('.xlsx') || n.endsWith('.xls') || n.endsWith('.csv'); };
+      document.getElementById('allStuExcelSheetWrap').style.display = 'none';
+      document.getElementById('allStuColMapperGrid').style.display = 'none';
+
+      try {
+        if (files.length === 1 && isExcelFile(files[0])) {
+          setAllStuProgress(true, 'Reading Excel / CSV file...', 45);
+          await ensureXLSX();
+          const wb = XLSX.read(new Uint8Array(await files[0].arrayBuffer()), { type: 'array' });
+          _allStuState.workbook = wb;
+          const sheetNames = wb.SheetNames || [];
+          const sel = document.getElementById('allStuExcelSheetSelect');
+          const allOpt = sheetNames.length > 1 ? `<option value="__ALL_SHEETS__">ALL SHEETS (All Classes — ${sheetNames.length} sheets)</option>` : '';
+          sel.innerHTML = allOpt + sheetNames.map((n) => `<option value="${escHtml(n)}">${escHtml(n)}</option>`).join('');
+          const classNamed = sheetNames.filter((n) => Boolean(normalizeIdStudioClassKey(n)));
+          if (sheetNames.length > 1 && classNamed.length >= 2) {
+            sel.value = '__ALL_SHEETS__';
+            _idParseAllExcelSheets(wb);
+          } else {
+            sel.value = sheetNames[0];
+            _idParseExcelSheet(wb.Sheets[sheetNames[0]], sheetNames[0]);
+          }
+          setAllStuProgress(false, '', 0);
+          return;
+        }
+
+        const hasAnyExcel = files.some(isExcelFile);
+        if (hasAnyExcel) await ensureXLSX();
+        const hasAnyPdf = files.some((f) => f.type === 'application/pdf' || (f.name || '').toLowerCase().endsWith('.pdf'));
+        if (hasAnyPdf && !window.pdfjsLib) {
+          setAllStuProgress(true, 'Loading PDF reader...', 8);
+          await loadScript(OCR_PDF_JS, OCR_PDF_SRI);
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = OCR_PDF_WORKER;
+        }
+
+        const gridParsedStudents = [];
+        const allExtractedChunks = [];
+        let lastColBounds = null;
+
+        for (let fi = 0; fi < files.length; fi++) {
+          const curFile = files[fi];
+          const curLower = (curFile.name || '').toLowerCase();
+          const filePrefix = files.length > 1 ? `File ${fi + 1}/${files.length}: ` : '';
+
+          if (isExcelFile(curFile)) {
+            setAllStuProgress(true, `${filePrefix}Reading Excel / CSV...`, 15 + (fi / files.length) * 75);
+            const wb = XLSX.read(new Uint8Array(await curFile.arrayBuffer()), { type: 'array' });
+            const fileClsFallback = normalizeIdStudioClassKey(curFile.name.replace(/\.[^.]+$/, ''));
+            wb.SheetNames.forEach((sName) => {
+              const ws = wb.Sheets[sName];
+              if (!ws) return;
+              const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
+              const { headerIdx, autoMap } = _idDetectExcelColumns(aoa);
+              if (autoMap.allStuMapName < 0) return;
+              const colMap = {
+                cls: autoMap.allStuMapClass, roll: autoMap.allStuMapRoll, sr: autoMap.allStuMapSr, nic: autoMap.allStuMapNic,
+                name: autoMap.allStuMapName, father: autoMap.allStuMapFather, mother: autoMap.allStuMapMother,
+                dob: autoMap.allStuMapDob, blood: autoMap.allStuMapBlood, mobile: autoMap.allStuMapMobile, address: autoMap.allStuMapAddress
+              };
+              gridParsedStudents.push(..._idExtractRowsFromAoa(aoa, headerIdx, colMap, normalizeIdStudioClassKey(sName) || fileClsFallback));
+            });
+          } else if (curFile.type === 'application/pdf' || curLower.endsWith('.pdf')) {
+            setAllStuProgress(true, `${filePrefix}Analyzing PDF Table Grid...`, 15);
+            const pdf = await window.pdfjsLib.getDocument({ data: await curFile.arrayBuffer(), isEvalSupported: false }).promise;
+            const maxP = Math.min(pdf.numPages, 20);
+            const pdfLines = [];
+            let pdfGridCount = 0;
+
+            for (let p = 1; p <= maxP; p++) {
+              setAllStuProgress(true, `${filePrefix}Analyzing PDF page ${p}/${maxP}...`, 15 + (p / maxP) * 65);
+              const page = await pdf.getPage(p);
+              const vp = page.getViewport({ scale: 1 });
+              const pageH = vp.height;
+              const tc = await page.getTextContent();
+              const words = [];
+              tc.items.forEach((it) => {
+                const raw = (it.str || '').trim();
+                if (!raw) return;
+                const x = it.transform[4], y = pageH - it.transform[5], w = it.width || (raw.length * 5);
+                const parts = raw.split(/\s+/).filter(Boolean);
+                const charW = w / Math.max(raw.length, 1);
+                let curX = x;
+                parts.forEach((part) => {
+                  const pw = part.length * charW;
+                  words.push({ x0: curX, x1: curX + pw, cx: curX + pw / 2, y, str: part });
+                  curX += pw + charW;
+                });
+              });
+              const pageRes = _idParseWordBoxesToStudents(words, pageH, lastColBounds);
+              if (pageRes.colBounds) lastColBounds = pageRes.colBounds;
+              if (pageRes.students.length) { gridParsedStudents.push(...pageRes.students); pdfGridCount += pageRes.students.length; }
+
+              const rowsMap = new Map();
+              tc.items.forEach((it) => {
+                if (!it.str || !it.str.trim()) return;
+                const y = Math.round(it.transform[5] / 5) * 5;
+                if (!rowsMap.has(y)) rowsMap.set(y, []);
+                rowsMap.get(y).push({ x: it.transform[4], w: it.width || 0, str: it.str.trim() });
+              });
+              Array.from(rowsMap.keys()).sort((a, b) => b - a).forEach((y) => {
+                const items = rowsMap.get(y).sort((a, b) => a.x - b.x);
+                let line = '';
+                for (let i = 0; i < items.length; i++) {
+                  if (i > 0) line += (items[i].x - (items[i - 1].x + items[i - 1].w)) > 14 ? ' | ' : ' ';
+                  line += items[i].str;
+                }
+                if (line.trim()) pdfLines.push(line.trim());
+              });
+            }
+
+            const pdfText = pdfLines.join('\n').trim();
+            if (pdfGridCount === 0 && pdfText.length < 25) {
+              setAllStuProgress(true, `${filePrefix}Scanned PDF detected — running HD OCR...`, 20);
+              const ocrPages = Math.min(pdf.numPages, 8);
+              const ocrTexts = [];
+              for (let p = 1; p <= ocrPages; p++) {
+                const page = await pdf.getPage(p);
+                const vp = page.getViewport({ scale: 2.3 });
+                const cv = document.createElement('canvas');
+                cv.width = vp.width; cv.height = vp.height;
+                await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+                const ocrRes = await _idRunOcrDetailed(cv, `${filePrefix}PDF OCR ${p}/${ocrPages}:`);
+                ocrTexts.push(ocrRes.text);
+                const gRes = _idParseWordBoxesToStudents(ocrRes.words, ocrRes.height, lastColBounds);
+                if (gRes.colBounds) lastColBounds = gRes.colBounds;
+                if (gRes.students.length) gridParsedStudents.push(...gRes.students);
+              }
+              allExtractedChunks.push(ocrTexts.join('\n').trim());
+            } else if (pdfText) {
+              allExtractedChunks.push(pdfText);
+            }
+          } else {
+            const lbl = files.length > 1 ? `Photo ${fi + 1}/${files.length}:` : 'Photo OCR:';
+            let ocrSource = curFile;
+            if (files.length === 1) {
+              const cropRes = await openCropModalForFilePromise(curFile);
+              if (cropRes.cancelled) { setAllStuProgress(false, '', 0); return; }
+              if (cropRes.canvas) ocrSource = cropRes.canvas;
+              _allStuState.lastOcrFile = curFile;
+              _allStuState.lastOcrRot = cropRes.rot || 0;
+              document.getElementById('btnAllStuRotateRetry').style.display = 'inline-flex';
+            }
+            setAllStuProgress(true, `${lbl} Shadow-flattening & sharpening...`, 12 + (fi / files.length) * 80);
+            const ocrRes = await _idRunOcrDetailed(ocrSource, lbl, 0);
+            allExtractedChunks.push(ocrRes.text);
+            const gRes = _idParseWordBoxesToStudents(ocrRes.words, ocrRes.height, lastColBounds);
+            if (gRes.colBounds) lastColBounds = gRes.colBounds;
+            if (gRes.students.length) gridParsedStudents.push(...gRes.students);
+          }
+        }
+
+        if (gridParsedStudents.length > 0) {
+          _allStuState.rows = gridParsedStudents;
+          _allStuState.skipped = [];
+          _idAutoSwitchTargetClass(_allStuState.rows);
+          document.getElementById('allStuTextArea').value = gridParsedStudents.map((r) => `${r.targetClass ? r.targetClass + ' | ' : ''}${r.sr} | ${r.nic} | ${r.roll} | ${r.name} | ${r.father} | ${r.mother} | ${r.dob} | ${r.mobile || ''}`).join('\n');
+          renderAllStuModal();
+          setAllStuProgress(false, '', 0);
+          showToast(`Smart Parser detected ${gridParsedStudents.length} student(s)!`, 'success');
+          return;
+        }
+
+        const extracted = allExtractedChunks.filter(Boolean).join('\n').trim();
+        document.getElementById('allStuTextArea').value = extracted;
+        _idParseTextToStudents(extracted);
+        setAllStuProgress(false, '', 0);
+        showToast(`Detected ${_allStuState.rows.length} student(s)! Review & edit if needed.`, _allStuState.rows.length ? 'success' : 'info');
+      } catch (err) {
+        setAllStuProgress(false, '', 0);
+        showToast('Could not read file: ' + (err && err.message ? err.message : 'Unknown error'), 'error');
       }
     }
-    window._ocrUpdateField = (idx, key, val) => { if (_ocrState.rows[idx]) _ocrState.rows[idx][key] = val; };
-    window._ocrRescueSkipped = (idx) => {
-      const line = _ocrState.skipped.splice(idx, 1)[0];
-      if (!line) return;
-      _ocrState.rows.push({ checked: true, roll: '', name: normUpper(line), father: '', mobile: '', sr: '', dob: '', lowConf: true });
-      renderOcrReviewModal();
+
+    // Event bindings for All Students Modal & Upgraded OCR Crop Modal
+    document.getElementById('btnAllStudentsAdd')?.addEventListener('click', () => openAllStudentsModal(false));
+    document.getElementById('btnOcrScan')?.addEventListener('click', () => {
+      _ocrState.cropResolve = null;
+      document.getElementById('ocrProgressWrap').style.display = 'none';
+      openModal('modalOcrCrop');
+    });
+
+    ['allStuExcelInput', 'allStuPdfInput', 'allStuPhotoInput', 'allStuFileInput'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('change', async (e) => {
+        const picked = e.target.files;
+        await handleAllStudentsFiles(picked);
+        e.target.value = '';
+      });
+    });
+
+    document.getElementById('allStuExcelSheetSelect')?.addEventListener('change', (e) => {
+      if (!_allStuState.workbook) return;
+      if (e.target.value === '__ALL_SHEETS__') { _idParseAllExcelSheets(_allStuState.workbook); return; }
+      const ws = _allStuState.workbook.Sheets[e.target.value];
+      if (ws) _idParseExcelSheet(ws, e.target.value);
+    });
+
+    ['allStuMapClass', 'allStuMapRoll', 'allStuMapSr', 'allStuMapNic', 'allStuMapName', 'allStuMapFather', 'allStuMapMother', 'allStuMapDob', 'allStuMapBlood', 'allStuMapMobile', 'allStuMapAddress'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('change', _idApplyExcelColMapping);
+    });
+
+    document.getElementById('btnParseAllStuText')?.addEventListener('click', () => {
+      _idParseTextToStudents(document.getElementById('allStuTextArea').value);
+      showToast(`Detected ${_allStuState.rows.length} student(s).`, _allStuState.rows.length ? 'success' : 'info');
+    });
+
+    document.getElementById('btnAddAllStuRow')?.addEventListener('click', () => {
+      const tSel = document.getElementById('allStuTargetClass');
+      const defCls = (tSel && tSel.value && tSel.value !== 'ALL_AUTO') ? tSel.value : app.activeClass;
+      _allStuState.rows.push({
+        checked: true, lowConf: false, targetClass: defCls,
+        roll: '', sr: '', nic: '', name: '', father: '', mother: '', dob: '', blood: '', mobile: '', address: ''
+      });
+      renderAllStuModal();
+    });
+
+    document.getElementById('allStuCheckAll')?.addEventListener('change', (e) => {
+      _allStuState.rows.forEach((r) => { r.checked = e.target.checked; });
+      renderAllStuModal();
+    });
+
+    const _syncAllStuField = (e) => {
+      const rIdx = e.target.dataset.asRow;
+      const fld = e.target.dataset.asF;
+      if (rIdx === undefined || !fld) return;
+      const row = _allStuState.rows[Number(rIdx)];
+      if (!row) return;
+      if (fld === 'checked') row.checked = Boolean(e.target.checked);
+      else if (fld === 'name' || fld === 'father' || fld === 'mother' || fld === 'blood') row[fld] = normUpper(e.target.value);
+      else row[fld] = e.target.value;
+      if (fld === 'targetClass') _idRenderAllStuSummaryBar();
     };
-    document.getElementById('btnOcrScan')?.addEventListener('click', () => openModal('modalOcrCrop'));
+    document.getElementById('allStuPreviewTbody')?.addEventListener('input', _syncAllStuField);
+    document.getElementById('allStuPreviewTbody')?.addEventListener('change', _syncAllStuField);
+
+    document.getElementById('allStuPreviewTbody')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-as-del]');
+      if (!btn) return;
+      _allStuState.rows.splice(Number(btn.dataset.asDel), 1);
+      renderAllStuModal();
+    });
+
+    document.getElementById('allStuSkippedList')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-as-rescue]');
+      if (!btn) return;
+      const idx = Number(btn.dataset.asRescue);
+      const rawLine = _allStuState.skipped[idx];
+      if (!rawLine) return;
+      const mobM = __ocrFixDigits(rawLine).match(/\b([6-9]\d{9})\b/);
+      const dobM = __ocrFixDigits(rawLine).match(/\b(\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4})\b/);
+      const cleanTxt = rawLine.replace(mobM ? mobM[0] : '', '').replace(dobM ? dobM[0] : '', '').replace(/^\s*\d{1,4}[.)\s\-]+/, '').replace(/[|]+/g, ' ').replace(/\s+/g, ' ').trim();
+      const tSel = document.getElementById('allStuTargetClass');
+      const defCls = (tSel && tSel.value && tSel.value !== 'ALL_AUTO') ? tSel.value : app.activeClass;
+      _allStuState.rows.push({
+        checked: true, lowConf: true, ocrConfidence: 55, targetClass: defCls,
+        roll: '', sr: '', nic: '', name: normUpper(cleanTxt || rawLine.slice(0, 40)),
+        father: '', mother: '', dob: dobM ? normalizeSmartDob(dobM[1]) : '', blood: '',
+        mobile: mobM ? mobM[1] : '', address: ''
+      });
+      _allStuState.skipped.splice(idx, 1);
+      renderAllStuModal();
+      showToast('Rescued line added to preview! Verify name & father.', 'success');
+    });
+
+    document.getElementById('btnAllStuRotateRetry')?.addEventListener('click', async () => {
+      if (!_allStuState.lastOcrFile) return;
+      _allStuState.lastOcrRot = (_allStuState.lastOcrRot + 90) % 360;
+      try {
+        setAllStuProgress(true, `Rotating ${_allStuState.lastOcrRot}° & re-scanning...`, 15);
+        const ocrRes = await _idRunOcrDetailed(_allStuState.lastOcrFile, `Rotate ${_allStuState.lastOcrRot}°:`, _allStuState.lastOcrRot);
+        const gRes = _idParseWordBoxesToStudents(ocrRes.words, ocrRes.height, null);
+        setAllStuProgress(false, '', 0);
+        if (gRes.students.length > 0) {
+          _allStuState.rows = gRes.students;
+          _allStuState.skipped = [];
+          _idAutoSwitchTargetClass(_allStuState.rows);
+          document.getElementById('allStuTextArea').value = gRes.students.map((r) => `${r.targetClass ? r.targetClass + ' | ' : ''}${r.sr} | ${r.nic} | ${r.roll} | ${r.name} | ${r.father} | ${r.mother} | ${r.dob} | ${r.mobile || ''}`).join('\n');
+          renderAllStuModal();
+          showToast(`Rotated ${_allStuState.lastOcrRot}° — detected ${gRes.students.length} student(s)!`, 'success');
+        } else {
+          document.getElementById('allStuTextArea').value = ocrRes.text || '';
+          _idParseTextToStudents(ocrRes.text || '');
+          showToast(`Rotated ${_allStuState.lastOcrRot}° — detected ${_allStuState.rows.length} student(s).`, _allStuState.rows.length ? 'success' : 'info');
+        }
+      } catch (err) {
+        setAllStuProgress(false, '', 0);
+        showToast('Rotate re-scan failed.', 'error');
+      }
+    });
+
+    document.getElementById('btnConfirmAllStu')?.addEventListener('click', async () => {
+      const selected = _allStuState.rows.filter((r) => r.checked !== false && normUpper(r.name));
+      if (!selected.length) { showToast('No valid student rows selected.', 'warn'); return; }
+      const targetMode = document.getElementById('allStuTargetClass')?.value || app.activeClass;
+      const replaceMode = Boolean(document.getElementById('allStuReplaceToggle')?.checked);
+
+      const grouped = new Map();
+      selected.forEach((r) => {
+        let clsKey = app.activeClass;
+        if (targetMode === 'ALL_AUTO') clsKey = normalizeIdStudioClassKey(r.targetClass) || app.activeClass;
+        else if (targetMode) clsKey = targetMode;
+        if (!grouped.has(clsKey)) grouped.set(clsKey, []);
+        grouped.get(clsKey).push(r);
+      });
+
+      if (replaceMode) {
+        const existingTotal = Array.from(grouped.keys()).reduce((sum, ck) => sum + ((app.studentsByClass[ck] || []).length), 0);
+        if (existingTotal > 0 && !confirm(`Replace Mode is ON. This will replace ${existingTotal} existing student(s) across ${grouped.size} class(es). Continue? (Undoable via Ctrl+Z)`)) {
+          return;
+        }
+      }
+      pushUndo(grouped.size > 1 ? `All Students Import (${grouped.size} Classes)` : `All Students Import (${Array.from(grouped.keys())[0]})`);
+      let addedCount = 0, updatedCount = 0;
+      const _repSch = getActiveSchool();
+      const _replacedIds = [];
+
+      grouped.forEach((clsRows, clsKey) => {
+        if (!Array.isArray(app.studentsByClass[clsKey])) app.studentsByClass[clsKey] = [];
+        if (replaceMode) {
+          for (const oldSt of app.studentsByClass[clsKey]) {
+            if (oldSt && oldSt.id) _replacedIds.push(oldSt.id);
+          }
+          app.studentsByClass[clsKey] = clsRows.map((r) => {
+            addedCount++;
+            return {
+              id: uid('st'),
+              roll: String(r.roll || '').trim(),
+              name: normUpper(r.name),
+              father: normUpper(r.father),
+              mother: normUpper(r.mother),
+              dob: String(r.dob || '').trim(),
+              blood: normUpper(r.blood),
+              sr: String(r.sr || '').trim(),
+              nic: String(r.nic || '').trim(),
+              qualification: '',
+              mobile: String(r.mobile || '').replace(/[^\d+]/g, ''),
+              emergency: '',
+              address: String(r.address || '').trim(),
+              photoZoom: 1, photoPosX: 50, photoPosY: 12, updatedAt: serverNow()
+            };
+          });
+        } else {
+          const list = app.studentsByClass[clsKey];
+          const findMatch = (r) => {
+            const nic = String(r.nic || '').trim();
+            const sr = String(r.sr || '').trim();
+            const nm = normUpper(r.name);
+            const ft = normUpper(r.father);
+            const rl = String(r.roll || '').trim();
+            if (nic) { const m = list.find((s) => String(s.nic || '').trim() === nic); if (m) return m; }
+            if (sr) { const m = list.find((s) => String(s.sr || '').trim() === sr); if (m) return m; }
+            if (nm && ft) { const m = list.find((s) => normUpper(s.name) === nm && normUpper(s.father) === ft); if (m) return m; }
+            if (rl) {
+              const m = list.find((s) => String(s.roll || '').trim() === rl);
+              if (m) {
+                const srMismatch = sr && m.sr && String(m.sr).trim() !== sr;
+                const nicMismatch = nic && m.nic && String(m.nic).trim() !== nic;
+                const nameMismatch = nm && m.name && normUpper(m.name) !== nm;
+                if (!srMismatch && !nicMismatch && !nameMismatch) return m;
+              }
+            }
+            return null;
+          };
+          clsRows.forEach((r) => {
+            const existing = findMatch(r);
+            if (existing) {
+              if (r.roll) existing.roll = String(r.roll).trim();
+              if (r.name) existing.name = normUpper(r.name);
+              if (r.father) existing.father = normUpper(r.father);
+              if (r.mother) existing.mother = normUpper(r.mother);
+              if (r.dob) existing.dob = String(r.dob).trim();
+              if (r.blood) existing.blood = normUpper(r.blood);
+              if (r.sr) existing.sr = String(r.sr).trim();
+              if (r.nic) existing.nic = String(r.nic).trim();
+              if (r.mobile) existing.mobile = String(r.mobile).replace(/[^\d+]/g, '');
+              if (r.address) existing.address = String(r.address).trim();
+              existing.updatedAt = serverNow();
+              updatedCount++;
+            } else {
+              list.push({
+                id: uid('st'),
+                roll: String(r.roll || '').trim(),
+                name: normUpper(r.name),
+                father: normUpper(r.father),
+                mother: normUpper(r.mother),
+                dob: String(r.dob || '').trim(),
+                blood: normUpper(r.blood),
+                sr: String(r.sr || '').trim(),
+                nic: String(r.nic || '').trim(),
+                qualification: '',
+                mobile: String(r.mobile || '').replace(/[^\d+]/g, ''),
+                emergency: '',
+                address: String(r.address || '').trim(),
+                photoZoom: 1, photoPosX: 50, photoPosY: 12, updatedAt: serverNow()
+              });
+              addedCount++;
+            }
+          });
+        }
+      });
+
+      if (_repSch && _replacedIds.length) {
+        for (const oldId of _replacedIds) {
+          await _recordDeletedStudent(_repSch.id, oldId);
+        }
+      }
+      const touchedKeys = Array.from(grouped.keys());
+      if (touchedKeys.length === 1) app.activeClass = touchedKeys[0];
+      await persistActiveSchoolData({ allClasses: touchedKeys.length > 1, className: touchedKeys[0] });
+      renderAll();
+      closeModal('modalAllStudents');
+      logActivity('All Students Import', `Added ${addedCount}, Updated ${updatedCount} across ${touchedKeys.length} class(es)`);
+      showToast(`Saved! Added ${addedCount}, Updated ${updatedCount} across ${touchedKeys.length} class(es).`, 'success');
+    });
+
+    // OCR Crop & Rotate Modal handlers (routes to All Students Smart Review!)
     document.getElementById('ocrFileInput')?.addEventListener('change', async (e) => {
       const file = e.target.files?.[0];
       e.target.value = '';
@@ -8402,9 +10107,9 @@
             await loadScript(OCR_PDF_JS, OCR_PDF_SRI);
             window.pdfjsLib.GlobalWorkerOptions.workerSrc = OCR_PDF_WORKER;
           }
-          const pdf = await window.pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+          const pdf = await window.pdfjsLib.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }).promise;
           const page = await pdf.getPage(1);
-          const vp = page.getViewport({ scale: 2 });
+          const vp = page.getViewport({ scale: 2.2 });
           const c = document.createElement('canvas');
           c.width = vp.width; c.height = vp.height;
           await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
@@ -8413,6 +10118,8 @@
           const url = URL.createObjectURL(file);
           _ocrState.img = await loadImgAsync(url);
           URL.revokeObjectURL(url);
+          _allStuState.lastOcrFile = file;
+          _allStuState.lastOcrRot = 0;
         }
         _ocrState.rot = 0;
         ['ocrCutTop', 'ocrCutBottom', 'ocrCutLeft', 'ocrCutRight'].forEach((id) => { document.getElementById(id).value = 0; });
@@ -8434,68 +10141,57 @@
     });
     document.getElementById('btnStartOcrScan')?.addEventListener('click', async () => {
       if (!_ocrState.img) return;
+      const cropped = buildRawCroppedOcrCanvas();
+      if (_ocrState.cropResolve) {
+        const resFn = _ocrState.cropResolve;
+        _ocrState.cropResolve = null;
+        closeModal('modalOcrCrop');
+        resFn({ canvas: cropped, rot: _ocrState.rot, cancelled: false });
+        return;
+      }
       const pWrap = document.getElementById('ocrProgressWrap');
       const pTxt = document.getElementById('ocrProgressText');
       const pBar = document.getElementById('ocrProgressBar');
       pWrap.style.display = 'block';
-      pTxt.textContent = 'Loading Tesseract OCR engine...';
+      pTxt.textContent = 'Shadow-flattening & sharpening...';
       pBar.style.width = '15%';
+      const modalProgress = (show, msg, pct) => {
+        pWrap.style.display = show ? 'block' : 'none';
+        if (msg) pTxt.textContent = msg;
+        if (typeof pct === 'number') pBar.style.width = Math.max(4, Math.min(100, Math.round(pct))) + '%';
+      };
       try {
-        if (!window.Tesseract) await loadScript(OCR_TESS_JS, OCR_TESS_SRI);
-        const cropped = buildCroppedOcrCanvas();
-        pTxt.textContent = 'Recognizing register text...';
-        pBar.style.width = '40%';
-        const res = await window.Tesseract.recognize(cropped, 'eng', {
-          logger: (m) => {
-            if (m && typeof m.progress === 'number') {
-              pBar.style.width = Math.round(40 + m.progress * 58) + '%';
-              pTxt.textContent = `${m.status || 'Scanning'} (${Math.round(m.progress * 100)}%)`;
-            }
-          }
-        });
-        const parsed = __ocrParseLines(res?.data?.text || '');
-        _ocrState.rows = parsed.rows;
-        _ocrState.skipped = parsed.skipped;
+        const ocrRes = await _idRunOcrDetailed(cropped, 'Register OCR:', 0, modalProgress);
+        const gRes = _idParseWordBoxesToStudents(ocrRes.words, ocrRes.height, null);
         pWrap.style.display = 'none';
         closeModal('modalOcrCrop');
-        renderOcrReviewModal();
-        openModal('modalOcrReview');
+        openAllStudentsModal(true);
+        if (gRes.students.length > 0) {
+          _allStuState.rows = gRes.students;
+          _allStuState.skipped = [];
+          _idAutoSwitchTargetClass(_allStuState.rows);
+          document.getElementById('allStuTextArea').value = gRes.students.map((r) => `${r.targetClass ? r.targetClass + ' | ' : ''}${r.sr} | ${r.nic} | ${r.roll} | ${r.name} | ${r.father} | ${r.mother} | ${r.dob} | ${r.mobile || ''}`).join('\n');
+          renderAllStuModal();
+          showToast(`Smart Parser detected ${gRes.students.length} student(s)!`, 'success');
+        } else {
+          document.getElementById('allStuTextArea').value = ocrRes.text || '';
+          _idParseTextToStudents(ocrRes.text || '');
+          showToast(`Detected ${_allStuState.rows.length} student(s). Review below.`, _allStuState.rows.length ? 'success' : 'info');
+        }
+        if (_allStuState.lastOcrFile) document.getElementById('btnAllStuRotateRetry').style.display = 'inline-flex';
       } catch (err) {
         pWrap.style.display = 'none';
-        showToast('OCR Scan failed: ' + err.message, 'error');
+        showToast('OCR Scan failed: ' + (err && err.message ? err.message : 'Unknown error'), 'error');
       }
     });
-    document.getElementById('ocrCheckAll')?.addEventListener('change', (e) => {
-      _ocrState.rows.forEach((r) => { r.checked = e.target.checked; });
-      renderOcrReviewModal();
-    });
-    document.getElementById('btnImportOcrRows')?.addEventListener('click', async () => {
-      const selected = _ocrState.rows.filter((r) => r.checked && normUpper(r.name));
-      if (!selected.length) { showToast('No valid rows selected.', 'warn'); return; }
-      pushUndo('OCR Register Import');
-      const target = app.studentsByClass[app.activeClass] || (app.studentsByClass[app.activeClass] = []);
-      for (const r of selected) {
-        target.push({
-          id: uid('st'),
-          roll: String(r.roll || '').trim(),
-          name: normUpper(r.name),
-          father: normUpper(r.father),
-          mother: '',
-          dob: String(r.dob || '').trim(),
-          blood: '',
-          sr: String(r.sr || '').trim(),
-          nic: '',
-          mobile: String(r.mobile || '').replace(/[^\d+]/g, ''),
-          emergency: '',
-          address: '',
-          photoZoom: 1, photoPosX: 50, photoPosY: 12, updatedAt: serverNow()
-        });
-      }
-      await persistActiveSchoolData();
-      renderAll();
-      closeModal('modalOcrReview');
-      logActivity('OCR Import', `Imported ${selected.length} student(s) into ${app.activeClass}`);
-      showToast(`Imported ${selected.length} student(s) from Register OCR!`, 'success');
+    document.querySelectorAll('#modalOcrCrop button[onclick*="closeModal"]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (_ocrState.cropResolve) {
+          const resFn = _ocrState.cropResolve;
+          _ocrState.cropResolve = null;
+          resFn({ canvas: null, rot: 0, cancelled: true });
+        }
+      });
     });
 
     window.openWaPreview = openWaPreview;
@@ -8826,7 +10522,7 @@
       const orient = orientOverride || cfg.orientation || 'portrait';
       const isPort = orient === 'portrait';
       const badge = document.getElementById('layoutGalOrientBadge');
-      if (badge) badge.textContent = isPort ? 'Portrait (10 Layouts)' : 'Landscape (9 Layouts)';
+      if (badge) badge.textContent = isPort ? 'Portrait (13 Layouts)' : 'Landscape (9 Layouts)';
       document.getElementById('btnLayoutGalPort')?.classList.toggle('btn-primary', isPort);
       document.getElementById('btnLayoutGalLand')?.classList.toggle('btn-primary', !isPort);
 
@@ -8883,7 +10579,7 @@
         const r = await fbFetch('/schools?shallow=true');
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         const keysObj = await r.json();
-        const ids = keysObj && typeof keysObj === 'object' ? Object.keys(keysObj) : [];
+        const ids = keysObj && typeof keysObj === 'object' ? Object.keys(keysObj).filter((k) => k && k !== '_ping') : [];
         if (!ids.length) {
           box.textContent = 'No schools found in Firebase yet. Push a school first.';
           return;
@@ -8911,8 +10607,8 @@
               <div style="font-size:11px;color:var(--text-muted);">${it.session ? 'Session ' + escHtml(it.session) + ' · ' : ''}ID: ${escHtml(it.id)}</div>
             </div>
             <div style="display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;">
-              <button class="btn btn-xs btn-primary" type="button" onclick="linkAndPullCloudSchool('${escHtml(it.id)}')">${it.existsLocal ? 'Pull & Merge' : '☁️ Import & Link'}</button>
-              <button class="btn btn-xs btn-danger" type="button" title="Delete this school from Firebase Cloud only (local device copy stays safe)" onclick="deleteCloudSchoolById('${escHtml(it.id)}', '${escHtml(it.name).replace(/'/g, "\\'")}')">🗑️ Cloud Del</button>
+              <button class="btn btn-xs btn-primary" type="button" data-cloud-action="link" data-school-id="${escHtml(it.id)}">${it.existsLocal ? 'Pull & Merge' : '☁️ Import & Link'}</button>
+              <button class="btn btn-xs btn-danger" type="button" title="Delete this school from Firebase Cloud only (local device copy stays safe)" data-cloud-action="delete" data-school-id="${escHtml(it.id)}" data-school-name="${escHtml(it.name)}">🗑️ Cloud Del</button>
             </div>
           </div>
         `).join('');
@@ -8921,6 +10617,20 @@
         showToast('Could not list cloud schools: ' + e.message, 'error');
       }
     }
+    (function bindCloudSchoolsDelegation() {
+      const box = document.getElementById('cloudSchoolsList');
+      if (!box || box.dataset.delegated === '1') return;
+      box.dataset.delegated = '1';
+      box.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-cloud-action]');
+        if (!btn) return;
+        const act = btn.dataset.cloudAction;
+        const sid = btn.dataset.schoolId || '';
+        const sname = btn.dataset.schoolName || sid;
+        if (act === 'link' && sid) linkAndPullCloudSchool(sid);
+        else if (act === 'delete' && sid) deleteCloudSchoolById(sid, sname);
+      });
+    })();
 
     async function linkAndPullCloudSchool(schoolId) {
       try {
@@ -9009,7 +10719,7 @@
     document.getElementById('btnFbArchiveDeleteCloud')?.addEventListener('click', archiveAndDeleteActiveSchoolFromCloud);
     setTimeout(() => { _loadSyncMeta(); }, 400);
 
-    window.__IDCARD_V7__ = { applyDarkMode, logActivity, renderAuditLog, formatTelHref, openWaPreview, computeAutoRollPlan, renderProofSheetPage, exportStudentsDirectoryPdf, __ocrFixDigits, __ocrParseLines };
+    window.__IDCARD_V7__ = { applyDarkMode, logActivity, renderAuditLog, formatTelHref, openWaPreview, computeAutoRollPlan, renderProofSheetPage, exportStudentsDirectoryPdf, __ocrFixDigits, _idParseTextToStudents, _idParseWordBoxesToStudents, normalizeIdStudioClassKey, openAllStudentsModal };
 
     bootApp();
   </script>
