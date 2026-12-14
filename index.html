@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1e3a8a" id="metaThemeColor" />
-  <meta name="app-version" content="2026.12.14-v18.1" />
+  <meta name="app-version" content="2026.12.14-v18.2" />
   <meta name="description" content="ID Card Studio Pro — Offline-First Multi-School CR80 ID Card Maker PWA with 19 Templates, Smart Face-Fit, Duplex A4 PDF & Batch PNG ZIP Export." />
   <title>ID Card Studio Pro</title>
   <link rel="manifest" href="./manifest.json?v=13" />
@@ -1662,7 +1662,7 @@
           <div class="brand-title" id="headerAppTitle">ID Card Studio Pro</div>
           <div class="brand-sub">
             <span id="headerSchoolSub">Multi-School Edition</span>
-            <span class="version-pill v8-pill">v18.1 Studio</span>
+            <span class="version-pill v8-pill">v18.2 Studio</span>
           </div>
         </div>
       </div>
@@ -2079,12 +2079,33 @@
         <div class="form-grid">
           <div class="field"><label id="lblStRoll">Roll No *</label><input type="text" id="stRoll" class="input" placeholder="e.g. 01" /></div>
           <div class="field"><label id="lblStName">Student Name *</label><input type="text" id="stName" class="input" placeholder="FULL NAME" /></div>
-          <div class="field"><label id="lblStFather">Father's Name</label><input type="text" id="stFather" class="input" placeholder="FATHER NAME" /></div>
+          <div class="field">
+            <label id="lblStFather">Father's Name</label>
+            <input type="text" id="stFather" class="input" placeholder="FATHER NAME" />
+            <datalist id="staffDesignationList">
+              <option value="PRINCIPAL"></option>
+              <option value="VICE PRINCIPAL"></option>
+              <option value="HEADMASTER"></option>
+              <option value="PGT TEACHER"></option>
+              <option value="TGT TEACHER"></option>
+              <option value="PRT TEACHER"></option>
+              <option value="SENIOR TEACHER"></option>
+              <option value="ASSISTANT TEACHER"></option>
+              <option value="COMPUTER TEACHER"></option>
+              <option value="PTI / SPORTS TEACHER"></option>
+              <option value="OFFICE CLERK"></option>
+              <option value="ACCOUNTANT"></option>
+              <option value="LIBRARIAN"></option>
+              <option value="PEON / HELPER"></option>
+              <option value="DRIVER"></option>
+            </datalist>
+          </div>
           <div class="field"><label id="lblStMother">Mother's Name</label><input type="text" id="stMother" class="input" placeholder="MOTHER NAME" /></div>
+          <div class="field" id="fieldStaffQual" style="display:none;"><label>Qualification</label><input type="text" id="stQual" class="input" placeholder="e.g. M.A., B.Ed. / M.Sc., B.Ed." /></div>
+          <div class="field"><label id="lblStSr">SR / Admission No</label><input type="text" id="stSr" class="input" placeholder="e.g. 1024" /></div>
           <div class="field"><label id="lblStDob">Date of Birth</label><input type="text" id="stDob" class="input" placeholder="DD/MM/YYYY" /></div>
           <div class="field"><label id="lblStBlood">Blood Group</label><input type="text" id="stBlood" class="input" placeholder="e.g. B+" /></div>
-          <div class="field"><label id="lblStSr">SR / Admission No</label><input type="text" id="stSr" class="input" placeholder="e.g. 1024" /></div>
-          <div class="field"><label id="lblStNic">NIC / PEN / APAAR</label><input type="text" id="stNic" class="input" placeholder="Optional ID" /></div>
+          <div class="field" id="fieldStNic"><label id="lblStNic">NIC / PEN / APAAR</label><input type="text" id="stNic" class="input" placeholder="Optional ID" /></div>
           <div class="field"><label>Mobile Number</label><input type="tel" id="stMobile" class="input" placeholder="10-digit mobile" /></div>
           <div class="field"><label>Emergency Contact</label><input type="tel" id="stEmergency" class="input" placeholder="Optional" /></div>
           <div class="field" style="grid-column:1 / -1;"><label>Address</label><input type="text" id="stAddress" class="input" placeholder="VILLAGE / CITY, DISTRICT" /></div>
@@ -2349,7 +2370,7 @@
         <div class="card" style="margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
-              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.14-v18.1</span></div>
+              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.14-v18.2</span></div>
               <div style="font-size:12px;color:var(--text-muted);">Check GitHub Pages / server for newer version without losing offline data.</div>
             </div>
             <button class="btn btn-soft btn-sm" id="btnCheckUpdateLive">Check for Updates</button>
@@ -2724,7 +2745,7 @@
   <script>
     'use strict';
 
-    const APP_VERSION = '2026.12.14-v18.1';
+    const APP_VERSION = '2026.12.14-v18.2';
     const IDB_NAME = 'MultiSchoolIDCardDB';
     const IDB_VERSION = 1;
     const PHOTO_JPEG_QUALITY = 0.88;
@@ -3410,10 +3431,10 @@
     }
 
     function isStaffCardMode(cfg) {
+      if (/staff|teacher|faculty/i.test(String(app.activeClass || ''))) return true;
       const mode = (cfg && cfg.cardMode) || 'auto';
       if (mode === 'staff') return true;
-      if (mode === 'student') return false;
-      return /staff|teacher|faculty/i.test(String(app.activeClass || ''));
+      return false;
     }
 
     function syncStaffModeUi() {
@@ -3433,20 +3454,29 @@
       setTxt('lblChkSr', staff ? 'Joining Date' : 'SR No');
       setTxt('lblChkNic', staff ? 'Emp Code' : 'NIC / PEN');
 
-      // Add/Edit modal labels & placeholders
+      // Add/Edit modal labels, placeholders & Teacher-only vs Student-only field visibility
       setTxt('lblStRoll', staff ? 'Emp ID *' : 'Roll No *');
       setPh('stRoll', staff ? 'e.g. EMP-01' : 'e.g. 01');
-      setTxt('lblStName', staff ? 'Staff / Teacher Name *' : 'Student Name *');
-      setPh('stName', staff ? 'STAFF FULL NAME' : 'FULL NAME');
-      setTxt('lblStFather', staff ? 'Designation *' : "Father's Name");
+      setTxt('lblStName', staff ? 'Teacher / Staff Name *' : 'Student Name *');
+      setPh('stName', staff ? 'TEACHER / STAFF FULL NAME' : 'FULL NAME');
+      setTxt('lblStFather', staff ? 'Designation / Post *' : "Father's Name");
       setPh('stFather', staff ? 'e.g. Principal, PGT Maths, Teacher' : 'FATHER NAME');
-      setTxt('lblStMother', staff ? 'Department / Subject' : "Mother's Name");
-      setPh('stMother', staff ? 'e.g. Science, Primary, Admin' : 'MOTHER NAME');
+      const stFatherEl = document.getElementById('stFather');
+      if (stFatherEl) {
+        if (staff) stFatherEl.setAttribute('list', 'staffDesignationList');
+        else stFatherEl.removeAttribute('list');
+      }
+      setTxt('lblStMother', staff ? 'Subject / Department' : "Mother's Name");
+      setPh('stMother', staff ? 'e.g. English, Science, Primary, Office' : 'MOTHER NAME');
       setTxt('lblStSr', staff ? 'Joining Date' : 'SR / Admission No');
       setPh('stSr', staff ? 'DD/MM/YYYY' : 'e.g. 1024');
-      setTxt('lblStNic', staff ? 'Staff / Emp Code' : 'NIC / PEN / APAAR');
+      setTxt('lblStNic', staff ? 'Staff Code (Optional)' : 'NIC / PEN / APAAR');
       setPh('stNic', staff ? 'e.g. STF-102' : 'Optional ID');
-      setTxt('btnSaveStudent', staff ? 'Save Staff' : 'Save Student');
+      const qualWrap = document.getElementById('fieldStaffQual');
+      if (qualWrap) qualWrap.style.display = staff ? '' : 'none';
+      const nicWrap = document.getElementById('fieldStNic');
+      if (nicWrap) nicWrap.style.display = staff ? 'none' : '';
+      setTxt('btnSaveStudent', staff ? 'Save Teacher / Staff' : 'Save Student');
     }
 
     const app = {
@@ -3963,7 +3993,7 @@
           </td>
           <td>
             <div>${isStaffCardMode(getIdSettings()) ? 'Join:' : 'SR:'} ${escHtml(st.sr || '-')}</div>
-            ${st.nic ? `<div style="font-size:11px;color:var(--text-muted);">${isStaffCardMode(getIdSettings()) ? 'Code:' : 'NIC:'} ${escHtml(st.nic)}</div>` : ''}
+            ${isStaffCardMode(getIdSettings()) && st.qualification ? `<div style="font-size:11px;color:var(--text-muted);">Qual: ${escHtml(st.qualification)}</div>` : (st.nic ? `<div style="font-size:11px;color:var(--text-muted);">NIC: ${escHtml(st.nic)}</div>` : '')}
           </td>
           <td style="white-space:nowrap;">${escHtml(st.mobile || '-')}${formatTelHref(st.mobile) ? `<a class="call-chip" href="${formatTelHref(st.mobile)}" title="Call Parent">Call</a>` : ''}</td>
           <td>${statusBadge}</td>
@@ -4077,7 +4107,8 @@
       const rows = [];
       if (staffMode) {
         rows.push(['Desig.', `${st.father || 'Teacher'}  |  ID: ${st.roll || '-'}`]);
-        if (cfg.showMother && st.mother) rows.push(['Dept.', st.mother]);
+        if (st.mother) rows.push(['Subj/Dept', st.mother]);
+        if (st.qualification) rows.push(['Qual.', st.qualification]);
         if (cfg.showSr && st.sr) rows.push(['Joining', st.sr]);
         if (cfg.showDob && st.dob) rows.push(['DOB', st.dob + (cfg.showBlood && st.blood ? `  •  ${st.blood}` : '')]);
         else if (cfg.showBlood && st.blood) rows.push(['Blood', st.blood]);
@@ -4538,8 +4569,12 @@
         ? (_isStaffModal ? 'Edit Staff / Teacher' : 'Edit Student')
         : (_isStaffModal ? 'Add Staff / Teacher' : 'Add Student');
       document.getElementById('stFormId').value = st ? st.id : '';
-      document.getElementById('stRoll').value = st ? (st.roll || '') : String(getActiveStudents().length + 1).padStart(2, '0');
+      document.getElementById('stRoll').value = st
+        ? (st.roll || '')
+        : (_isStaffModal ? 'EMP-' + String(getActiveStudents().length + 1).padStart(2, '0') : String(getActiveStudents().length + 1).padStart(2, '0'));
       document.getElementById('stName').value = st ? (st.name || '') : '';
+      const qEl = document.getElementById('stQual');
+      if (qEl) qEl.value = st ? (st.qualification || '') : '';
       document.getElementById('stFather').value = st ? (st.father || '') : '';
       document.getElementById('stMother').value = st ? (st.mother || '') : '';
       document.getElementById('stDob').value = st ? (st.dob || '') : '';
@@ -4586,6 +4621,7 @@
       st.blood = normUpper(document.getElementById('stBlood').value);
       st.sr = String(document.getElementById('stSr').value || '').trim();
       st.nic = normUpper(document.getElementById('stNic').value);
+      st.qualification = normUpper((document.getElementById('stQual') && document.getElementById('stQual').value) || '');
       st.mobile = String(document.getElementById('stMobile').value || '').replace(/[^\d+]/g, '');
       st.updatedAt = serverNow();
       st.emergency = String(document.getElementById('stEmergency').value || '').replace(/[^\d+]/g, '');
@@ -5227,7 +5263,8 @@
       const rows = [];
       if (staffMode) {
         rows.push(['Desig.', `${st.father || 'Teacher'}  |  ID: ${st.roll || '-'}`]);
-        if (cfg.showMother && st.mother) rows.push(['Dept.', st.mother]);
+        if (st.mother) rows.push(['Subj/Dept', st.mother]);
+        if (st.qualification) rows.push(['Qual.', st.qualification]);
         if (cfg.showSr && st.sr) rows.push(['Joining', st.sr]);
         if (cfg.showDob && st.dob) rows.push(['DOB', st.dob + (cfg.showBlood && st.blood ? ` • ${st.blood}` : '')]);
         else if (cfg.showBlood && st.blood) rows.push(['Blood', st.blood]);

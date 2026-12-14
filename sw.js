@@ -1,6 +1,6 @@
-// Multi-School ID Card Studio Pro — Offline-First Service Worker (2026.12.14-v18.1)
+// Multi-School ID Card Studio Pro — Offline-First Service Worker (2026.12.14-v18.2)
 // Independent GitHub Pages & Firebase ready (zero hardcoded school branding)
-const APP_VERSION = '2026.12.14-v18.1';
+const APP_VERSION = '2026.12.14-v18.2';
 const CACHE_PREFIX = 'idcard-studio-pwa-';
 const CACHE_NAME = `${CACHE_PREFIX}${APP_VERSION}`;
 const LIB_CACHE = 'idcard-studio-libs-v2';
