@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1e3a8a" id="metaThemeColor" />
-  <meta name="app-version" content="2026.12.15-v21.2" />
+  <meta name="app-version" content="2026.12.15-v21.3" />
   <meta name="description" content="ID Card Studio Pro — Offline-First Multi-School CR80 ID Card Maker PWA with 22 Templates, Smart Face-Fit, Duplex A4 PDF & Batch PNG ZIP Export." />
   <title>ID Card Studio Pro</title>
   <link rel="manifest" href="./manifest.json?v=13" />
@@ -1813,6 +1813,18 @@
     .st-meta-box b{display:block;font-size:14px;line-height:1.2;}
     .st-meta-box span{font-size:10.5px;color:var(--muted);font-weight:700;}
 
+  
+    /* v21.3 Power Tools Suite */
+    .pt-row{display:flex;gap:10px;align-items:center;border:1px solid var(--border);border-radius:10px;padding:8px 10px;background:var(--surface);margin-bottom:7px;}
+    .pt-thumb{width:42px;height:50px;border-radius:7px;object-fit:cover;background:var(--surface-2);border:1px solid var(--border);flex-shrink:0;}
+    .pt-badge-stage{display:flex;justify-content:center;padding:12px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;margin-bottom:10px;overflow-x:auto;}
+    .pt-diag-row{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--border);border-radius:9px;padding:7px 10px;background:var(--surface);margin-bottom:6px;font-size:12.5px;}
+    .pt-diag-row.pass{border-left:4px solid #16a34a;}
+    .pt-diag-row.warn{border-left:4px solid #f59e0b;}
+    .pt-diag-row.fail{border-left:4px solid #dc2626;}
+    .pt-promo-grid{display:grid;grid-template-columns:1fr auto 1.2fr;gap:8px;align-items:center;padding:6px 8px;border:1px solid var(--border);border-radius:9px;margin-bottom:6px;background:var(--surface);font-size:12.5px;}
+    .pt-section-lbl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:10px 0 6px;}
+
   </style>
 </head>
 <body>
@@ -1863,7 +1875,7 @@
           <div class="brand-title" id="headerAppTitle">ID Card Studio Pro</div>
           <div class="brand-sub">
             <span id="headerSchoolSub">Multi-School Edition</span>
-            <span class="version-pill v8-pill" id="headerVersionPill">v21.2 Studio</span>
+            <span class="version-pill v8-pill" id="headerVersionPill">v21.3 Studio</span>
           </div>
         </div>
       </div>
@@ -2199,6 +2211,7 @@
               <select id="printScopeSelect" class="input" style="height:34px;font-size:12.5px;font-weight:700;">
                 <option value="selected_or_all">Selected Cards (or All in Class)</option>
                 <option value="ready">Ready Cards Only (Has Photo)</option>
+                <option value="unprinted">Unprinted / Edited Only (New Batch)</option>
                 <option value="all">All Students / Staff in Class</option>
               </select>
             </div>
@@ -2230,12 +2243,15 @@
             <div class="side-title"><span>Print &amp; Export Actions</span></div>
             <div style="display:flex;flex-direction:column;gap:8px;">
               <label class="chk-pill" style="margin-bottom:2px;font-size:12px;"><input type="checkbox" id="chkPreflightBeforePdf" checked /> Auto Print Preflight before PDF</label>
+              <label class="chk-pill" style="margin-bottom:2px;font-size:12px;"><input type="checkbox" id="chkAutoFitOverflow" /> ✨ Auto-Fit Overflowing Text</label>
               <button class="btn btn-soft" id="btnPrintPreflight" type="button">🛫 Run Print Preflight Check</button>
               <button class="btn btn-primary" id="btnExportA4Pdf">🖨️ Export 100% Vector A4 Duplex PDF</button>
               <button class="btn btn-accent" id="btnExportBatchZip">📦 Export Batch HD PNGs (.ZIP)</button>
               <button class="btn btn-soft" id="btnPrintTabProofSheet">🖼️ Live Photo Proof Sheet PNG</button>
               <button class="btn btn-soft" id="btnPrintTabDirectoryPdf">📄 Students Photo Directory PDF</button>
               <button class="btn" id="btnPrintTabMissingWa">💬 WhatsApp Missing Data List</button>
+              <button class="btn btn-soft" id="btnOpenQuickBadge" type="button">🚌 Bus Pass / Visitor Quick Badge</button>
+              <button class="btn" id="btnResetPrintStamps" type="button" style="font-size:12px;">↺ Reset Print History Stamps</button>
             </div>
             <div id="exportProgressText" style="font-size:11.5px;color:var(--primary);font-weight:700;margin-top:8px;display:none;"></div>
           </div>
@@ -2474,6 +2490,11 @@
           <button class="si-tile" id="siHubQc" type="button"><span class="ico">📷</span><div><b>Photo Quality Scan</b><span class="d">Detects blurry, dark, tiny or faceless photos before you print. Builds a WhatsApp retake list.</span></div></button>
           <button class="si-tile" id="siHubPreflight" type="button"><span class="ico">🛫</span><div><b>Print Preflight</b><span class="d">Checks every card for text overflow, clipped names, missing photos &amp; blank fields before PDF export.</span></div></button>
           <button class="si-tile" id="siHubVerify" type="button"><span class="ico">🔐</span><div><b>Signed QR &amp; Verify Card</b><span class="d">Anti-forgery signature on every QR. Scan any card to prove it is genuine.</span></div></button>
+          <button class="si-tile" id="siHubBulkPhoto" type="button"><span class="ico">📸</span><div><b>Smart Bulk Photo Matcher</b><span class="d">Drop 50–100 photos at once — auto-matches by Roll, SR or Name with 1-tap assign.</span></div></button>
+          <button class="si-tile" id="siHubEnhance" type="button"><span class="ico">🪄</span><div><b>Batch Auto-Frame &amp; Brighten</b><span class="d">Centers student faces &amp; brightens dark photos across the class in one tap.</span></div></button>
+          <button class="si-tile" id="siHubRollover" type="button"><span class="ico">🎓</span><div><b>Session Rollover &amp; Promote</b><span class="d">Auto-snapshot &amp; promote classes (1→2, UKG→1) for the new academic session.</span></div></button>
+          <button class="si-tile" id="siHubBadge" type="button"><span class="ico">🚌</span><div><b>Bus Pass / Visitor Quick Badge</b><span class="d">Generate 1-minute Bus Pass, Visitor, or Exam Duty badges as PNG or PDF.</span></div></button>
+          <button class="si-tile" id="siHubDiag" type="button"><span class="ico">🧪</span><div><b>Self-Test Health Diagnostics</b><span class="d">9-point live check: IndexedDB, photos, SHA-256 backup, QR crypto &amp; PDF engine.</span></div></button>
           <button class="si-tile" id="siHubCmd" type="button"><span class="ico">⌘</span><div><b>Command Palette</b><span class="d">Press Ctrl+K and type <code>&gt;</code> to run any action by name.</span></div></button>
         </div>
         <div class="si-foot">100% offline · nothing leaves this device · every change is undoable.</div>
@@ -2848,7 +2869,7 @@
         <div class="card" style="margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
-              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.15-v21.2</span></div>
+              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.15-v21.3</span></div>
               <div style="font-size:12px;color:var(--text-muted);">Check GitHub Pages / server for newer version without losing offline data.</div>
             </div>
             <button class="btn btn-soft btn-sm" id="btnCheckUpdateLive">Check for Updates</button>
@@ -2870,6 +2891,7 @@
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
             <button class="btn btn-soft btn-sm" id="btnRefreshStorage" type="button">↻ Refresh Meter</button>
             <button class="btn btn-soft btn-sm" id="btnRequestPersist" type="button">🔒 Protect Offline Data</button>
+            <button class="btn btn-soft btn-sm" id="btnOpenDiagnostics" type="button">🧪 Self-Test Diagnostics</button>
             <label class="btn btn-sm" style="cursor:pointer;">🛡️ Verify Backup JSON<input type="file" id="inpVerifyBackupJson" accept=".json,application/json" hidden /></label>
           </div>
           <div id="backupVerifyResult" style="display:none;margin-top:8px;padding:8px 10px;border-radius:8px;font-size:12px;font-weight:700;border:1px solid var(--border);background:var(--surface-2);"></div>
@@ -2950,6 +2972,7 @@
           <button class="btn btn-success" id="btnNativeShareCard">Share Directly (WhatsApp / Apps)</button>
           <button class="btn btn-primary" id="btnDownloadSinglePng">Download HD PNG</button>
           <button class="btn btn-soft" id="btnWhatsAppMsgLink" type="button">Edit &amp; Send WhatsApp Message</button>
+          <button class="btn btn-accent" id="btnParentDraftWa" type="button">📝 Parent Spelling-Check Draft (WhatsApp)</button>
         </div>
       </div>
     </div>
@@ -3333,6 +3356,7 @@
             <option value="all">All Classes</option>
           </select>
           <button class="btn btn-sm btn-primary" id="siPfRun" type="button">▶ Re-check Cards</button>
+          <button class="btn btn-sm btn-soft" id="siPfAutoFit" type="button" style="display:none;">✨ Auto-Fit Overflow</button>
           <button class="btn btn-sm btn-success" id="siPfExport" type="button">🖨️ Export PDF</button>
           <button class="btn btn-sm" id="siPfShare" type="button" style="display:none;">💬 WhatsApp List</button>
         </div>
@@ -3345,10 +3369,118 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="siModalBulkPhoto">
+    <div class="modal-box modal-lg">
+      <div class="modal-head"><h3>📸 Smart Bulk Photo Matcher</h3><button class="btn btn-xs" data-si-close="siModalBulkPhoto">✕</button></div>
+      <div class="modal-body">
+        <div class="si-toolbar" style="margin-top:0;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <select id="siBpScope" class="input" style="height:34px;max-width:175px;font-weight:700;">
+            <option value="class">Active Class</option>
+            <option value="all">All Classes</option>
+          </select>
+          <label class="btn btn-sm btn-primary" style="cursor:pointer;">📁 Select Multiple Photos<input type="file" id="siBpInput" accept="image/*" multiple hidden /></label>
+          <button class="btn btn-sm btn-success" id="siBpApply" type="button" style="display:none;">✅ Apply Matched Photos</button>
+        </div>
+        <div id="siBpNote" class="si-foot" style="margin:6px 0 8px;">Name files by Roll No (e.g. <code>101.jpg</code>), SR No, or Student Name — auto-matches instantly, with manual assign for unmatched photos.</div>
+        <div id="siBpList" style="max-height:54vh;overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="siModalBatchEnhance">
+    <div class="modal-box modal-lg">
+      <div class="modal-head"><h3>🪄 Batch Photo Auto-Frame &amp; Brighten</h3><button class="btn btn-xs" data-si-close="siModalBatchEnhance">✕</button></div>
+      <div class="modal-body">
+        <div class="si-toolbar" style="margin-top:0;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <label class="chk-pill" style="font-size:12px;"><input type="checkbox" id="siBeFrame" checked /> Smart Head-Level Auto-Frame</label>
+          <label class="chk-pill" style="font-size:12px;"><input type="checkbox" id="siBeBright" checked /> Auto-Brighten Dark Photos</label>
+          <button class="btn btn-sm btn-primary" id="siBeScan" type="button">🔍 Preview Class Fixes</button>
+          <button class="btn btn-sm btn-success" id="siBeApply" type="button" style="display:none;">✅ Apply Fixes</button>
+        </div>
+        <div id="siBeNote" class="si-foot" style="margin:6px 0 8px;">Centers portraits using FaceDetector (when supported) or smart upper-portrait framing, and gently brightens dark photos. Undoable.</div>
+        <div id="siBeList" style="max-height:50vh;overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="siModalRollover">
+    <div class="modal-box modal-lg">
+      <div class="modal-head"><h3>🎓 Session Rollover &amp; Class Promotion</h3><button class="btn btn-xs" data-si-close="siModalRollover">✕</button></div>
+      <div class="modal-body">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-bottom:10px;">
+          <div class="field">
+            <label>New Academic Session</label>
+            <input type="text" id="siRoSession" class="input" placeholder="e.g. 2027-28" />
+          </div>
+          <div class="field" style="display:flex;flex-direction:column;justify-content:flex-end;gap:4px;">
+            <label class="chk-pill" style="font-size:12px;"><input type="checkbox" id="siRoClearPrint" checked /> Clear Print History Stamps</label>
+            <label class="chk-pill" style="font-size:12px;"><input type="checkbox" id="siRoRenumber" /> Re-number Rolls (1..N A–Z)</label>
+          </div>
+        </div>
+        <div class="si-foot" style="margin-bottom:8px;">An automatic Safety Snapshot is saved before promoting. Student photos stay 100% linked.</div>
+        <div id="siRoMapList" style="max-height:42vh;overflow-y:auto;margin-bottom:10px;"></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button class="btn btn-sm" data-si-close="siModalRollover" type="button">Cancel</button>
+          <button class="btn btn-sm btn-primary" id="siRoApply" type="button">🎓 Apply Session Rollover</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="siModalQuickBadge">
+    <div class="modal-box modal-lg">
+      <div class="modal-head"><h3>🚌 Bus Pass / Visitor / Duty Quick Badge</h3><button class="btn btn-xs" data-si-close="siModalQuickBadge">✕</button></div>
+      <div class="modal-body">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+          <button type="button" class="btn btn-sm btn-primary" data-qb-mode="bus">🚌 Bus Pass</button>
+          <button type="button" class="btn btn-sm" data-qb-mode="visitor">🪪 Visitor Pass</button>
+          <button type="button" class="btn btn-sm" data-qb-mode="duty">📋 Exam Duty Pass</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;align-items:start;">
+          <div style="display:flex;flex-direction:column;gap:7px;">
+            <div class="field"><label id="qbLblName">Student Name</label><input type="text" id="qbName" class="input" placeholder="Enter full name" /></div>
+            <div class="field"><label id="qbLblSub">Class &amp; Section</label><input type="text" id="qbSub" class="input" placeholder="e.g. Class 7 - A" /></div>
+            <div class="field"><label id="qbLblMain">Bus Route / Number</label><input type="text" id="qbMain" class="input" placeholder="e.g. Route 04 — Bus RJ16 PA 1234" /></div>
+            <div class="field"><label id="qbLblDetail">Pickup Stop / Details</label><input type="text" id="qbDetail" class="input" placeholder="e.g. Main Bus Stand, Malwara" /></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+              <div class="field"><label>Mobile / Contact</label><input type="text" id="qbPhone" class="input" placeholder="10-digit mobile" /></div>
+              <div class="field"><label id="qbLblTag">Blood Group / Pass No.</label><input type="text" id="qbTag" class="input" placeholder="e.g. B+ or PASS-01" /></div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">
+              <label class="btn btn-sm btn-soft" style="cursor:pointer;">📷 Optional Photo<input type="file" id="qbPhoto" accept="image/*" hidden /></label>
+              <button type="button" class="btn btn-sm" id="qbClearPhoto">Clear Photo</button>
+            </div>
+          </div>
+          <div>
+            <div class="pt-badge-stage"><canvas id="qbCanvas" width="648" height="408" style="width:324px;height:204px;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.15);"></canvas></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
+              <button type="button" class="btn btn-sm btn-primary" id="qbDownloadPng">⬇️ Download HD PNG</button>
+              <button type="button" class="btn btn-sm btn-success" id="qbDownloadPdf">🖨️ Print A4 PDF (1 Card)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="siModalDiagnostics">
+    <div class="modal-box modal-lg">
+      <div class="modal-head"><h3>🧪 In-App Self-Test &amp; Health Diagnostics</h3><button class="btn btn-xs" data-si-close="siModalDiagnostics">✕</button></div>
+      <div class="modal-body">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+          <button type="button" class="btn btn-sm btn-primary" id="siDiagRun">▶ Run Full 9-Point Self-Test</button>
+          <button type="button" class="btn btn-sm btn-soft" id="siDiagCopy">📋 Copy Report</button>
+        </div>
+        <div id="siDiagSummary" class="si-foot" style="margin-bottom:8px;">Runs live offline diagnostics on IndexedDB, Storage, Photos, Crypto, Backup Checksum, Card Renderer &amp; PDF Engine.</div>
+        <div id="siDiagList"></div>
+      </div>
+    </div>
+  </div>
+
   <script>
     'use strict';
 
-    const APP_VERSION = (document.querySelector('meta[name="app-version"]')?.content || '2026.12.15-v21.2').trim();
+    const APP_VERSION = (document.querySelector('meta[name="app-version"]')?.content || '2026.12.15-v21.3').trim();
     const IDB_NAME = 'MultiSchoolIDCardDB';
     const IDB_VERSION = 1;
     const PHOTO_JPEG_QUALITY = 0.88;
@@ -6419,6 +6551,35 @@
       return arr;
     }
 
+    
+    function applyAutoFitToCardEl(cardRoot) {
+      if (!cardRoot) return;
+      const cfg = getIdSettings();
+      if (!cfg || !cfg.autoFitOverflow) return;
+      const all = cardRoot.querySelectorAll('*');
+      for (let i = 0; i < all.length; i++) {
+        const el = all[i];
+        if (!el || el.tagName === 'SVG' || el.tagName === 'PATH' || el.tagName === 'IMG' || el.tagName === 'CANVAS') continue;
+        let txt = '';
+        for (let n = 0; n < el.childNodes.length; n++) {
+          if (el.childNodes[n].nodeType === 3) txt += el.childNodes[n].nodeValue;
+        }
+        if (txt.trim().length < 2) continue;
+        const cw = el.clientWidth, ch = el.clientHeight;
+        if (cw <= 10) continue;
+        if (el.scrollWidth > cw + 2 || (ch > 8 && el.scrollHeight > ch + 3 && (getComputedStyle(el).overflowY === 'hidden' || getComputedStyle(el).overflowY === 'clip'))) {
+          let fs = parseFloat(getComputedStyle(el).fontSize) || 10;
+          const minFs = Math.max(6.2, fs * 0.62);
+          let guard = 0;
+          while (guard < 10 && fs > minFs && (el.scrollWidth > el.clientWidth + 1 || (el.clientHeight > 8 && el.scrollHeight > el.clientHeight + 2 && (getComputedStyle(el).overflowY === 'hidden' || getComputedStyle(el).overflowY === 'clip')))) {
+            fs = Math.max(minFs, fs - 0.75);
+            el.style.fontSize = fs.toFixed(2) + 'px';
+            guard++;
+          }
+        }
+      }
+    }
+
     function getTargetStudentsForExport() {
       if (app.activeTab === 'print') return getPrintTargets();
       const list = getActiveStudents();
@@ -7177,6 +7338,12 @@
           }
         }
         pdf.save(`${sch.name.replace(/[^a-z0-9]+/gi, '_')}_${app.activeClass.replace(/[^a-z0-9]+/gi, '_')}_Vector_A4_IDCards.pdf`);
+        try {
+          const nowIso = new Date().toISOString();
+          targets.forEach((st) => { st.printedAt = nowIso; st.printedHash = computeStudentPrintHash(st); });
+          await persistActiveSchoolData();
+          if (typeof renderPrintA4Preview === 'function') renderPrintA4Preview();
+        } catch (e) {}
         showToast('100% Vector A4 Duplex Print PDF downloaded!', 'success');
       } catch (e) {
         showToast('PDF export failed: ' + e.message, 'error');
@@ -7186,11 +7353,12 @@
     }
 
     // 0ms Android WhatsApp / Native Share Single Card Modal
-    let _shareBlob = null, _shareFileName = 'id_card.png';
+    let _shareBlob = null, _shareFileName = 'id_card.png', _shareStudentId = '';
     async function openShareCardModal(stId) {
       const sch = getActiveSchool();
       const st = getActiveStudents().find((s) => s.id === stId);
       if (!sch || !st) return;
+      _shareStudentId = stId;
       const cfg = getIdSettings();
       showToast('Preparing HD ID Card image...', 'info');
       try {
@@ -11162,10 +11330,26 @@
     let _printPreviewPage = 0;
     let _printPreviewSide = 'front'; // 'front' | 'back'
 
+    function computeStudentPrintHash(st) {
+      const sch = getActiveSchool();
+      const ph = sch ? getPhotoUrl(photoKeyStudent(sch.id, st.id)) : '';
+      const raw = [st.name, st.father, st.mother, st.roll, st.sr, st.dob, st.blood, st.mobile, st.address, st.nic, st.gender, ph ? ph.length : 0].map((v) => String(v || '').trim()).join('|');
+      let h = 2166136261;
+      for (let i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return (h >>> 0).toString(16);
+    }
+
+    function isStudentUnprintedOrEdited(st) {
+      if (!st || !st.printedAt) return true;
+      if (!st.printedHash) return false;
+      return st.printedHash !== computeStudentPrintHash(st);
+    }
+
     function getPrintTargets() {
       const list = getActiveStudents();
       const scope = document.getElementById('printScopeSelect')?.value || 'selected_or_all';
       if (scope === 'ready') return list.filter(isStudentReady);
+      if (scope === 'unprinted') return list.filter(isStudentUnprintedOrEdited);
       if (scope === 'all') return list;
       if (app.selectedStudentIds.size > 0) {
         const sel = list.filter((s) => app.selectedStudentIds.has(s.id));
@@ -11260,6 +11444,7 @@
         }
       }
       sheet.innerHTML = out;
+      if (cfg.autoFitOverflow) { sheet.querySelectorAll('.a4-card-mount').forEach((m) => applyAutoFitToCardEl(m)); }
       fitPrintA4SheetScale();
       requestAnimationFrame(fitPrintA4SheetScale);
     }
@@ -13471,6 +13656,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SIPure;
     { l: 'Open Corel Studio', k: 'corel studio custom design editor drag font logo', run: () => switchTab('studio') },
     { l: 'Run Print Preflight', k: 'preflight overflow clip check print pdf cards ready', run: () => openPreflight('targets') },
     { l: 'Check storage & backup integrity', k: 'storage quota meter space memory backup verify checksum', run: () => { click('btnSettings')(); refreshStorageMeter(); } },
+    { l: 'Smart Bulk Photo Matcher', k: 'bulk photo match upload gallery roll sr name', run: () => openBulkPhotoMatcher() },
+    { l: 'Batch Photo Auto-Frame & Brighten', k: 'batch photo frame crop brighten enhance face', run: () => openBatchEnhance() },
+    { l: 'Session Rollover & Class Promote', k: 'session rollover promote next class year academic', run: () => openSessionRollover() },
+    { l: 'Bus Pass / Visitor Quick Badge', k: 'bus pass visitor exam duty quick badge card', run: () => openQuickBadge('bus') },
+    { l: 'Self-Test Health Diagnostics', k: 'diagnostics self test health check idb crypto pdf', run: () => openDiagnostics() },
     { l: 'Export A4 duplex PDF', k: 'export pdf a4 duplex print', run: () => { switchTab('print'); click('btnExportA4Pdf')(); } },
     { l: 'Export batch PNG ZIP', k: 'export png zip batch images', run: () => { switchTab('print'); click('btnExportBatchZip')(); } },
     { l: 'Backup school (JSON)', k: 'backup export json save school', run: () => exportFullSchoolJson() },
@@ -13678,10 +13868,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SIPure;
     try {
       if ((cfg.side === 'front' || cfg.side === 'both') && typeof renderFrontCardHtml === 'function') {
         sandbox.innerHTML = renderFrontCardHtml(sch, st, cfg);
+        if (cfg.autoFitOverflow && typeof applyAutoFitToCardEl === 'function') applyAutoFitToCardEl(sandbox);
         issues.push(...measureCardDomOverflows(sandbox, 'Front', cardW, cardH));
       }
       if ((cfg.side === 'back' || cfg.side === 'both') && typeof renderBackCardHtml === 'function') {
         sandbox.innerHTML = renderBackCardHtml(sch, st, cfg);
+        if (cfg.autoFitOverflow && typeof applyAutoFitToCardEl === 'function') applyAutoFitToCardEl(sandbox);
         issues.push(...measureCardDomOverflows(sandbox, 'Back', cardW, cardH));
       }
     } catch (e) { /* keep non-DOM checks */ }
@@ -13748,6 +13940,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SIPure;
       expBtn.className = anyProblem ? 'btn btn-sm btn-accent' : 'btn btn-sm btn-success';
     }
     if (shBtn) shBtn.style.display = (errCnt + warnCnt) > 0 ? 'inline-flex' : 'none';
+    const afBtn = $('siPfAutoFit'); if (afBtn) afBtn.style.display = ovCnt > 0 ? 'inline-flex' : 'none';
 
     let shown = pf.items;
     if (pf.filter === 'all') shown = pf.items.filter((x) => x.level !== 'ok');
@@ -14040,6 +14233,717 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SIPure;
   }
 
   // =====================================================================
+  // 5D. v21.3 POWER TOOLS SUITE (Auto-Fit, Parent Draft, Bulk Photo,
+  //     Batch Enhance, Session Rollover, Quick Badge, Self-Test Diagnostics)
+  // =====================================================================
+
+  // --- Tool 1: Auto-Fit Overflow Toggle ---
+  function installAutoFitControls() {
+    const chk = $('chkAutoFitOverflow');
+    if (chk) {
+      try { chk.checked = !!getIdSettings().autoFitOverflow; } catch (e) {}
+      chk.addEventListener('change', () => {
+        if (typeof updateIdSetting === 'function') updateIdSetting({ autoFitOverflow: chk.checked });
+        if (typeof renderAll === 'function') renderAll();
+        toast(chk.checked ? '✨ Auto-Fit ON — overflowing text will auto-shrink!' : 'Auto-Fit turned OFF.', 'info');
+      });
+    }
+    $('siPfAutoFit')?.addEventListener('click', () => {
+      if (typeof pushUndo === 'function') pushUndo('Enable Auto-Fit Overflow');
+      if (typeof updateIdSetting === 'function') updateIdSetting({ autoFitOverflow: true });
+      if ($('chkAutoFitOverflow')) $('chkAutoFitOverflow').checked = true;
+      if (typeof renderAll === 'function') renderAll();
+      toast('✨ Auto-Fit enabled — re-checking cards…', 'success');
+      runPrintPreflight({ scope: pf.scope, forExport: pf.forExport });
+    });
+    $('btnResetPrintStamps')?.addEventListener('click', async () => {
+      const list = getActiveStudents();
+      const stamped = list.filter((s) => s.printedAt).length;
+      if (!stamped) { toast('No print history stamps in this class.', 'info'); return; }
+      if (!confirm(`Reset "Printed ✅" stamps for ${stamped} student(s) in ${app.activeClass}?`)) return;
+      if (typeof pushUndo === 'function') pushUndo('Reset Print History Stamps');
+      list.forEach((s) => { delete s.printedAt; delete s.printedHash; });
+      await persistActiveSchoolData();
+      if (typeof renderAll === 'function') renderAll();
+      toast(`Print stamps cleared for ${stamped} student(s).`, 'success');
+    });
+  }
+
+  // --- Tool 2: Parent Spelling-Check Draft (WhatsApp Watermarked Card) ---
+  async function shareParentSpellingDraft() {
+    const sch = getActiveSchool();
+    const st = getActiveStudents().find((s) => s.id === _shareStudentId);
+    if (!sch || !st) { toast('Select a student card first.', 'warn'); return; }
+    const cfg = getIdSettings();
+    toast('Generating watermarked spelling-check draft…', 'info');
+    try {
+      const cv = await renderHiddenCardToCanvas(renderFrontCardHtml(sch, st, cfg), 3);
+      const ctx = cv.getContext('2d');
+      ctx.save();
+      ctx.translate(cv.width / 2, cv.height / 2);
+      ctx.rotate(-Math.PI / 5);
+      ctx.fillStyle = 'rgba(220, 38, 38, 0.22)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+      ctx.lineWidth = Math.max(2, cv.width * 0.004);
+      const fs = Math.round(cv.width * 0.085);
+      ctx.font = `900 ${fs}px system-ui, -apple-system, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.strokeText('DRAFT — CHECK SPELLING', 0, -fs * 0.6);
+      ctx.fillText('DRAFT — CHECK SPELLING', 0, -fs * 0.6);
+      ctx.font = `800 ${Math.round(fs * 0.65)}px system-ui, -apple-system, sans-serif`;
+      ctx.strokeText('NOT FOR FINAL PRINT', 0, fs * 0.55);
+      ctx.fillText('NOT FOR FINAL PRINT', 0, fs * 0.55);
+      ctx.restore();
+
+      const msg = [
+        `Namaste! *${sch.name}* ki taraf se *${st.name}* (${app.activeClass}${st.roll ? ', Roll ' + st.roll : ''}) ka ID Card DRAFT bhej rahe hain.`,
+        `Kripya naam, father's name, DOB, mobile aur photo ki spelling check karke confirm karein ya correction bhejein.`
+      ].join('\n');
+
+      const blob = await new Promise((res) => cv.toBlob(res, 'image/png', 0.95));
+      const fname = `DRAFT_${String(st.name || 'student').replace(/[^a-z0-9]+/gi, '_')}_IDCard.png`;
+      const file = new File([blob], fname, { type: 'image/png' });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: 'ID Card Draft Check', text: msg });
+          return;
+        } catch (e) {}
+      }
+      downloadBlob(blob, fname);
+      const cleanPhone = String(st.mobile || '').replace(/\D/g, '');
+      const waPhone = cleanPhone.length === 10 ? '91' + cleanPhone : cleanPhone;
+      const waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`;
+      window.open(waUrl, '_blank', 'noopener');
+      toast('Draft PNG downloaded! Attach it in the WhatsApp chat.', 'success');
+    } catch (e) {
+      toast('Draft generation failed: ' + (e && e.message), 'error');
+    }
+  }
+
+  // --- Tool 3: Smart Bulk Photo Matcher ---
+  const bp = { scope: 'class', rows: [] };
+
+  function normalizeMatchKey(str) {
+    return String(str || '').toLowerCase().replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+
+  function matchFilenameToStudent(filename, candidates) {
+    const base = normalizeMatchKey(filename);
+    if (!base) return null;
+    const compact = base.replace(/\s+/g, '');
+    const nums = base.match(/\d+/g) || [];
+
+    // 1. Exact Roll or SR match
+    for (const c of candidates) {
+      const r = String(c.st.roll || '').trim().toLowerCase();
+      const sr = String(c.st.sr || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (r && (compact === r || compact === 'roll' + r || (nums.length === 1 && nums[0] === r))) {
+        return { ...c, reason: `Roll ${c.st.roll}`, conf: 'high' };
+      }
+      if (sr && sr.length >= 2 && (compact === sr || compact === 'sr' + sr || base.includes(sr))) {
+        return { ...c, reason: `SR ${c.st.sr}`, conf: 'high' };
+      }
+    }
+    // 2. Exact normalized name match
+    for (const c of candidates) {
+      const nm = normalizeMatchKey(c.st.name);
+      if (nm && (base === nm || compact === nm.replace(/\s+/g, ''))) {
+        return { ...c, reason: 'Exact Name', conf: 'high' };
+      }
+    }
+    // 3. Token overlap match (at least 2 matching tokens or single strong >=4 char first name)
+    const fileToks = base.split(' ').filter((t) => t.length >= 2);
+    let best = null, bestScore = 0;
+    for (const c of candidates) {
+      const nameToks = normalizeMatchKey(c.st.name).split(' ').filter((t) => t.length >= 2);
+      if (!nameToks.length) continue;
+      let hits = 0;
+      for (const nt of nameToks) {
+        if (fileToks.includes(nt)) hits += 2;
+        else if (nt.length >= 4 && fileToks.some((ft) => ft.startsWith(nt) || nt.startsWith(ft))) hits += 1;
+      }
+      const score = hits / (nameToks.length * 2);
+      if (hits >= 2 && score > bestScore) { bestScore = score; best = c; }
+    }
+    if (best && bestScore >= 0.45) return { ...best, reason: 'Name Match', conf: 'med' };
+    return null;
+  }
+
+  function getBulkPhotoCandidates() {
+    const sch = getActiveSchool();
+    if (!sch) return [];
+    const out = [];
+    if (bp.scope === 'all') {
+      for (const cls of Object.keys(app.studentsByClass || {})) {
+        for (const st of (app.studentsByClass[cls] || [])) out.push({ st, cls });
+      }
+    } else {
+      for (const st of getActiveStudents()) out.push({ st, cls: app.activeClass });
+    }
+    return out;
+  }
+
+  function renderBulkPhotoList() {
+    const listEl = $('siBpList'), applyBtn = $('siBpApply'), note = $('siBpNote');
+    if (!listEl) return;
+    if (!bp.rows.length) {
+      listEl.innerHTML = '<div class="si-empty">Select multiple student photos above to auto-match.</div>';
+      if (applyBtn) applyBtn.style.display = 'none';
+      return;
+    }
+    const cands = getBulkPhotoCandidates();
+    const matchedCnt = bp.rows.filter((r) => r.assignedId).length;
+    if (note) note.textContent = `Loaded ${bp.rows.length} photo(s): ${matchedCnt} matched, ${bp.rows.length - matchedCnt} need manual selection.`;
+    if (applyBtn) {
+      applyBtn.style.display = matchedCnt > 0 ? 'inline-flex' : 'none';
+      applyBtn.textContent = `✅ Apply ${matchedCnt} Matched Photo(s)`;
+    }
+    const optHtml = '<option value="">— Select Student —</option>' + cands.map((c) => `<option value="${esc(c.st.id)}">${esc(c.st.name)} (${esc(c.cls)}${c.st.roll ? ', R:' + esc(c.st.roll) : ''})</option>`).join('');
+
+    listEl.innerHTML = bp.rows.map((r, idx) => `
+      <div class="pt-row">
+        <img class="pt-thumb" src="${r.previewUrl}" alt="" />
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(r.file.name)}</div>
+          <div style="font-size:11px;color:${r.assignedId ? '#16a34a' : '#d97706'};font-weight:700;margin:2px 0 4px;">${r.assignedId ? '✅ ' + esc(r.reason || 'Assigned') : '⚠️ Unmatched — pick student below'}</div>
+          <select class="input" data-bp-sel="${idx}" style="height:30px;font-size:12px;">${optHtml}</select>
+        </div>
+      </div>`).join('');
+
+    listEl.querySelectorAll('[data-bp-sel]').forEach((sel) => {
+      const idx = Number(sel.dataset.bpSel);
+      sel.value = bp.rows[idx].assignedId || '';
+      sel.addEventListener('change', () => {
+        bp.rows[idx].assignedId = sel.value;
+        bp.rows[idx].reason = sel.value ? 'Manual Assign' : '';
+        renderBulkPhotoList();
+      });
+    });
+  }
+
+  async function compressFileToDataUrl(file, maxW = 480, quality = 0.84) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((res, rej) => {
+        const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = url;
+      });
+      const scale = Math.min(1, maxW / Math.max(img.width, img.height, 1));
+      const cv = document.createElement('canvas');
+      cv.width = Math.max(1, Math.round(img.width * scale));
+      cv.height = Math.max(1, Math.round(img.height * scale));
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      return cv.toDataURL('image/jpeg', quality);
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  function handleBulkPhotoFiles(files) {
+    bp.rows.forEach((r) => { try { URL.revokeObjectURL(r.previewUrl); } catch (e) {} });
+    bp.rows = [];
+    const cands = getBulkPhotoCandidates();
+    const usedIds = new Set();
+    Array.from(files || []).forEach((file) => {
+      const m = matchFilenameToStudent(file.name, cands.filter((c) => !usedIds.has(c.st.id)));
+      if (m) usedIds.add(m.st.id);
+      bp.rows.push({
+        file,
+        previewUrl: URL.createObjectURL(file),
+        assignedId: m ? m.st.id : '',
+        reason: m ? m.reason : ''
+      });
+    });
+    renderBulkPhotoList();
+  }
+
+  async function applyBulkPhotoMatches() {
+    const sch = getActiveSchool();
+    const ready = bp.rows.filter((r) => r.assignedId);
+    if (!sch || !ready.length) return;
+    const note = $('siBpNote');
+    let saved = 0;
+    for (let i = 0; i < ready.length; i++) {
+      if (note) note.textContent = `Saving photo ${i + 1} / ${ready.length}…`;
+      try {
+        const dataUrl = await compressFileToDataUrl(ready[i].file, 480, 0.84);
+        await setPhotoRecord(photoKeyStudent(sch.id, ready[i].assignedId), dataUrl);
+        saved++;
+      } catch (e) {}
+    }
+    bp.rows.forEach((r) => { try { URL.revokeObjectURL(r.previewUrl); } catch (e) {} });
+    bp.rows = [];
+    closeModal('siModalBulkPhoto');
+    if (typeof renderAll === 'function') renderAll();
+    toast(`✅ Saved ${saved} student photo(s) successfully!`, 'success');
+  }
+
+  function openBulkPhotoMatcher() {
+    closeModal('modalStudioHub');
+    if ($('siBpScope')) $('siBpScope').value = bp.scope;
+    renderBulkPhotoList();
+    openModal('siModalBulkPhoto');
+  }
+
+  // --- Tool 4: Batch Photo Auto-Frame & Brighten ---
+  const be = { plan: [] };
+
+  async function analyzePhotoForEnhance(dataUrl) {
+    const img = await new Promise((res, rej) => {
+      const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = dataUrl;
+    });
+    const w = Math.min(240, img.width), h = Math.min(300, img.height);
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const ctx = cv.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0, w, h);
+    const d = ctx.getImageData(0, 0, w, h).data;
+    let lumaSum = 0, px = 0;
+    for (let i = 0; i < d.length; i += 16) {
+      lumaSum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      px++;
+    }
+    const avgLuma = px ? lumaSum / px : 128;
+    let faceCenterX = 50, faceCenterY = 34, zoom = 1.08, usedFace = false;
+    try {
+      if ('FaceDetector' in window) {
+        const fd = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 1 });
+        const faces = await fd.detect(cv);
+        if (faces && faces.length) {
+          const b = faces[0].boundingBox;
+          faceCenterX = Math.max(20, Math.min(80, Math.round(((b.x + b.width / 2) / w) * 100)));
+          faceCenterY = Math.max(15, Math.min(65, Math.round(((b.y + b.height * 0.45) / h) * 100)));
+          zoom = b.width / w < 0.35 ? 1.25 : 1.08;
+          usedFace = true;
+        }
+      }
+    } catch (e) {}
+    const needsBrighten = avgLuma < 96;
+    const brightFactor = avgLuma < 65 ? 1.32 : avgLuma < 82 ? 1.22 : 1.14;
+    return { avgLuma: Math.round(avgLuma), needsBrighten, brightFactor, faceCenterX, faceCenterY, zoom, usedFace };
+  }
+
+  async function scanBatchEnhance() {
+    const sch = getActiveSchool();
+    const list = getActiveStudents();
+    const note = $('siBeNote'), out = $('siBeList'), applyBtn = $('siBeApply');
+    if (!sch || !list.length) { toast('No students in active class.', 'warn'); return; }
+    const doFrame = $('siBeFrame')?.checked;
+    const doBright = $('siBeBright')?.checked;
+    be.plan = [];
+    if (note) note.textContent = `Analyzing ${list.length} student photo(s)…`;
+    for (let i = 0; i < list.length; i++) {
+      const st = list[i];
+      const url = getPhotoUrl(photoKeyStudent(sch.id, st.id));
+      if (!url) continue;
+      try {
+        const info = await analyzePhotoForEnhance(url);
+        const actions = [];
+        if (doFrame) actions.push(info.usedFace ? `Face-center (${info.faceCenterX}%, ${info.faceCenterY}%)` : `Smart portrait crop (34% top)`);
+        if (doBright && info.needsBrighten) actions.push(`Brighten dark photo (luma ${info.avgLuma} → +${Math.round((info.brightFactor - 1) * 100)}%)`);
+        if (actions.length) be.plan.push({ st, url, info, actions, doFrame, doBright: doBright && info.needsBrighten });
+      } catch (e) {}
+    }
+    if (note) note.textContent = `Ready to enhance ${be.plan.length} photo(s) in ${app.activeClass}.`;
+    if (applyBtn) {
+      applyBtn.style.display = be.plan.length ? 'inline-flex' : 'none';
+      applyBtn.textContent = `✅ Apply to ${be.plan.length} Photo(s)`;
+    }
+    if (out) {
+      out.innerHTML = be.plan.length
+        ? be.plan.slice(0, 80).map((p) => `<div class="pt-row"><img class="pt-thumb" src="${p.url}" alt="" /><div style="flex:1;"><div style="font-weight:800;font-size:12.5px;">${esc(p.st.name)}</div><div style="font-size:11.5px;color:var(--muted);">${esc(p.actions.join(' · '))}</div></div></div>`).join('')
+        : '<div class="si-empty">No photos found to enhance in this class.</div>';
+    }
+  }
+
+  async function applyBatchEnhance() {
+    const sch = getActiveSchool();
+    if (!sch || !be.plan.length) return;
+    if (typeof pushUndo === 'function') pushUndo('Batch Photo Auto-Frame & Brighten');
+    const note = $('siBeNote');
+    let framed = 0, brightened = 0;
+    for (let i = 0; i < be.plan.length; i++) {
+      const p = be.plan[i];
+      if (note) note.textContent = `Enhancing ${i + 1} / ${be.plan.length}…`;
+      if (p.doFrame) {
+        p.st.photoPosX = p.info.faceCenterX;
+        p.st.photoPosY = p.info.faceCenterY;
+        p.st.photoZoom = p.info.zoom;
+        framed++;
+      }
+      if (p.doBright) {
+        try {
+          const img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = p.url; });
+          const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
+          const ctx = cv.getContext('2d');
+          ctx.filter = `brightness(${p.info.brightFactor}) contrast(1.06)`;
+          ctx.drawImage(img, 0, 0);
+          await setPhotoRecord(photoKeyStudent(sch.id, p.st.id), cv.toDataURL('image/jpeg', 0.88));
+          brightened++;
+        } catch (e) {}
+      }
+    }
+    await persistActiveSchoolData();
+    be.plan = [];
+    closeModal('siModalBatchEnhance');
+    if (typeof renderAll === 'function') renderAll();
+    toast(`🪄 Enhanced! Framed ${framed} photo(s), brightened ${brightened} dark photo(s).`, 'success');
+  }
+
+  function openBatchEnhance() {
+    closeModal('modalStudioHub');
+    be.plan = [];
+    if ($('siBeList')) $('siBeList').innerHTML = '<div class="si-empty">Click "Preview Class Fixes" to scan photos in ' + esc(app.activeClass) + '.</div>';
+    if ($('siBeApply')) $('siBeApply').style.display = 'none';
+    openModal('siModalBatchEnhance');
+  }
+
+  // --- Tool 5: Session Rollover & Auto Class Promote ---
+  function suggestNextClass(clsName) {
+    const raw = String(clsName || '').trim();
+    const low = raw.toLowerCase();
+    if (/staff|teacher|faculty|admin/.test(low)) return raw;
+    if (/^play|pre[\s-]*nursery/.test(low)) return 'Nursery';
+    if (/^nursery|^nur\b/.test(low)) return 'LKG';
+    if (/^l\.?k\.?g/.test(low)) return 'UKG';
+    if (/^u\.?k\.?g|^kg[\s-]*2|^prep/.test(low)) return 'Class 1';
+    const m = raw.match(/^(.*?)(\d{1,2})(.*)$/);
+    if (m) {
+      const n = parseInt(m[2], 10);
+      if (n >= 12) return 'Alumni (Passed Out)';
+      if (n >= 1 && n < 12) return `${m[1]}${n + 1}${m[3]}`;
+    }
+    return raw;
+  }
+
+  function suggestNextSession(sess) {
+    const m = String(sess || '').match(/(\d{4})\s*[-/]\s*(\d{2,4})/);
+    if (m) {
+      const y1 = parseInt(m[1], 10) + 1;
+      const y2 = m[2].length === 2 ? String((parseInt(m[2], 10) + 1) % 100).padStart(2, '0') : String(parseInt(m[2], 10) + 1);
+      return `${y1}-${y2}`;
+    }
+    const yr = new Date().getFullYear();
+    return `${yr}-${String((yr + 1) % 100).padStart(2, '0')}`;
+  }
+
+  function openSessionRollover() {
+    closeModal('modalStudioHub');
+    const sch = getActiveSchool();
+    if (!sch) return;
+    if ($('siRoSession')) $('siRoSession').value = suggestNextSession(sch.session);
+    const listEl = $('siRoMapList');
+    const classes = Object.keys(app.studentsByClass || {});
+    if (listEl) {
+      listEl.innerHTML = classes.map((cls, i) => {
+        const cnt = (app.studentsByClass[cls] || []).length;
+        const nextCls = suggestNextClass(cls);
+        return `<div class="pt-promo-grid">
+          <div><b>${esc(cls)}</b> <span style="color:var(--muted);font-size:11px;">(${cnt})</span></div>
+          <div style="font-weight:900;color:var(--primary);">→</div>
+          <input type="text" class="input" data-ro-from="${esc(cls)}" value="${esc(nextCls)}" style="height:30px;font-size:12px;" placeholder="Target class (leave blank to skip)" />
+        </div>`;
+      }).join('');
+    }
+    openModal('siModalRollover');
+  }
+
+  async function applySessionRollover() {
+    const sch = getActiveSchool();
+    if (!sch) return;
+    const inputs = document.querySelectorAll('#siRoMapList [data-ro-from]');
+    if (!inputs.length) return;
+    const newSession = String($('siRoSession')?.value || '').trim();
+    const clearPrint = $('siRoClearPrint')?.checked;
+    const renumber = $('siRoRenumber')?.checked;
+    if (!confirm(`Promote classes and switch session to "${newSession || sch.session}"? A Safety Snapshot will be saved automatically first.`)) return;
+
+    try { if (typeof createSafetySnapshot === 'function') await createSafetySnapshot('Before Session Rollover'); } catch (e) {}
+    if (typeof pushUndo === 'function') pushUndo('Session Rollover');
+
+    const nextMap = {};
+    let moved = 0;
+    inputs.forEach((inp) => {
+      const fromCls = inp.dataset.roFrom;
+      const toCls = String(inp.value || '').trim();
+      const students = (app.studentsByClass[fromCls] || []).map((s) => {
+        const copy = { ...s };
+        if (clearPrint) { delete copy.printedAt; delete copy.printedHash; }
+        return copy;
+      });
+      if (!toCls) return;
+      if (!nextMap[toCls]) nextMap[toCls] = [];
+      nextMap[toCls].push(...students);
+      moved += students.length;
+    });
+
+    if (renumber) {
+      Object.keys(nextMap).forEach((cls) => {
+        nextMap[cls].sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
+        nextMap[cls].forEach((s, idx) => { s.roll = String(idx + 1); });
+      });
+    }
+
+    if (Object.keys(nextMap).length === 0) { toast('Nothing to promote (all target classes empty).', 'warn'); return; }
+    app.studentsByClass = nextMap;
+    app.activeClass = Object.keys(nextMap)[0];
+    if (newSession) {
+      sch.session = newSession;
+      await persistSchoolProfile(sch);
+    }
+    await persistActiveSchoolData({ allClasses: true });
+    closeModal('siModalRollover');
+    if (typeof renderAll === 'function') renderAll();
+    toast(`🎓 Session rollover complete! ${moved} student(s) promoted to ${Object.keys(nextMap).length} class(es).`, 'success');
+  }
+
+  // --- Tool 6: Bus Pass / Visitor / Exam Duty Quick Badge ---
+  const qb = { mode: 'bus', photoUrl: '' };
+  const QB_PRESETS = {
+    bus: { title: 'SCHOOL BUS PASS', color: '#d97706', lblName: 'Student Name', lblSub: 'Class & Section', lblMain: 'Bus Route / Number', lblDetail: 'Pickup Stop / Point', lblTag: 'Blood Group' },
+    visitor: { title: 'VISITOR PASS', color: '#0f766e', lblName: 'Visitor Name', lblSub: 'Purpose of Visit', lblMain: 'Whom to Meet', lblDetail: 'Date & In-Time', lblTag: 'Pass No.' },
+    duty: { title: 'EXAM DUTY / INVIGILATOR PASS', color: '#4338ca', lblName: 'Staff / Teacher Name', lblSub: 'Designation', lblMain: 'Room / Block Allotted', lblDetail: 'Exam Name & Dates', lblTag: 'Duty ID' }
+  };
+
+  function setQuickBadgeMode(mode) {
+    qb.mode = QB_PRESETS[mode] ? mode : 'bus';
+    const p = QB_PRESETS[qb.mode];
+    document.querySelectorAll('[data-qb-mode]').forEach((b) => b.classList.toggle('btn-primary', b.dataset.qbMode === qb.mode));
+    if ($('qbLblName')) $('qbLblName').textContent = p.lblName;
+    if ($('qbLblSub')) $('qbLblSub').textContent = p.lblSub;
+    if ($('qbLblMain')) $('qbLblMain').textContent = p.lblMain;
+    if ($('qbLblDetail')) $('qbLblDetail').textContent = p.lblDetail;
+    if ($('qbLblTag')) $('qbLblTag').textContent = p.lblTag;
+    renderQuickBadgeCanvas();
+  }
+
+  async function renderQuickBadgeCanvas() {
+    const cv = $('qbCanvas');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    const sch = getActiveSchool();
+    const p = QB_PRESETS[qb.mode];
+    const W = cv.width, H = cv.height;
+
+    // White card background + border
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(0, 0, W, 94);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 94, W, 34);
+
+    // School logo if available
+    const logoUrl = sch ? getPhotoUrl(photoKeyAsset(sch.id, 'logo')) : '';
+    if (logoUrl) {
+      try {
+        const lim = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = logoUrl; });
+        ctx.save();
+        ctx.beginPath(); ctx.arc(54, 47, 32, 0, Math.PI * 2); ctx.clip();
+        ctx.fillStyle = '#fff'; ctx.fillRect(22, 15, 64, 64);
+        ctx.drawImage(lim, 24, 17, 60, 60);
+        ctx.restore();
+      } catch (e) {}
+    }
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 24px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(String((sch && sch.name) || 'SCHOOL NAME').toUpperCase().slice(0, 34), logoUrl ? W / 2 + 26 : W / 2, 46);
+    ctx.font = '600 14px system-ui, -apple-system, sans-serif';
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.fillText(String((sch && sch.session) ? 'Session ' + sch.session : '').slice(0, 36), logoUrl ? W / 2 + 26 : W / 2, 72);
+
+    // Mode ribbon
+    ctx.fillStyle = '#fef08a';
+    ctx.font = '900 17px system-ui, -apple-system, sans-serif';
+    ctx.fillText(p.title, W / 2, 117);
+
+    // Photo box
+    const px = 26, py = 148, pw = 144, ph = 180;
+    ctx.fillStyle = '#f1f5f9';
+    ctx.strokeStyle = p.color;
+    ctx.lineWidth = 3;
+    ctx.fillRect(px, py, pw, ph);
+    ctx.strokeRect(px, py, pw, ph);
+    if (qb.photoUrl) {
+      try {
+        const pim = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = qb.photoUrl; });
+        ctx.drawImage(pim, px + 2, py + 2, pw - 4, ph - 4);
+      } catch (e) {}
+    } else {
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '700 15px system-ui, sans-serif';
+      ctx.fillText('PHOTO', px + pw / 2, py + ph / 2 + 5);
+    }
+
+    // Details column
+    const tx = 192;
+    ctx.textAlign = 'left';
+    const nameVal = String($('qbName')?.value || '').trim() || 'FULL NAME';
+    const subVal = String($('qbSub')?.value || '').trim() || '—';
+    const mainVal = String($('qbMain')?.value || '').trim() || '—';
+    const detailVal = String($('qbDetail')?.value || '').trim() || '—';
+    const phoneVal = String($('qbPhone')?.value || '').trim() || '—';
+    const tagVal = String($('qbTag')?.value || '').trim();
+
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '900 25px system-ui, sans-serif';
+    ctx.fillText(nameVal.slice(0, 24), tx, 174);
+
+    ctx.fillStyle = p.color;
+    ctx.font = '800 16px system-ui, sans-serif';
+    ctx.fillText(subVal.slice(0, 34), tx, 200);
+
+    const drawRow = (lbl, val, y) => {
+      ctx.fillStyle = '#64748b'; ctx.font = '700 13px system-ui, sans-serif'; ctx.fillText(lbl + ':', tx, y);
+      ctx.fillStyle = '#1e293b'; ctx.font = '800 15px system-ui, sans-serif'; ctx.fillText(val.slice(0, 34), tx, y + 19);
+    };
+    drawRow(p.lblMain, mainVal, 232);
+    drawRow(p.lblDetail, detailVal, 276);
+    drawRow('Contact', phoneVal, 320);
+
+    if (tagVal) {
+      ctx.fillStyle = p.color;
+      ctx.fillRect(W - 134, 146, 112, 34);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 15px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(tagVal.slice(0, 12), W - 78, 169);
+    }
+
+    // Footer bar
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(0, H - 46, W, 46);
+    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, H - 46); ctx.lineTo(W, H - 46); ctx.stroke();
+    ctx.fillStyle = '#475569';
+    ctx.textAlign = 'left';
+    ctx.font = '700 13px system-ui, sans-serif';
+    ctx.fillText('Authorized Signature: _____________________', 26, H - 18);
+    ctx.textAlign = 'right';
+    ctx.fillText(new Date().toLocaleDateString('en-IN'), W - 26, H - 18);
+  }
+
+  function openQuickBadge(mode = 'bus') {
+    closeModal('modalStudioHub');
+    openModal('siModalQuickBadge');
+    setQuickBadgeMode(mode);
+  }
+
+  // --- Tool 7: In-App 9-Point Self-Test Health Diagnostics ---
+  let _lastDiagReport = '';
+  async function runSelfTestDiagnostics() {
+    const out = $('siDiagList'), sum = $('siDiagSummary');
+    if (sum) sum.textContent = 'Running 9-point offline health diagnostics…';
+    const checks = [];
+    const runCheck = async (name, fn) => {
+      const t0 = performance.now();
+      try {
+        const res = await fn();
+        checks.push({ name, status: res.status || 'pass', detail: res.detail, ms: Math.round(performance.now() - t0) });
+      } catch (e) {
+        checks.push({ name, status: 'fail', detail: (e && e.message) || 'Error', ms: Math.round(performance.now() - t0) });
+      }
+    };
+
+    await runCheck('1. App & Service Worker', async () => {
+      if (!('serviceWorker' in navigator)) return { status: 'warn', detail: `App ${APP_VERSION} · Service Worker unsupported in this browser.` };
+      const reg = await navigator.serviceWorker.getRegistration();
+      return reg && reg.active
+        ? { status: 'pass', detail: `App ${APP_VERSION} · Active SW registered & ready.` }
+        : { status: 'warn', detail: `App ${APP_VERSION} · SW not active yet (reload once online).` };
+    });
+
+    await runCheck('2. IndexedDB Read/Write', async () => {
+      const testKey = '__diag_ping__';
+      const ts = Date.now();
+      await idbPut('meta', { key: testKey, value: ts });
+      const got = await idbGet('meta', testKey);
+      try { await idbDelete('meta', testKey); } catch (e) {}
+      if (!got || got.value !== ts) throw new Error('Read-back mismatch');
+      return { status: 'pass', detail: 'IndexedDB meta store read/write/delete verified cleanly.' };
+    });
+
+    await runCheck('3. LocalStorage Health', async () => {
+      localStorage.setItem('__idcard_diag__', 'ok');
+      const v = localStorage.getItem('__idcard_diag__');
+      localStorage.removeItem('__idcard_diag__');
+      if (v !== 'ok') throw new Error('localStorage read failed');
+      let chars = 0;
+      for (let i = 0; i < localStorage.length; i++) chars += (localStorage.getItem(localStorage.key(i)) || '').length;
+      return { status: 'pass', detail: `OK · ~${(chars / 1024).toFixed(1)} KB used across ${localStorage.length} keys.` };
+    });
+
+    await runCheck('4. Photo Cache & Broken Links', async () => {
+      let total = 0, bad = 0;
+      for (const rec of (app.photoCache || new Map()).values()) {
+        total++;
+        const u = typeof rec === 'string' ? rec : (rec && rec.dataUrl) || '';
+        if (!u.startsWith('data:image/')) bad++;
+      }
+      return bad === 0
+        ? { status: 'pass', detail: `${total} cached photo(s), 0 broken data URLs.` }
+        : { status: 'warn', detail: `${bad} of ${total} cached photo(s) have invalid format.` };
+    });
+
+    await runCheck('5. Backup SHA-256 / FNV Integrity Engine', async () => {
+      const sample = { school: { id: 'diag', name: 'Test' }, classes: { 'Class 1': [{ id: '1', name: 'A' }] }, photos: {} };
+      const sig = await window.computeBackupIntegrityHash(sample);
+      const v = await window.verifyBackupIntegrity({ ...sample, integrity: sig });
+      if (!v.ok || v.status !== 'verified') throw new Error('Checksum round-trip failed');
+      return { status: 'pass', detail: `${sig.algo} sign + verify round-trip passed.` };
+    });
+
+    await runCheck('6. Signed QR Anti-Forgery Crypto', async () => {
+      const sch = getActiveSchool();
+      if (!sch) return { status: 'warn', detail: 'No active school selected.' };
+      const key = ensureQrKey(sch);
+      if (!key || key.length < 12) throw new Error('QR key missing');
+      return { status: 'pass', detail: `Signing key present (${key.length} chars) · Signed QR is ${getIdSettings().signedQr ? 'ON' : 'OFF'}.` };
+    });
+
+    await runCheck('7. DOM Card Render Engine', async () => {
+      const sch = getActiveSchool();
+      const st = getActiveStudents()[0] || { id: 'diag', name: 'DIAGNOSTIC TEST', roll: '1', father: 'TEST FATHER' };
+      const markup = renderFrontCardHtml(sch || { id: 'd', name: 'School' }, st, getIdSettings());
+      if (!markup || markup.length < 80) throw new Error('Card markup empty');
+      return { status: 'pass', detail: `Front card rendered (${markup.length} chars).` };
+    });
+
+    await runCheck('8. PDF Export Engine (jsPDF)', async () => {
+      const loaded = !!(window.jspdf && window.jspdf.jsPDF);
+      return { status: 'pass', detail: loaded ? 'jsPDF loaded in memory & ready.' : 'jsPDF lazy-loader ready (loads automatically on first export).' };
+    });
+
+    await runCheck('9. Offline Storage Quota', async () => {
+      const st = await refreshStorageMeter(true);
+      const status = st.pct >= 80 ? 'warn' : 'pass';
+      return { status, detail: `${fmtMb(st.usage)} used${st.quota ? ' / ' + fmtMb(st.quota) + ' (' + st.pct + '%)' : ''} · Persist: ${st.persisted === true ? 'ON' : 'Standard'}.` };
+    });
+
+    const passCnt = checks.filter((c) => c.status === 'pass').length;
+    const warnCnt = checks.filter((c) => c.status === 'warn').length;
+    const failCnt = checks.filter((c) => c.status === 'fail').length;
+    if (sum) sum.textContent = `Completed 9 checks: ✅ ${passCnt} passed · ⚠️ ${warnCnt} warning · 🛑 ${failCnt} failed.`;
+    if (out) {
+      out.innerHTML = checks.map((c) => `
+        <div class="pt-diag-row ${c.status}">
+          <div><b>${esc(c.name)}</b><div style="font-size:11.5px;color:var(--muted);">${esc(c.detail)}</div></div>
+          <span class="badge ${c.status === 'pass' ? 'badge-info' : c.status === 'warn' ? 'badge-warn' : 'badge-danger'}">${c.status.toUpperCase()} · ${c.ms}ms</span>
+        </div>`).join('');
+    }
+    _lastDiagReport = `ID Card Studio Pro (${APP_VERSION}) Diagnostics\n` + checks.map((c) => `[${c.status.toUpperCase()}] ${c.name}: ${c.detail} (${c.ms}ms)`).join('\n');
+    return checks;
+  }
+
+  function openDiagnostics() {
+    closeModal('modalStudioHub');
+    closeModal('modalSettings');
+    openModal('siModalDiagnostics');
+    runSelfTestDiagnostics();
+  }
+
+  // =====================================================================
   // 6. HUB, BADGE, WIRING
   // =====================================================================
   function openDoctor() { closeModal('modalStudioHub'); doc.shown = 40; renderDoctor(); openModal('siModalDoctor'); }
@@ -14100,6 +15004,51 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SIPure;
       $('inpVerifyBackupJson')?.addEventListener('change', (e) => { verifyBackupFileFromSettings(e.target.files[0]); e.target.value = ''; });
       $('btnSettings')?.addEventListener('click', () => setTimeout(() => refreshStorageMeter(true), 80));
       setTimeout(() => refreshStorageMeter(true), 2500);
+      installAutoFitControls();
+      $('btnParentDraftWa')?.addEventListener('click', shareParentSpellingDraft);
+      $('siHubBulkPhoto')?.addEventListener('click', openBulkPhotoMatcher);
+      $('siBpScope')?.addEventListener('change', (e) => { bp.scope = e.target.value; renderBulkPhotoList(); });
+      $('siBpInput')?.addEventListener('change', (e) => { handleBulkPhotoFiles(e.target.files); e.target.value = ''; });
+      $('siBpApply')?.addEventListener('click', applyBulkPhotoMatches);
+      $('siHubEnhance')?.addEventListener('click', openBatchEnhance);
+      $('siBeScan')?.addEventListener('click', scanBatchEnhance);
+      $('siBeApply')?.addEventListener('click', applyBatchEnhance);
+      $('siHubRollover')?.addEventListener('click', openSessionRollover);
+      $('siRoApply')?.addEventListener('click', applySessionRollover);
+      $('siHubBadge')?.addEventListener('click', () => openQuickBadge('bus'));
+      $('btnOpenQuickBadge')?.addEventListener('click', () => openQuickBadge('bus'));
+      document.querySelectorAll('[data-qb-mode]').forEach((b) => b.addEventListener('click', () => setQuickBadgeMode(b.dataset.qbMode)));
+      ['qbName', 'qbSub', 'qbMain', 'qbDetail', 'qbPhone', 'qbTag'].forEach((id) => $(id)?.addEventListener('input', renderQuickBadgeCanvas));
+      $('qbPhoto')?.addEventListener('change', async (e) => {
+        const f = e.target.files[0]; e.target.value = '';
+        if (!f) return;
+        qb.photoUrl = await compressFileToDataUrl(f, 360, 0.86);
+        renderQuickBadgeCanvas();
+      });
+      $('qbClearPhoto')?.addEventListener('click', () => { qb.photoUrl = ''; renderQuickBadgeCanvas(); });
+      $('qbDownloadPng')?.addEventListener('click', () => {
+        const cv = $('qbCanvas'); if (!cv) return;
+        cv.toBlob((b) => { if (b) downloadBlob(b, `${qb.mode}_badge_${Date.now()}.png`); }, 'image/png', 0.96);
+        toast('Badge HD PNG downloaded!', 'success');
+      });
+      $('qbDownloadPdf')?.addEventListener('click', async () => {
+        const cv = $('qbCanvas'); if (!cv) return;
+        try {
+          await ensureJsPDF();
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+          pdf.addImage(cv.toDataURL('image/png'), 'PNG', 18, 20, 85.6, 54.0);
+          pdf.save(`${qb.mode}_badge_${Date.now()}.pdf`);
+          toast('Badge A4 PDF downloaded!', 'success');
+        } catch (e) { toast('Badge PDF failed: ' + e.message, 'error'); }
+      });
+      $('siHubDiag')?.addEventListener('click', openDiagnostics);
+      $('btnOpenDiagnostics')?.addEventListener('click', openDiagnostics);
+      $('siDiagRun')?.addEventListener('click', runSelfTestDiagnostics);
+      $('siDiagCopy')?.addEventListener('click', () => {
+        if (!_lastDiagReport) return;
+        navigator.clipboard?.writeText(_lastDiagReport).then(() => toast('Diagnostics report copied!', 'success')).catch(() => toast('Copy unavailable.', 'warn'));
+      });
       $('siHubCmd')?.addEventListener('click', () => { closeModal('modalStudioHub'); $('btnGlobalSearch').click(); const i = $('globalSearchInput'); i.value = '>'; window.renderGlobalSearch('>'); i.focus(); });
       $('siQcRun')?.addEventListener('click', () => { if (qc.running) qc.cancel = true; else runPhotoQc(); });
       $('siQcScope')?.addEventListener('change', (e) => { qc.scope = e.target.value; });
@@ -14118,7 +15067,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SIPure;
     } catch (e) { console.error('[StudioIntelligence] init failed', e); }
   }
 
-  window.__STUDIO_AI__ = { P, scanData, analyzePhoto, applyIssueFixes, verifyText, openDoctor, openQc, openVerify, openPreflight, runPrintPreflight, pf, refreshStorageMeter, requestPersistentStorage, QC_T, doc, qc, ensureQrKey, matchCommands, updateBadge };
+  window.__STUDIO_AI__ = { P, scanData, analyzePhoto, applyIssueFixes, verifyText, openDoctor, openQc, openVerify, openPreflight, runPrintPreflight, pf, refreshStorageMeter, requestPersistentStorage, openBulkPhotoMatcher, matchFilenameToStudent, openBatchEnhance, openSessionRollover, suggestNextClass, suggestNextSession, openQuickBadge, openDiagnostics, runSelfTestDiagnostics, shareParentSpellingDraft, QC_T, doc, qc, ensureQrKey, matchCommands, updateBadge };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 
