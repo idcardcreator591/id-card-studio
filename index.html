@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1e3a8a" id="metaThemeColor" />
-  <meta name="app-version" content="2026.12.15-v21.4" />
+  <meta name="app-version" content="2026.12.15-v21.5" />
   <meta name="description" content="ID Card Studio Pro — Offline-First Multi-School CR80 ID Card Maker PWA with 22 Templates, Smart Face-Fit, Duplex A4 PDF & Batch PNG ZIP Export." />
   <title>ID Card Studio Pro</title>
   <link rel="manifest" href="./manifest.json?v=13" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdn.sheetjs.com https://unpkg.com https://cdnjs.cloudflare.com blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://cdn.jsdelivr.net https://cdn.sheetjs.com https://unpkg.com https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com https://tessdata.projectnaptha.com data: blob:; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdn.sheetjs.com https://cdnjs.cloudflare.com blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://cdn.jsdelivr.net https://cdn.sheetjs.com https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com https://tessdata.projectnaptha.com data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=13" />
   <link rel="apple-touch-icon" href="./icon-192.png?v=13" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1875,7 +1875,7 @@
           <div class="brand-title" id="headerAppTitle">ID Card Studio Pro</div>
           <div class="brand-sub">
             <span id="headerSchoolSub">Multi-School Edition</span>
-            <span class="version-pill v8-pill" id="headerVersionPill">v21.4 Studio</span>
+            <span class="version-pill v8-pill" id="headerVersionPill">v21.3 Studio</span>
           </div>
         </div>
       </div>
@@ -2869,7 +2869,7 @@
         <div class="card" style="margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
-              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.15-v21.4</span></div>
+              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.15-v21.5</span></div>
               <div style="font-size:12px;color:var(--text-muted);">Check GitHub Pages / server for newer version without losing offline data.</div>
             </div>
             <button class="btn btn-soft btn-sm" id="btnCheckUpdateLive">Check for Updates</button>
@@ -3480,7 +3480,7 @@
   <script>
     'use strict';
 
-    const APP_VERSION = (document.querySelector('meta[name="app-version"]')?.content || '2026.12.15-v21.4').trim();
+    const APP_VERSION = (document.querySelector('meta[name="app-version"]')?.content || '2026.12.15-v21.5').trim();
     const IDB_NAME = 'MultiSchoolIDCardDB';
     const IDB_VERSION = 1;
     const PHOTO_JPEG_QUALITY = 0.88;
@@ -3598,13 +3598,18 @@
     function safeImgUrl(u) {
       if (typeof u !== 'string') return '';
       const s = u.trim();
-      if (!s || /["'<>\r\n]/.test(s)) return '';
+      if (!s) return '';
       if (SAFE_IMG_RE.test(s)) return s;
       if (s.startsWith('blob:')) return s;
       if (s.startsWith('data:image/svg+xml;base64,PHN2ZyBpZD0iZGVtby1hdmF0YXIi')) {
         try { if (!/<script|on\w+\s*=|javascript:/i.test(atob(s.slice(26)))) return s; } catch (e) {}
       }
       return '';
+    }
+    function safeCssVal(v, fallback = '') {
+      const s = String(v == null ? '' : v).trim();
+      if (!s || /[;"<>`{}]|url\s*\(|expression\s*\(/i.test(s)) return fallback;
+      return /^[#a-zA-Z0-9\s.,()%\-_'+]+$/.test(s) ? s : fallback;
     }
 
     // ==================== PURE-JS ZERO-DEPENDENCY ZIP WRITER (CRC32 + STORE) ====================
@@ -11973,22 +11978,23 @@
       const w = Math.max(8, Number(el.w || 40));
       const h = Math.max(6, Number(el.h || 20));
       if (el.kind === 'photo') {
-        const ph = st ? getPhotoUrl(photoKeyStudent(sch.id, st.id)) : '';
+        const ph = safeImgUrl(st ? getPhotoUrl(photoKeyStudent(sch.id, st.id)) : '');
         return ph
-          ? `<img src="${ph}" alt="" style="width:100%;height:100%;object-fit:cover;object-position:${st.photoPosX ?? 50}% ${st.photoPosY ?? 12}%;transform:scale(${st.photoZoom ?? 1});display:block;pointer-events:none;" />`
+          ? `<img src="${escHtml(ph)}" alt="" style="width:100%;height:100%;object-fit:cover;object-position:${Number(st.photoPosX ?? 50)}% ${Number(st.photoPosY ?? 12)}%;transform:scale(${Number(st.photoZoom ?? 1)});display:block;pointer-events:none;" />`
           : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:800;color:#64748b;">PHOTO</div>`;
       }
       if (el.kind === 'logo') {
-        const lg = getPhotoUrl(photoKeyAsset(sch.id, 'logo'));
+        const lg = safeImgUrl(getPhotoUrl(photoKeyAsset(sch.id, 'logo')));
         return lg
-          ? `<img src="${lg}" alt="Logo" style="width:100%;height:100%;object-fit:contain;display:block;padding:2px;pointer-events:none;" />`
+          ? `<img src="${escHtml(lg)}" alt="Logo" style="width:100%;height:100%;object-fit:contain;display:block;padding:2px;pointer-events:none;" />`
           : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:800;color:#64748b;">LOGO</div>`;
       }
       if (el.kind === 'sign') {
-        const sg = getPhotoUrl(photoKeyAsset(sch.id, 'sign'));
+        const sg = safeImgUrl(getPhotoUrl(photoKeyAsset(sch.id, 'sign')));
+        const signCol = safeCssVal(el.borderCol, '#0f172a');
         return `<div style="width:100%;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;line-height:1;">
-          ${sg ? `<img src="${sg}" alt="Sign" style="max-width:100%;max-height:${Math.max(10, h - 9)}px;object-fit:contain;display:block;pointer-events:none;" />` : ''}
-          <div style="width:100%;text-align:center;font-size:5.8px;font-weight:800;color:${el.borderCol || '#0f172a'};border-top:0.8px solid ${el.borderCol || '#0f172a'};padding-top:1px;">Principal</div>
+          ${sg ? `<img src="${escHtml(sg)}" alt="Sign" style="max-width:100%;max-height:${Math.max(10, h - 9)}px;object-fit:contain;display:block;pointer-events:none;" />` : ''}
+          <div style="width:100%;text-align:center;font-size:5.8px;font-weight:800;color:${signCol};border-top:0.8px solid ${signCol};padding-top:1px;">Principal</div>
         </div>`;
       }
       if (el.kind === 'barcode') {
@@ -12004,29 +12010,34 @@
           ? `<img src="${src}" alt="" style="width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;" />`
           : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:7px;color:#94a3b8;">IMG</div>`;
       }
+      const svgBg = safeCssVal(el.bg, '#08203e');
+      const svgCol = safeCssVal(el.color, '#d4a234');
       if (el.kind === 'wave_top') {
-        return `<svg viewBox="0 0 200 100" preserveAspectRatio="none" style="width:100%;height:100%;display:block;pointer-events:none;"><path d="M0,0 L200,0 L200,78 Q100,104 0,78 Z" fill="${el.bg || '#08203e'}"/><path d="M0,80 Q100,106 200,80" fill="none" stroke="${el.color || '#d4a234'}" stroke-width="3.5"/></svg>`;
+        return `<svg viewBox="0 0 200 100" preserveAspectRatio="none" style="width:100%;height:100%;display:block;pointer-events:none;"><path d="M0,0 L200,0 L200,78 Q100,104 0,78 Z" fill="${svgBg}"/><path d="M0,80 Q100,106 200,80" fill="none" stroke="${svgCol}" stroke-width="3.5"/></svg>`;
       }
       if (el.kind === 'wave_bot') {
-        return `<svg viewBox="0 0 200 100" preserveAspectRatio="none" style="width:100%;height:100%;display:block;pointer-events:none;"><path d="M0,26 Q65,62 135,34 Q175,18 200,28 L200,100 L0,100 Z" fill="${el.bg || '#08203e'}"/><path d="M0,22 Q65,58 135,30 Q175,14 200,24" fill="none" stroke="${el.color || '#d4a234'}" stroke-width="4"/></svg>`;
+        return `<svg viewBox="0 0 200 100" preserveAspectRatio="none" style="width:100%;height:100%;display:block;pointer-events:none;"><path d="M0,26 Q65,62 135,34 Q175,18 200,28 L200,100 L0,100 Z" fill="${svgBg}"/><path d="M0,22 Q65,58 135,30 Q175,14 200,24" fill="none" stroke="${svgCol}" stroke-width="4"/></svg>`;
       }
       if (el.kind === 'curve_left') {
-        return `<svg viewBox="0 0 100 200" preserveAspectRatio="none" style="width:100%;height:100%;display:block;pointer-events:none;"><path d="M0,0 C82,28 96,68 96,100 C96,132 82,172 0,200 Z" fill="${el.bg || '#08203e'}"/><path d="M0,0 C84,28 98,68 98,100 C98,132 84,172 0,200" fill="none" stroke="${el.color || '#d4a234'}" stroke-width="4.5"/></svg>`;
+        return `<svg viewBox="0 0 100 200" preserveAspectRatio="none" style="width:100%;height:100%;display:block;pointer-events:none;"><path d="M0,0 C82,28 96,68 96,100 C96,132 82,172 0,200 Z" fill="${svgBg}"/><path d="M0,0 C84,28 98,68 98,100 C98,132 84,172 0,200" fill="none" stroke="${svgCol}" stroke-width="4.5"/></svg>`;
       }
       if (el.kind === 'rect' || el.kind === 'circle' || el.kind === 'line') {
         return '';
       }
       // Text / Live Data Text
       const resolved = _cdResolvePlaceholders(el.text || '', sch, st);
-      return `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:${el.align === 'center' ? 'center' : (el.align === 'right' ? 'flex-end' : 'flex-start')};text-align:${el.align || 'left'};font-family:${el.font || "'Inter', sans-serif"};font-size:${Number(el.fontSize || 9)}px;font-weight:${el.bold ? '800' : '500'};font-style:${el.italic ? 'italic' : 'normal'};text-transform:${el.upper ? 'uppercase' : 'none'};letter-spacing:${Number(el.ls || 0)}px;color:${el.color || '#0f172a'};line-height:1.15;word-break:break-word;padding:1px 2px;overflow:hidden;">${escHtml(resolved)}</div>`;
+      const safeAlign = (el.align === 'center' || el.align === 'right') ? el.align : 'left';
+      const safeFont = safeCssVal(el.font, "'Inter', sans-serif");
+      const safeTxtCol = safeCssVal(el.color, '#0f172a');
+      return `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:${safeAlign === 'center' ? 'center' : (safeAlign === 'right' ? 'flex-end' : 'flex-start')};text-align:${safeAlign};font-family:${safeFont};font-size:${Number(el.fontSize || 9)}px;font-weight:${el.bold ? '800' : '500'};font-style:${el.italic ? 'italic' : 'normal'};text-transform:${el.upper ? 'uppercase' : 'none'};letter-spacing:${Number(el.ls || 0)}px;color:${safeTxtCol};line-height:1.15;word-break:break-word;padding:1px 2px;overflow:hidden;">${escHtml(resolved)}</div>`;
     }
 
     function _cdElWrapperStyle(el) {
       const isSvgShape = el.kind === 'wave_top' || el.kind === 'wave_bot' || el.kind === 'curve_left';
-      const bgStyle = isSvgShape ? 'transparent' : (el.bg || 'transparent');
+      const bgStyle = isSvgShape ? 'transparent' : safeCssVal(el.bg, 'transparent');
       const radius = el.kind === 'circle' ? '50%' : `${Number(el.radius || 0)}px`;
       const bw = Number(el.borderW || 0);
-      const border = (!isSvgShape && bw > 0) ? `${bw}px solid ${el.borderCol || '#0f172a'}` : 'none';
+      const border = (!isSvgShape && bw > 0) ? `${bw}px solid ${safeCssVal(el.borderCol, '#0f172a')}` : 'none';
       const rot = Number(el.rot || 0);
       const op = Math.max(0.05, Math.min(1, Number(el.op ?? 100) / 100));
       return `position:absolute;left:${Number(el.x || 0)}px;top:${Number(el.y || 0)}px;width:${Number(el.w || 40)}px;height:${Number(el.h || 20)}px;background:${bgStyle};border-radius:${radius};border:${border};transform:rotate(${rot}deg);opacity:${op};overflow:hidden;box-sizing:border-box;`;
@@ -12040,7 +12051,7 @@
       const elsHtml = (page.elements || []).filter((e) => !e.hidden).map((el) =>
         `<div style="${_cdElWrapperStyle(el)}">${_cdRenderSingleElInner(el, sch, st)}</div>`
       ).join('');
-      return `<div class="cr80-card ${isPort ? 'cr80-portrait' : 'cr80-landscape'}" data-side="${side}" data-st-id="${escHtml(st.id)}" style="position:relative;overflow:hidden;background:${page.bg || '#ffffff'};border:1.2px solid #cbd5e1;">
+      return `<div class="cr80-card ${isPort ? 'cr80-portrait' : 'cr80-landscape'}" data-side="${side === 'back' ? 'back' : 'front'}" data-st-id="${escHtml(st.id)}" style="position:relative;overflow:hidden;background:${safeCssVal(page.bg, '#ffffff')};border:1.2px solid #cbd5e1;">
         ${bgImgUrl ? `<img src="${bgImgUrl}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;" />` : ''}
         ${elsHtml}
       </div>`;
@@ -13479,7 +13490,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SIPure;
     $('siQcFilters').innerHTML = [['bad', 'Retake (' + nBad + ')'], ['check', 'Check (' + nChk + ')'], ['all', 'All (' + R.length + ')']].map(([k, l]) => `<button type="button" class="si-f ${qc.filter === k ? 'on' : ''}" data-f="${k}">${l}</button>`).join('');
     $('siQcFilters').querySelectorAll('.si-f').forEach((b) => { b.onclick = () => { qc.filter = b.dataset.f; renderQcList(missing, total, false); }; });
     const view = R.filter((r) => qc.filter === 'all' ? true : qc.filter === 'bad' ? r.score < 65 : (r.score >= 65 && r.score < 85)).slice(0, 80);
-    box.innerHTML = view.length ? view.map((r) => `<div class="si-qrow"><img src="${esc(r.url)}" alt="" loading="lazy" /><div class="si-qmid"><b>${esc(r.st.name || '-')}</b><span>${esc(r.cls)}${r.st.roll ? ' · Roll ' + esc(r.st.roll) : ''}</span>
+    box.innerHTML = view.length ? view.map((r) => `<div class="si-qrow"><img src="${esc(safeImgUrl(r.url))}" alt="" loading="lazy" /><div class="si-qmid"><b>${esc(r.st.name || '-')}</b><span>${esc(r.cls)}${r.st.roll ? ' · Roll ' + esc(r.st.roll) : ''}</span>
         <div>${r.issues.length ? r.issues.map((i) => `<em class="si-tag ${i.sev}">${esc(i.text)}</em>`).join('') : '<em class="si-tag ok">Looks good</em>'}</div></div>
         <div class="si-qr"><i class="si-pill ${r.score < 65 ? 'bad' : r.score < 85 ? 'mid' : 'ok'}">${r.score}</i>
         <button class="btn btn-xs" onclick="__siQcFit('${esc(r.cls).replace(/'/g, '&#39;')}','${esc(r.st.id)}')">Auto-Fit</button>
@@ -13961,7 +13972,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SIPure;
     lEl.innerHTML = shown.slice(0, 120).map((item) => {
       const st = item.st;
       const thumb = item.photoUrl
-        ? `<img class="si-pf-thumb" src="${esc(typeof safeImgUrl === 'function' ? safeImgUrl(item.photoUrl) : item.photoUrl)}" alt="" />`
+        ? `<img class="si-pf-thumb" src="${item.photoUrl}" alt="" />`
         : `<div class="si-pf-thumb">👤</div>`;
       const tags = item.issues.length
         ? item.issues.map((i) => `<span class="si-pf-tag ${i.sev}">${esc(i.msg)}</span>`).join('')
@@ -14079,7 +14090,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SIPure;
       navigator.clipboard.writeText(text).then(() => toast('Preflight WhatsApp list copied!', 'success')).catch(() => {});
     }
     const url = 'https://wa.me/?text=' + encodeURIComponent(text);
-    window.open(url, '_blank', 'noopener');
+    window.open(url, '_blank', 'noopener,noreferrer');
   }
 
   function installPreflightExportHook() {
@@ -14315,7 +14326,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SIPure;
       const cleanPhone = String(st.mobile || '').replace(/\D/g, '');
       const waPhone = cleanPhone.length === 10 ? '91' + cleanPhone : cleanPhone;
       const waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`;
-      window.open(waUrl, '_blank', 'noopener');
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
       toast('Draft PNG downloaded! Attach it in the WhatsApp chat.', 'success');
     } catch (e) {
       toast('Draft generation failed: ' + (e && e.message), 'error');
