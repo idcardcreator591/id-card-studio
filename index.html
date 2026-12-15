@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1e3a8a" id="metaThemeColor" />
-  <meta name="app-version" content="2026.12.15-v21.6" />
+  <meta name="app-version" content="2026.12.15-v21.10" />
   <meta name="description" content="ID Card Studio Pro — Offline-First Multi-School CR80 ID Card Maker PWA with 22 Templates, Smart Face-Fit, Duplex A4 PDF & Batch PNG ZIP Export." />
   <title>ID Card Studio Pro</title>
   <link rel="manifest" href="./manifest.json?v=13" />
@@ -1875,7 +1875,7 @@
           <div class="brand-title" id="headerAppTitle">ID Card Studio Pro</div>
           <div class="brand-sub">
             <span id="headerSchoolSub">Multi-School Edition</span>
-            <span class="version-pill v8-pill" id="headerVersionPill">v21.3 Studio</span>
+            <span class="version-pill v8-pill" id="headerVersionPill">v21.10 Studio</span>
           </div>
         </div>
       </div>
@@ -2897,7 +2897,7 @@
         <div class="card" style="margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
-              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.15-v21.6</span></div>
+              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.15-v21.10</span></div>
               <div style="font-size:12px;color:var(--text-muted);">Check GitHub Pages / server for newer version without losing offline data.</div>
             </div>
             <button class="btn btn-soft btn-sm" id="btnCheckUpdateLive">Check for Updates</button>
@@ -3508,7 +3508,7 @@
   <script>
     'use strict';
 
-    const APP_VERSION = (document.querySelector('meta[name="app-version"]')?.content || '2026.12.15-v21.6').trim();
+    const APP_VERSION = (document.querySelector('meta[name="app-version"]')?.content || '2026.12.15-v21.10').trim();
     const IDB_NAME = 'MultiSchoolIDCardDB';
     const IDB_VERSION = 1;
     const PHOTO_JPEG_QUALITY = 0.88;
@@ -4802,7 +4802,7 @@
       }
 
       tbody.innerHTML = filtered.map((st) => {
-        const phUrl = getPhotoUrl(photoKeyStudent(sch.id, st.id));
+        const phUrl = safeImgUrl(getPhotoUrl(photoKeyStudent(sch.id, st.id)));
         const hasPh = !!phUrl;
         const inc = isStudentIncomplete(st);
         const stIssues = getStudentIssues(st, sch.id, dupMaps);
@@ -4813,7 +4813,7 @@
         return `<tr class="${hi}" data-st-id="${escHtml(st.id)}">
           <td>
             <div class="st-thumb" data-act="edit-st" data-st-id="${escHtml(st.id)}" title="Click to edit photo">
-              ${hasPh ? `<img src="${phUrl}" alt="" style="object-position:${st.photoPosX ?? 50}% ${st.photoPosY ?? 12}%;" />` : `<span class="no-ph">ADD</span>`}
+              ${hasPh ? `<img src="${escHtml(phUrl)}" alt="" style="object-position:${Number(st.photoPosX ?? 50)}% ${Number(st.photoPosY ?? 12)}%;" />` : `<span class="no-ph">ADD</span>`}
             </div>
           </td>
           <td><strong>${escHtml(st.roll || '-')}</strong></td>
@@ -4924,26 +4924,26 @@
       if ((cfg.template === 'CUSTOM' || cfg.template === 'CUSTOM_L') && typeof renderCustomStudioCardHtml === 'function') {
         return renderCustomStudioCardHtml(sch, st, cfg, 'front');
       }
-      const pri = cfg.primaryColor || '#1e3a8a';
-      const acc = cfg.accentColor || '#0ea5e9';
+      const pri = safeCssVal(cfg.primaryColor, '#1e3a8a');
+      const acc = safeCssVal(cfg.accentColor, '#0ea5e9');
       const tpl = cfg.template || 'P1';
       const isPort = cfg.orientation === 'portrait';
-      const logoUrl = getPhotoUrl(photoKeyAsset(sch.id, 'logo'));
-      const signUrl = getPhotoUrl(photoKeyAsset(sch.id, 'sign'));
-      const wmUrl = getPhotoUrl(photoKeyAsset(sch.id, 'watermark')) || logoUrl;
+      const logoUrl = safeImgUrl(getPhotoUrl(photoKeyAsset(sch.id, 'logo')));
+      const signUrl = safeImgUrl(getPhotoUrl(photoKeyAsset(sch.id, 'sign')));
+      const wmUrl = safeImgUrl(getPhotoUrl(photoKeyAsset(sch.id, 'watermark'))) || logoUrl;
       const logoSz = Number(cfg.logoSize || 32);
       const nameScale = Number(cfg.schoolNameScale || 100) / 100;
       const baseSchoolFont = isPort ? 10.5 : 12;
       const schoolFontPx = (baseSchoolFont * nameScale).toFixed(1);
 
-      const frontBgUrl = getPhotoUrl(photoKeyAsset(sch.id, 'frontBg'));
-      const frontBgHtml = frontBgUrl ? `<img src="${frontBgUrl}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none;" />` : '';
+      const frontBgUrl = safeImgUrl(getPhotoUrl(photoKeyAsset(sch.id, 'frontBg')));
+      const frontBgHtml = frontBgUrl ? `<img src="${escHtml(frontBgUrl)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none;" />` : '';
       const staffMode = isStaffCardMode(cfg);
       const idBadgeTitle = staffMode ? 'STAFF ID' : 'STUDENT ID';
       const defaultPersonName = staffMode ? 'STAFF NAME' : 'STUDENT NAME';
 
-      const wmHtml = (cfg.showWatermark && wmUrl && !frontBgUrl) ? `<div class="card-wm"><img src="${wmUrl}" alt="" /></div>` : '';
-      const logoHtml = logoUrl ? `<img src="${logoUrl}" alt="Logo" style="width:${logoSz}px;height:${logoSz}px;object-fit:contain;border-radius:4px;background:rgba(255,255,255,0.9);padding:1.5px;flex-shrink:0;" />` : '';
+      const wmHtml = (cfg.showWatermark && wmUrl && !frontBgUrl) ? `<div class="card-wm"><img src="${escHtml(wmUrl)}" alt="" /></div>` : '';
+      const logoHtml = logoUrl ? `<img src="${escHtml(logoUrl)}" alt="Logo" style="width:${logoSz}px;height:${logoSz}px;object-fit:contain;border-radius:4px;background:rgba(255,255,255,0.9);padding:1.5px;flex-shrink:0;" />` : '';
 
       const rows = [];
       if (staffMode) {
@@ -5465,18 +5465,18 @@
       if ((cfg.template === 'CUSTOM' || cfg.template === 'CUSTOM_L') && typeof renderCustomStudioCardHtml === 'function') {
         return renderCustomStudioCardHtml(sch, st, cfg, 'back');
       }
-      const pri = cfg.primaryColor || '#1e3a8a';
+      const pri = safeCssVal(cfg.primaryColor, '#1e3a8a');
       const isPort = cfg.orientation === 'portrait';
       const qrSvg = cfg.showQr ? __QR.toSvg(buildStudentQrText(sch, st), isPort ? (cfg.showBarcode ? 60 : 78) : 64) : '';
       const barcodeHtml = cfg.showBarcode ? __BARCODE128.toSvg(buildStudentBarcodeText(st), isPort ? 148 : 136, 22) : '';
       const rulesLines = String(sch.rules || '1. Carry this ID card daily.\n2. If found, return to school office.').split('\n').filter(Boolean);
 
-      const backBgUrl = getPhotoUrl(photoKeyAsset(sch.id, 'backBg'));
-      const backBgHtml = backBgUrl ? `<img src="${backBgUrl}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none;" />` : '';
+      const backBgUrl = safeImgUrl(getPhotoUrl(photoKeyAsset(sch.id, 'backBg')));
+      const backBgHtml = backBgUrl ? `<img src="${escHtml(backBgUrl)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none;" />` : '';
       const tpl = cfg.template || 'P1';
       const gold = '#d4a234';
-      const logoUrl = getPhotoUrl(photoKeyAsset(sch.id, 'logo'));
-      const signUrl = getPhotoUrl(photoKeyAsset(sch.id, 'sign'));
+      const logoUrl = safeImgUrl(getPhotoUrl(photoKeyAsset(sch.id, 'logo')));
+      const signUrl = safeImgUrl(getPhotoUrl(photoKeyAsset(sch.id, 'sign')));
       const staffMode = isStaffCardMode(cfg);
 
       // ==================== LUXURY BACK SIDES FOR P11 / P12 / P13 (Exact Reference Designs) ====================
@@ -5499,6 +5499,7 @@
 
         // P11 Back (Exact 1001017039 Back)
         if (tpl === 'P11') {
+          ++_svgGradSeq;
           const navy11 = '#08203e';
           const qrBox11 = qrSvg ? `<div style="text-align:center;flex-shrink:0;"><div style="display:inline-block;padding:3px;background:#fff;border:1.6px solid ${gold};border-radius:5px;">${qrSvg}</div><div style="font-size:5.8px;font-weight:800;color:${navy11};margin-top:2px;">Scan for School Portal</div></div>` : '';
           return `<div class="cr80-card cr80-portrait" data-side="back" data-st-id="${escHtml(st.id)}" style="border:1.2px solid ${navy11};display:flex;flex-direction:column;justify-content:space-between;background:#f8fafc;position:relative;overflow:hidden;">
@@ -5624,7 +5625,8 @@
         // P13 Back (Exact 1001017009 Back)
         const navy13 = '#0a366b';
         const qrBox13 = qrSvg ? `<div style="text-align:center;flex-shrink:0;"><div style="display:inline-block;padding:3px;background:#fff;border:1.2px solid #cbd5e1;border-radius:4px;">${qrSvg}</div><div style="font-size:6px;font-weight:800;color:${navy13};margin-top:2px;">Scan for School Portal</div></div>` : '';
-        return `<div class="cr80-card cr80-portrait" data-side="back" data-st-id="${escHtml(st.id)}" style="border:1.2px solid #cbd5e1;display:flex;flex-direction:column;justify-content:space-between;background:#fbfcfe;position:relative;overflow:hidden;">
+        ++_svgGradSeq;
+          return `<div class="cr80-card cr80-portrait" data-side="back" data-st-id="${escHtml(st.id)}" style="border:1.2px solid #cbd5e1;display:flex;flex-direction:column;justify-content:space-between;background:#fbfcfe;position:relative;overflow:hidden;">
           ${backBgHtml}
           ${!backBgUrl ? `<svg viewBox="0 0 216 342" width="216" height="342" style="position:absolute;inset:0;z-index:0;pointer-events:none;">
             <defs>
@@ -5938,8 +5940,9 @@
 
     function updateStFormPhotoPreview() {
       const box = document.getElementById('stFormPhotoBox');
-      box.innerHTML = _tempStPhotoDataUrl
-        ? `<img src="${_tempStPhotoDataUrl}" alt="" style="width:100%;height:100%;object-fit:cover;" />`
+      const safePrev = safeImgUrl(_tempStPhotoDataUrl);
+      box.innerHTML = safePrev
+        ? `<img src="${escHtml(safePrev)}" alt="" style="width:100%;height:100%;object-fit:cover;" />`
         : `<span style="font-size:11px;color:#94a3b8;font-weight:700;">No Photo</span>`;
     }
 
@@ -5948,6 +5951,18 @@
       if (!sch) return;
       const name = normUpper(document.getElementById('stName').value);
       if (!name) { showToast(isStaffCardMode(getIdSettings()) ? 'Teacher / Staff Name is required.' : 'Student Name is required.', 'warn'); return; }
+      const rawMob = String(document.getElementById('stMobile').value || '').replace(/[^\d+]/g, '');
+      const mobDigits = rawMob.replace(/\D/g, '');
+      if (mobDigits && mobDigits.length !== 10 && !(mobDigits.length === 12 && mobDigits.startsWith('91'))) {
+        showToast('Mobile number must be blank or a valid 10-digit number.', 'warn');
+        return;
+      }
+      const rawEmerg = String(document.getElementById('stEmergency').value || '').replace(/[^\d+]/g, '');
+      const emergDigits = rawEmerg.replace(/\D/g, '');
+      if (emergDigits && emergDigits.length !== 10 && !(emergDigits.length === 12 && emergDigits.startsWith('91'))) {
+        showToast('Emergency number must be blank or a valid 10-digit number.', 'warn');
+        return;
+      }
       const existingId = document.getElementById('stFormId').value;
       pushUndo(existingId ? 'Edit Student' : 'Add Student');
 
@@ -6621,20 +6636,31 @@
     }
 
     // NEW FEATURE: 1-Click Batch ZIP Export of Individual HD PNGs (Pure-JS Zero Dependency)
+    let _exportInFlight = false;
     async function exportBatchPngZip() {
+      if (_exportInFlight) { showToast('An export is already in progress — please wait.', 'info'); return; }
       const sch = getActiveSchool();
       const targets = getTargetStudentsForExport();
       if (!sch || !targets.length) { showToast('No students to export.', 'warn'); return; }
       const cfg = getIdSettings();
       const prog = document.getElementById('exportProgressText');
+      const btnZip = document.getElementById('btnExportBatchZip');
+      const btnPdf = document.getElementById('btnExportA4Pdf');
+      _exportInFlight = true;
+      if (btnZip) btnZip.disabled = true;
+      if (btnPdf) btnPdf.disabled = true;
       prog.style.display = 'block';
       try {
         const files = [];
+        const usedNames = new Map();
         const clsSafe = app.activeClass.replace(/[^a-z0-9]+/gi, '_');
         for (let i = 0; i < targets.length; i++) {
           const st = targets[i];
           prog.textContent = `Rendering PNG ${i + 1} / ${targets.length}: ${st.name}...`;
-          const baseName = `${clsSafe}_${String(st.roll || i + 1).replace(/[^a-z0-9]+/gi, '')}_${String(st.name || 'Student').replace(/[^a-z0-9]+/gi, '_')}`;
+          const rawBase = `${clsSafe}_${String(st.roll || i + 1).replace(/[^a-z0-9]+/gi, '')}_${String(st.name || 'Student').replace(/[^a-z0-9]+/gi, '_')}`;
+          const seen = (usedNames.get(rawBase) || 0) + 1;
+          usedNames.set(rawBase, seen);
+          const baseName = seen > 1 ? `${rawBase}_${seen}` : rawBase;
           if (cfg.side === 'front' || cfg.side === 'both') {
             const cv = await renderHiddenCardToCanvas(renderFrontCardHtml(sch, st, cfg), 4);
             files.push({ name: `${baseName}_Front.png`, data: dataUrlToUint8Array(cv.toDataURL('image/png')) });
@@ -6651,6 +6677,9 @@
       } catch (e) {
         showToast('Batch ZIP export failed: ' + e.message, 'error');
       } finally {
+        _exportInFlight = false;
+        if (btnZip) btnZip.disabled = false;
+        if (btnPdf) btnPdf.disabled = false;
         prog.style.display = 'none';
       }
     }
@@ -7308,11 +7337,17 @@
 
     // A4 Duplex Print PDF — 100% True Native Vector Text, Shapes & QR (1000%+ zoom crisp!)
     async function exportA4DuplexPdf() {
+      if (_exportInFlight) { showToast('An export is already in progress — please wait.', 'info'); return; }
       const sch = getActiveSchool();
       const targets = getTargetStudentsForExport();
       if (!sch || !targets.length) { showToast('No students to export.', 'warn'); return; }
       const cfg = getIdSettings();
       const prog = document.getElementById('exportProgressText');
+      const btnZip = document.getElementById('btnExportBatchZip');
+      const btnPdf = document.getElementById('btnExportA4Pdf');
+      _exportInFlight = true;
+      if (btnZip) btnZip.disabled = true;
+      if (btnPdf) btnPdf.disabled = true;
       prog.style.display = 'block';
       try {
         await ensureJsPDF();
@@ -7381,6 +7416,9 @@
       } catch (e) {
         showToast('PDF export failed: ' + e.message, 'error');
       } finally {
+        _exportInFlight = false;
+        if (btnZip) btnZip.disabled = false;
+        if (btnPdf) btnPdf.disabled = false;
         prog.style.display = 'none';
       }
     }
@@ -9016,13 +9054,19 @@
       pushUndo('Edit ID Card Design', 900);
       sch.idSettings = Object.assign(getIdSettings(), patch);
       if (patch.orientation) {
-        const prefix = patch.orientation === 'portrait' ? 'P' : 'L';
-        if (!String(sch.idSettings.template || '').startsWith(prefix)) sch.idSettings.template = prefix + '1';
+        const curTpl = String(sch.idSettings.template || '');
+        if (curTpl === 'CUSTOM' || curTpl === 'CUSTOM_L') {
+          sch.idSettings.template = patch.orientation === 'portrait' ? 'CUSTOM' : 'CUSTOM_L';
+        } else {
+          const prefix = patch.orientation === 'portrait' ? 'P' : 'L';
+          if (!curTpl.startsWith(prefix)) sch.idSettings.template = prefix + '1';
+        }
       }
       await persistSchoolProfile(sch);
       applyActiveSchoolTheme();
       renderIdCardsSidebar();
       renderIdCardsGrid();
+      if (app.activeTab === 'print' && typeof renderPrintA4Preview === 'function') renderPrintA4Preview();
     }
 
     function setTemplate(tplId) { updateIdSetting({ template: tplId }); }
@@ -9349,9 +9393,11 @@
         renderStudentsTab();
       });
     });
+    let _stSearchTimer = null;
     document.getElementById('studentSearchInput').addEventListener('input', (e) => {
       app.searchQuery = e.target.value;
-      renderStudentsTab();
+      clearTimeout(_stSearchTimer);
+      _stSearchTimer = setTimeout(renderStudentsTab, 160);
     });
     document.getElementById('btnAddStudent').addEventListener('click', async () => {
       if (/staff|teacher|faculty/i.test(String(app.activeClass || ''))) {
@@ -9438,10 +9484,23 @@
     document.getElementById('btnSideFront').addEventListener('click', () => updateIdSetting({ side: 'front' }));
     document.getElementById('btnSideBack').addEventListener('click', () => updateIdSetting({ side: 'back' }));
     document.getElementById('btnSideBoth').addEventListener('click', () => updateIdSetting({ side: 'both' }));
-    document.getElementById('rangeLogoSize').addEventListener('input', (e) => updateIdSetting({ logoSize: Number(e.target.value) }));
-    document.getElementById('rangeSchoolScale').addEventListener('input', (e) => updateIdSetting({ schoolNameScale: Number(e.target.value) }));
-    document.getElementById('idPrimaryColor').addEventListener('input', (e) => updateIdSetting({ primaryColor: e.target.value }));
-    document.getElementById('idAccentColor').addEventListener('input', (e) => updateIdSetting({ accentColor: e.target.value }));
+    let _idDesignInputTimer = null;
+    const _debouncedIdSetting = (patch) => {
+      clearTimeout(_idDesignInputTimer);
+      _idDesignInputTimer = setTimeout(() => updateIdSetting(patch), 150);
+    };
+    document.getElementById('rangeLogoSize').addEventListener('input', (e) => {
+      const v = Number(e.target.value);
+      const lbl = document.getElementById('valLogoSize'); if (lbl) lbl.textContent = v + 'px';
+      _debouncedIdSetting({ logoSize: v });
+    });
+    document.getElementById('rangeSchoolScale').addEventListener('input', (e) => {
+      const v = Number(e.target.value);
+      const lbl = document.getElementById('valSchoolScale'); if (lbl) lbl.textContent = v + '%';
+      _debouncedIdSetting({ schoolNameScale: v });
+    });
+    document.getElementById('idPrimaryColor').addEventListener('input', (e) => _debouncedIdSetting({ primaryColor: e.target.value }));
+    document.getElementById('idAccentColor').addEventListener('input', (e) => _debouncedIdSetting({ accentColor: e.target.value }));
     document.getElementById('backOffsetX').addEventListener('change', (e) => updateIdSetting({ backOffsetX: Number(e.target.value || 0) }));
     document.getElementById('backOffsetY').addEventListener('change', (e) => updateIdSetting({ backOffsetY: Number(e.target.value || 0) }));
     document.getElementById('chkCropMarks').addEventListener('change', (e) => updateIdSetting({ cropMarks: e.target.checked }));
@@ -9724,14 +9783,18 @@
         if (targetCls === app.activeClass) { showToast('Target class must be different from active class.', 'warn'); return; }
       }
       pushUndo(action === 'move' ? `Promote to ${targetCls}` : 'Mark Passed Out');
+      const sch = getActiveSchool();
       const srcList = app.studentsByClass[app.activeClass] || [];
       const moving = srcList.filter((s) => ids.has(s.id));
       app.studentsByClass[app.activeClass] = srcList.filter((s) => !ids.has(s.id));
+      moving.forEach((s) => app.selectedStudentIds.delete(s.id));
       if (action === 'move') {
         if (!app.studentsByClass[targetCls]) app.studentsByClass[targetCls] = [];
         const _tsP = serverNow(); moving.forEach((s) => { s.updatedAt = _tsP; });
         app.studentsByClass[targetCls].push(...moving);
         app.activeClass = targetCls;
+      } else if (sch) {
+        for (const s of moving) await _recordDeletedStudent(sch.id, s.id);
       }
       await persistActiveSchoolData({ allClasses: true });
       renderAll();
@@ -11482,7 +11545,7 @@
     function computeStudentPrintHash(st) {
       const sch = getActiveSchool();
       const ph = sch ? getPhotoUrl(photoKeyStudent(sch.id, st.id)) : '';
-      const raw = [st.name, st.father, st.mother, st.roll, st.sr, st.dob, st.blood, st.mobile, st.address, st.nic, st.gender, ph ? ph.length : 0].map((v) => String(v || '').trim()).join('|');
+      const raw = [st.name, st.father, st.mother, st.roll, st.sr, st.dob, st.blood, st.mobile, st.emergency, st.qualification, st.address, st.nic, st.gender, ph ? ph.length : 0].map((v) => String(v || '').trim()).join('|');
       let h = 2166136261;
       for (let i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 16777619); }
       return (h >>> 0).toString(16);
@@ -12270,7 +12333,7 @@
 
       const bgImgUrl = safeImgUrl(page.bgImg || '');
       let out = `<div class="cd-guide-v" id="cdGuideV"></div><div class="cd-guide-h" id="cdGuideH"></div>`;
-      if (bgImgUrl) out += `<img src="${bgImgUrl}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;" />`;
+      if (bgImgUrl) out += `<img src="${escHtml(bgImgUrl)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;" />`;
 
       const ws = document.getElementById('cdWorkspace');
       if (ws) ws.classList.toggle('cd-view-only', !_cdState.editEnabled);
@@ -12402,7 +12465,12 @@
       const sch = getActiveSchool();
       if (!sch) return;
       const cfg = getIdSettings();
-      if (!_cdState.doc) {
+      if (!_cdState.doc || _cdState.schoolId !== sch.id) {
+        _cdState.schoolId = sch.id;
+        _cdState.selectedId = null;
+        _cdState.previewStId = '';
+        _cdState.undoStack = [];
+        _cdState.redoStack = [];
         _cdState.doc = cfg.customDesign
           ? JSON.parse(JSON.stringify(cfg.customDesign))
           : _cdDefaultStarter('royal', cfg.orientation || 'portrait');
@@ -12774,12 +12842,12 @@
           return;
         }
         const row = e.target.closest('[data-cd-layer]');
-        if (row) { _cdState.selectedId = row.dataset.cdLayer; _cdRenderCanvas(); }
+        if (row && _cdState.editEnabled) { _cdState.selectedId = row.dataset.cdLayer; _cdRenderCanvas(); }
       });
 
       // Keyboard Arrow Nudge & Delete when Studio tab is active
       window.addEventListener('keydown', (e) => {
-        if (app.activeTab !== 'studio' || !_cdState.selectedId) return;
+        if (app.activeTab !== 'studio' || !_cdState.editEnabled || !_cdState.selectedId) return;
         const tag = (e.target && e.target.tagName || '').toLowerCase();
         if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
         const step = e.shiftKey ? 5 : 1;
