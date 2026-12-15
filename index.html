@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1e3a8a" id="metaThemeColor" />
-  <meta name="app-version" content="2026.12.15-v21.3" />
+  <meta name="app-version" content="2026.12.15-v21.4" />
   <meta name="description" content="ID Card Studio Pro — Offline-First Multi-School CR80 ID Card Maker PWA with 22 Templates, Smart Face-Fit, Duplex A4 PDF & Batch PNG ZIP Export." />
   <title>ID Card Studio Pro</title>
   <link rel="manifest" href="./manifest.json?v=13" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdn.sheetjs.com https://unpkg.com https://cdnjs.cloudflare.com blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://cdn.jsdelivr.net https://cdn.sheetjs.com https://unpkg.com https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com https://tessdata.projectnaptha.com data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdn.sheetjs.com https://unpkg.com https://cdnjs.cloudflare.com blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://cdn.jsdelivr.net https://cdn.sheetjs.com https://unpkg.com https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com https://tessdata.projectnaptha.com data: blob:; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=13" />
   <link rel="apple-touch-icon" href="./icon-192.png?v=13" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1875,7 +1875,7 @@
           <div class="brand-title" id="headerAppTitle">ID Card Studio Pro</div>
           <div class="brand-sub">
             <span id="headerSchoolSub">Multi-School Edition</span>
-            <span class="version-pill v8-pill" id="headerVersionPill">v21.3 Studio</span>
+            <span class="version-pill v8-pill" id="headerVersionPill">v21.4 Studio</span>
           </div>
         </div>
       </div>
@@ -2869,7 +2869,7 @@
         <div class="card" style="margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
-              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.15-v21.3</span></div>
+              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.15-v21.4</span></div>
               <div style="font-size:12px;color:var(--text-muted);">Check GitHub Pages / server for newer version without losing offline data.</div>
             </div>
             <button class="btn btn-soft btn-sm" id="btnCheckUpdateLive">Check for Updates</button>
@@ -3480,7 +3480,7 @@
   <script>
     'use strict';
 
-    const APP_VERSION = (document.querySelector('meta[name="app-version"]')?.content || '2026.12.15-v21.3').trim();
+    const APP_VERSION = (document.querySelector('meta[name="app-version"]')?.content || '2026.12.15-v21.4').trim();
     const IDB_NAME = 'MultiSchoolIDCardDB';
     const IDB_VERSION = 1;
     const PHOTO_JPEG_QUALITY = 0.88;
@@ -3564,8 +3564,8 @@
     const ensureXLSX = () => typeof window.XLSX !== 'undefined'
       ? Promise.resolve()
       : loadScript('https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js', 'sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT')
-          .catch(() => loadScript('https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js'));
-    const ensureHtml2Canvas = () => typeof window.html2canvas !== 'undefined' ? Promise.resolve() : loadScript('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js');
+          .catch(() => loadScript('https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js', 'sha384-OUW9euuUyxyHcAhTqbhI+Iyb8LMssXt/cpz0yXhs9UWG2/R/uaWdakx/4cfww7Vb'));
+    const ensureHtml2Canvas = () => typeof window.html2canvas !== 'undefined' ? Promise.resolve() : loadScript('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js', 'sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H');
     const ensureJsPDF = () => typeof window.jspdf !== 'undefined'
       ? Promise.resolve()
       : loadScript('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js', 'sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk');
@@ -3598,7 +3598,7 @@
     function safeImgUrl(u) {
       if (typeof u !== 'string') return '';
       const s = u.trim();
-      if (!s) return '';
+      if (!s || /["'<>\r\n]/.test(s)) return '';
       if (SAFE_IMG_RE.test(s)) return s;
       if (s.startsWith('blob:')) return s;
       if (s.startsWith('data:image/svg+xml;base64,PHN2ZyBpZD0iZGVtby1hdmF0YXIi')) {
@@ -13961,7 +13961,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SIPure;
     lEl.innerHTML = shown.slice(0, 120).map((item) => {
       const st = item.st;
       const thumb = item.photoUrl
-        ? `<img class="si-pf-thumb" src="${item.photoUrl}" alt="" />`
+        ? `<img class="si-pf-thumb" src="${esc(typeof safeImgUrl === 'function' ? safeImgUrl(item.photoUrl) : item.photoUrl)}" alt="" />`
         : `<div class="si-pf-thumb">👤</div>`;
       const tags = item.issues.length
         ? item.issues.map((i) => `<span class="si-pf-tag ${i.sev}">${esc(i.msg)}</span>`).join('')
