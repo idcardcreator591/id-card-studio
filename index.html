@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1e3a8a" id="metaThemeColor" />
-  <meta name="app-version" content="2026.12.15-v21.5" />
+  <meta name="app-version" content="2026.12.15-v21.6" />
   <meta name="description" content="ID Card Studio Pro — Offline-First Multi-School CR80 ID Card Maker PWA with 22 Templates, Smart Face-Fit, Duplex A4 PDF & Batch PNG ZIP Export." />
   <title>ID Card Studio Pro</title>
   <link rel="manifest" href="./manifest.json?v=13" />
@@ -2834,6 +2834,34 @@
         <div id="fbSyncStatus" style="font-size:12px;color:var(--text-muted);background:var(--surface-2);padding:10px;border-radius:8px;border:1px solid var(--border);margin-bottom:12px;">
           Ready. 10+ Phone Per-Class Sharded Sync + Atomic ETag Auto-Merge + Per-Photo Chunked Sync active.
         </div>
+        <div id="fbQuotaMeterBox" style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <div style="font-weight:800;font-size:12.5px;">📊 Firebase Free Quota Meter (Spark Plan)</div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-soft btn-xs" id="btnCheckFbQuota" type="button">🔄 Check Live Storage</button>
+              <button class="btn btn-xs" id="btnResetFbDlQuota" type="button" title="Reset this device's monthly download counter">↺ Reset DL</button>
+            </div>
+          </div>
+          <div style="margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:3px;">
+              <span style="font-weight:700;">Cloud Storage (1 GB Free)</span>
+              <span id="fbStorageQuotaText" style="color:var(--text-muted);font-weight:700;">Not checked yet</span>
+            </div>
+            <div style="height:7px;background:var(--border);border-radius:99px;overflow:hidden;">
+              <div id="fbStorageQuotaBar" style="height:100%;width:0%;background:var(--primary);transition:width .25s;"></div>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:3px;">
+              <span style="font-weight:700;">Monthly Download — This Device (10 GB/mo)</span>
+              <span id="fbDownloadQuotaText" style="color:var(--text-muted);font-weight:700;">0.00 MB / 10240 MB (0%)</span>
+            </div>
+            <div style="height:7px;background:var(--border);border-radius:99px;overflow:hidden;">
+              <div id="fbDownloadQuotaBar" style="height:100%;width:0%;background:var(--primary);transition:width .25s;"></div>
+            </div>
+          </div>
+          <div id="fbQuotaMetaNote" style="font-size:11px;color:var(--text-muted);margin-top:6px;">Passive download tracking is active (zero extra reads). Click "Check Live Storage" to measure exact RTDB usage.</div>
+        </div>
         <div style="border-top:1px solid var(--border);padding-top:10px;margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
             <div style="font-weight:800;font-size:13px;">🏫 Load Schools from Cloud (Sync Same School ID Across Devices)</div>
@@ -2869,7 +2897,7 @@
         <div class="card" style="margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
-              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.15-v21.5</span></div>
+              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.15-v21.6</span></div>
               <div style="font-size:12px;color:var(--text-muted);">Check GitHub Pages / server for newer version without losing offline data.</div>
             </div>
             <button class="btn btn-soft btn-sm" id="btnCheckUpdateLive">Check for Updates</button>
@@ -3480,7 +3508,7 @@
   <script>
     'use strict';
 
-    const APP_VERSION = (document.querySelector('meta[name="app-version"]')?.content || '2026.12.15-v21.5').trim();
+    const APP_VERSION = (document.querySelector('meta[name="app-version"]')?.content || '2026.12.15-v21.6').trim();
     const IDB_NAME = 'MultiSchoolIDCardDB';
     const IDB_VERSION = 1;
     const PHOTO_JPEG_QUALITY = 0.88;
@@ -7672,12 +7700,127 @@
       return `${base}${cleanPath}.json${params.length ? '?' + params.join('&') : ''}`;
     }
 
+    const FB_DL_QUOTA_KEY = 'idcard_fb_dl_quota_v1';
+    const FB_ST_CACHE_KEY = 'idcard_fb_storage_cache_v1';
+    const FB_STORAGE_LIMIT_BYTES = 1024 * 1024 * 1024; // 1 GB Free Spark Plan
+    const FB_DOWNLOAD_LIMIT_BYTES = 10 * 1024 * 1024 * 1024; // 10 GB/Month Free Spark Plan
+
+    function _fbQuotaMonthKey() {
+      const d = new Date(serverNow());
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+    function _readFbDlQuota() {
+      const mk = _fbQuotaMonthKey();
+      try {
+        const raw = JSON.parse(localStorage.getItem(FB_DL_QUOTA_KEY) || 'null');
+        if (raw && raw.month === mk && Number.isFinite(raw.bytes)) return raw;
+      } catch (_) {}
+      return { month: mk, bytes: 0 };
+    }
+    function _trackFbDownloadBytes(bytes) {
+      const n = Number(bytes || 0);
+      if (!Number.isFinite(n) || n <= 0) return;
+      const cur = _readFbDlQuota();
+      cur.bytes += n;
+      try { localStorage.setItem(FB_DL_QUOTA_KEY, JSON.stringify(cur)); } catch (_) {}
+      renderFbQuotaMeter();
+    }
+    function _formatFbMb(bytes) {
+      return (Math.max(0, Number(bytes || 0)) / (1024 * 1024)).toFixed(2);
+    }
+    function renderFbQuotaMeter() {
+      const dlText = document.getElementById('fbDownloadQuotaText');
+      const dlBar = document.getElementById('fbDownloadQuotaBar');
+      const stText = document.getElementById('fbStorageQuotaText');
+      const stBar = document.getElementById('fbStorageQuotaBar');
+      const note = document.getElementById('fbQuotaMetaNote');
+      if (!dlText || !stText) return;
+      const dl = _readFbDlQuota();
+      const dlPct = Math.min(100, (dl.bytes / FB_DOWNLOAD_LIMIT_BYTES) * 100);
+      dlText.textContent = `${_formatFbMb(dl.bytes)} MB / 10240 MB (${dlPct.toFixed(2)}%) · ${dl.month}`;
+      if (dlBar) {
+        dlBar.style.width = (dl.bytes > 0 ? Math.max(1, dlPct) : 0) + '%';
+        dlBar.style.background = dlPct > 80 ? 'var(--danger)' : dlPct > 60 ? 'var(--warning)' : 'var(--primary)';
+      }
+      try {
+        const cached = JSON.parse(localStorage.getItem(FB_ST_CACHE_KEY) || 'null');
+        if (cached && Number.isFinite(cached.bytes)) {
+          const stPct = Math.min(100, (cached.bytes / FB_STORAGE_LIMIT_BYTES) * 100);
+          stText.textContent = `${_formatFbMb(cached.bytes)} MB / 1024 MB (${stPct.toFixed(2)}%)`;
+          if (stBar) {
+            stBar.style.width = (cached.bytes > 0 ? Math.max(1, stPct) : 0) + '%';
+            stBar.style.background = stPct > 80 ? 'var(--danger)' : stPct > 60 ? 'var(--warning)' : 'var(--primary)';
+          }
+          if (note && cached.checkedAt) {
+            const sc = Number(cached.schools || 0);
+            note.textContent = `Last checked: ${new Date(cached.checkedAt).toLocaleString()} · ${sc} cloud school(s). Passive download tracking active.`;
+          }
+        }
+      } catch (_) {}
+    }
+    async function checkFirebaseCloudQuota() {
+      const stText = document.getElementById('fbStorageQuotaText');
+      const note = document.getElementById('fbQuotaMetaNote');
+      const btn = document.getElementById('btnCheckFbQuota');
+      if (btn) btn.disabled = true;
+      if (stText) stText.textContent = 'Measuring live RTDB storage...';
+      try {
+        await saveFbConfig(true);
+        const r = await fbFetch('/schools?shallow=true');
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const keysObj = await r.json();
+        const ids = keysObj && typeof keysObj === 'object' ? Object.keys(keysObj).filter((k) => k && k !== '_ping') : [];
+        let totalBytes = 0;
+        const buckets = ['profile', 'classIndex', 'classes', 'photoIndex', 'photoItems', 'snapshots', 'students', 'photos'];
+        for (const sid of ids) {
+          const base = `/schools/${encodeURIComponent(sid)}`;
+          const rFull = await fbFetch(base);
+          if (rFull.ok) {
+            const txt = await rFull.text();
+            totalBytes += new Blob([txt]).size;
+          } else {
+            for (const b of buckets) {
+              try {
+                const rb = await fbFetch(`${base}/${b}`);
+                if (rb.ok) {
+                  const t = await rb.text();
+                  if (t && t !== 'null') totalBytes += new Blob([t]).size;
+                }
+              } catch (_) {}
+            }
+          }
+        }
+        try {
+          localStorage.setItem(FB_ST_CACHE_KEY, JSON.stringify({ bytes: totalBytes, schools: ids.length, checkedAt: Date.now() }));
+        } catch (_) {}
+        renderFbQuotaMeter();
+        showToast(`Cloud Storage: ${_formatFbMb(totalBytes)} MB / 1024 MB`, 'success');
+      } catch (e) {
+        if (stText) stText.textContent = 'Check failed';
+        if (note) note.textContent = 'Storage check failed: ' + e.message;
+        showToast('Quota check failed: ' + e.message, 'error');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
     async function fbFetch(path, opts = {}) {
       let res = await fetch(await buildFbUrl(path, false), opts);
       syncClockFromResponse(res);
       if (res.status === 401 && app.fbConfig && app.fbConfig.refreshToken) {
         res = await fetch(await buildFbUrl(path, true), opts);
         syncClockFromResponse(res);
+      }
+      const method = String((opts && opts.method) || 'GET').toUpperCase();
+      if (method === 'GET' && res && res.ok) {
+        const cl = Number(res.headers && res.headers.get('Content-Length'));
+        if (Number.isFinite(cl) && cl > 0) {
+          _trackFbDownloadBytes(cl);
+        } else {
+          try {
+            res.clone().blob().then((b) => { if (b && b.size) _trackFbDownloadBytes(b.size); }).catch(() => {});
+          } catch (_) {}
+        }
       }
       return res;
     }
@@ -7693,7 +7836,7 @@
       const newEmail = document.getElementById('fbEmail').value.trim();
       const newKey = document.getElementById('fbApiKey').value.trim();
       const typedPw = document.getElementById('fbPassword').value;
-      const credChanged = (newEmail !== (prev.email || '') || newKey !== (prev.apiKey || ''));
+      const credChanged = (rawDbUrl !== (prev.dbUrl || '') || newEmail !== (prev.email || '') || newKey !== (prev.apiKey || ''));
       app.fbConfig = {
         dbUrl: rawDbUrl,
         authToken: document.getElementById('fbAuthToken').value.trim(),
@@ -9188,6 +9331,7 @@
       document.getElementById('fbPassword').value = '';
       document.getElementById('fbAutoPush').checked = !!app.fbConfig.autoPush;
       refreshFbAuthBadge();
+      renderFbQuotaMeter();
       openModal('modalCloudSync');
     });
     document.getElementById('btnSettings').addEventListener('click', () => {
@@ -11793,6 +11937,11 @@
           delete app.fbLastSyncMap[schoolId];
           try { await idbPut('meta', { key: 'fbLastSyncMap', value: app.fbLastSyncMap }); } catch (e) {}
         }
+        if (app.fbClassEtags && app.fbClassEtags[schoolId]) delete app.fbClassEtags[schoolId];
+        if (app.fbClassSyncTs && app.fbClassSyncTs[schoolId]) delete app.fbClassSyncTs[schoolId];
+        if (app.dirtyClasses && app.dirtyClasses[schoolId]) delete app.dirtyClasses[schoolId];
+        if (app.dirtyProfiles && app.dirtyProfiles[schoolId]) delete app.dirtyProfiles[schoolId];
+        await _saveShardedSyncMeta();
         if (status) status.textContent = `Deleted "${label}" from Firebase Cloud. Cloud storage freed! (Local device data kept safe.)`;
         logActivity(`Deleted "${label}" from Firebase Cloud`);
         showToast(`Deleted "${label}" from Firebase Cloud!`, 'success');
@@ -11823,6 +11972,11 @@
           delete app.fbLastSyncMap[sch.id];
           try { await idbPut('meta', { key: 'fbLastSyncMap', value: app.fbLastSyncMap }); } catch (e) {}
         }
+        if (app.fbClassEtags && app.fbClassEtags[sch.id]) delete app.fbClassEtags[sch.id];
+        if (app.fbClassSyncTs && app.fbClassSyncTs[sch.id]) delete app.fbClassSyncTs[sch.id];
+        if (app.dirtyClasses && app.dirtyClasses[sch.id]) delete app.dirtyClasses[sch.id];
+        if (app.dirtyProfiles && app.dirtyProfiles[sch.id]) delete app.dirtyProfiles[sch.id];
+        await _saveShardedSyncMeta();
         if (status) status.textContent = `JSON backup saved & "${sch.name}" removed from Firebase Cloud! (Local device copy is still intact.)`;
         logActivity(`Archived backup & freed Firebase Cloud space for "${sch.name}"`);
         showToast(`Backup saved & "${sch.name}" removed from Cloud!`, 'success');
@@ -11836,6 +11990,12 @@
 
     document.getElementById('btnLoadCloudSchools')?.addEventListener('click', loadCloudSchoolsList);
     document.getElementById('btnFbArchiveDeleteCloud')?.addEventListener('click', archiveAndDeleteActiveSchoolFromCloud);
+    document.getElementById('btnCheckFbQuota')?.addEventListener('click', checkFirebaseCloudQuota);
+    document.getElementById('btnResetFbDlQuota')?.addEventListener('click', () => {
+      try { localStorage.setItem(FB_DL_QUOTA_KEY, JSON.stringify({ month: _fbQuotaMonthKey(), bytes: 0 })); } catch (_) {}
+      renderFbQuotaMeter();
+      showToast('Monthly download counter reset on this device.', 'info');
+    });
     setTimeout(() => { _loadSyncMeta(); }, 400);
 
     window.__IDCARD_V7__ = { applyDarkMode, logActivity, renderAuditLog, formatTelHref, openWaPreview, computeAutoRollPlan, renderProofSheetPage, exportStudentsDirectoryPdf, __ocrFixDigits, _idParseTextToStudents, _idParseWordBoxesToStudents, normalizeIdStudioClassKey, openAllStudentsModal };
