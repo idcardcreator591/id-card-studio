@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1e3a8a" id="metaThemeColor" />
-  <meta name="app-version" content="2026.12.14-v20.11" />
+  <meta name="app-version" content="2026.12.15-v21.1" />
   <meta name="description" content="ID Card Studio Pro — Offline-First Multi-School CR80 ID Card Maker PWA with 22 Templates, Smart Face-Fit, Duplex A4 PDF & Batch PNG ZIP Export." />
   <title>ID Card Studio Pro</title>
   <link rel="manifest" href="./manifest.json?v=13" />
@@ -1699,6 +1699,109 @@
     .cd-icon-btn.active { background:var(--primary); color:#fff; border-color:var(--primary); }
     .cd-nudge-pad { display:flex; align-items:center; justify-content:center; gap:4px; margin-bottom:7px; }
 
+    /* ============ Studio Intelligence (v19) ============ */
+    .hdr-btn { position: relative; }
+    .si-badge { position:absolute; top:-5px; right:-5px; min-width:17px; height:17px; padding:0 4px; border-radius:9px; background:#ef4444; color:#fff; font-size:10px; font-weight:800; display:none; align-items:center; justify-content:center; border:2px solid var(--primary-dark); line-height:1; }
+    .si-hub-grid { display:grid; grid-template-columns:1fr; gap:10px; }
+    .si-tile { display:flex; align-items:center; gap:12px; text-align:left; width:100%; padding:13px 14px; border:1px solid var(--border); background:var(--surface-2); border-radius:12px; cursor:pointer; color:var(--text); font-family:inherit; transition:transform .12s, box-shadow .12s, border-color .12s; }
+    .si-tile:hover { border-color:var(--primary); box-shadow:var(--shadow); }
+    .si-tile:active { transform:scale(.99); }
+    .si-tile .ico { font-size:26px; width:42px; height:42px; display:flex; align-items:center; justify-content:center; border-radius:11px; background:var(--primary-light); flex-shrink:0; }
+    .si-tile b { display:block; font-size:14px; font-weight:800; }
+    .si-tile span.d { display:block; font-size:12px; color:var(--text-muted); margin-top:2px; line-height:1.35; }
+    .si-tile em { margin-left:auto; font-style:normal; font-size:11px; font-weight:800; color:var(--primary); white-space:nowrap; }
+    .si-sum { display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+    .si-ring { width:96px; height:96px; flex-shrink:0; }
+    .si-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; flex:1; min-width:210px; }
+    .si-stats > div { background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:7px 9px; text-align:center; }
+    .si-stats b { display:block; font-size:18px; font-weight:800; line-height:1.15; }
+    .si-stats span { font-size:10.5px; color:var(--text-muted); font-weight:700; text-transform:uppercase; letter-spacing:.3px; }
+    .si-stats .si-good b { color:var(--success); } .si-stats .si-bad b { color:var(--danger); }
+    .si-toolbar { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0 8px; align-items:center; }
+    .si-det { margin:6px 0; border:1px solid var(--border); border-radius:10px; background:var(--surface-2); }
+    .si-det > summary { padding:9px 12px; font-size:12.5px; font-weight:800; cursor:pointer; }
+    .si-crows { padding:0 10px 10px; display:grid; gap:4px; max-height:210px; overflow:auto; }
+    .si-crow { display:grid; grid-template-columns:92px 1fr 30px 76px; align-items:center; gap:8px; background:transparent; border:0; padding:4px 2px; cursor:pointer; color:var(--text); font-family:inherit; text-align:left; border-radius:6px; }
+    .si-crow:hover { background:var(--primary-light); }
+    .si-cn { font-size:12px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .si-bar { height:8px; background:var(--border); border-radius:6px; overflow:hidden; } .si-bar i { display:block; height:100%; border-radius:6px; }
+    .si-cv { font-size:12px; font-weight:800; text-align:right; } .si-cm { font-size:10.5px; color:var(--text-muted); text-align:right; }
+    .si-sibs { padding:0 12px 10px; display:grid; gap:6px; max-height:160px; overflow:auto; }
+    .si-chip { display:inline-block; background:var(--primary-light); color:var(--primary); font-size:11.5px; font-weight:700; border-radius:14px; padding:2px 9px; margin:2px 4px 2px 0; } .si-chip em { font-style:normal; opacity:.7; font-weight:600; }
+    .si-filters { display:flex; gap:6px; overflow-x:auto; padding:6px 0 8px; -webkit-overflow-scrolling:touch; }
+    .si-f { flex-shrink:0; border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:16px; padding:5px 11px; font-size:11.5px; font-weight:700; cursor:pointer; font-family:inherit; }
+    .si-f.on { background:var(--primary); color:#fff; border-color:var(--primary); }
+    .si-empty { text-align:center; padding:26px 12px; color:var(--text-muted); font-size:13px; font-weight:600; }
+    .si-list { display:grid; gap:8px; }
+    .si-stu { border:1px solid var(--border); border-radius:11px; background:var(--surface); overflow:hidden; }
+    .si-stu-h { display:flex; align-items:center; gap:8px; padding:8px 10px; background:var(--surface-2); border-bottom:1px solid var(--border); font-size:13px; }
+    .si-stu-h span { color:var(--text-muted); font-size:11.5px; flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .si-sc { font-style:normal; font-size:11px; font-weight:800; padding:1px 7px; border-radius:10px; }
+    .si-sc.ok,.si-pill.ok { background:#dcfce7; color:#166534; } .si-sc.mid,.si-pill.mid { background:#fef3c7; color:#92400e; } .si-sc.bad,.si-pill.bad { background:#fee2e2; color:#991b1b; }
+    .si-iss { display:flex; align-items:flex-start; gap:9px; padding:8px 10px; border-top:1px dashed var(--border); font-size:12.5px; }
+    .si-iss:first-of-type { border-top:0; }
+    .si-dot { width:9px; height:9px; border-radius:50%; margin-top:4px; flex-shrink:0; background:#94a3b8; }
+    .sev-high .si-dot { background:var(--danger); } .sev-med .si-dot { background:var(--warning); } .sev-low .si-dot { background:#38bdf8; }
+    .si-msg { flex:1; min-width:0; line-height:1.4; }
+    .si-ba { margin-top:3px; font-size:12px; color:var(--text-muted); word-break:break-word; } .si-ba s { opacity:.75; } .si-ba b { color:var(--success); }
+    .si-ba a { color:var(--accent); font-weight:700; }
+    .si-edit { margin-top:5px; height:32px; font-size:12.5px; font-weight:700; }
+    .si-foot { margin-top:12px; font-size:11px; color:var(--text-muted); line-height:1.5; }
+    .si-qrow { display:flex; gap:10px; align-items:center; padding:8px; border:1px solid var(--border); border-radius:11px; background:var(--surface); margin-bottom:7px; }
+    .si-qrow img { width:48px; height:60px; object-fit:cover; border-radius:7px; background:#e2e8f0; flex-shrink:0; }
+    .si-qmid { flex:1; min-width:0; font-size:12.5px; } .si-qmid b { display:block; } .si-qmid > span { font-size:11px; color:var(--text-muted); }
+    .si-tag { display:inline-block; font-style:normal; font-size:10.5px; font-weight:700; padding:1px 7px; border-radius:9px; margin:3px 4px 0 0; }
+    .si-tag.bad { background:#fee2e2; color:#991b1b; } .si-tag.warn { background:#fef3c7; color:#92400e; } .si-tag.ok { background:#dcfce7; color:#166534; }
+    .si-qr { display:flex; flex-direction:column; gap:4px; align-items:flex-end; flex-shrink:0; }
+    .si-pill { font-style:normal; font-weight:800; font-size:13px; padding:2px 9px; border-radius:11px; }
+    .si-progwrap { height:5px; background:var(--border); border-radius:4px; overflow:hidden; margin:8px 0 2px; } #siQcProg { height:100%; width:0; background:var(--accent); transition:width .15s; }
+    .si-cmd-h { font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.5px; color:var(--text-muted); padding:6px 4px 2px; }
+    .si-cmd { border-left:3px solid var(--accent); }
+    .si-vf-box textarea { width:100%; min-height:74px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12px; }
+    #siVfVideo { display:none; width:100%; max-height:260px; border-radius:12px; background:#000; margin-top:8px; object-fit:cover; }
+    .si-verdict { display:flex; gap:12px; align-items:flex-start; padding:12px 14px; border-radius:12px; margin-top:12px; font-size:12.5px; line-height:1.45; }
+    .si-verdict b { font-size:15px; letter-spacing:.3px; } .si-vi { font-size:30px; line-height:1; }
+    .si-v-ok { background:#dcfce7; color:#14532d; border:1px solid #86efac; } .si-v-bad { background:#fee2e2; color:#7f1d1d; border:1px solid #fca5a5; } .si-v-warn { background:#fef3c7; color:#78350f; border:1px solid #fcd34d; }
+    .si-vs { margin-top:4px; }
+    .si-vt { width:100%; border-collapse:collapse; margin-top:10px; font-size:12.5px; }
+    .si-vt th { text-align:left; width:70px; color:var(--text-muted); font-weight:700; padding:5px 6px; border-bottom:1px solid var(--border); }
+    .si-vt td { padding:5px 6px; border-bottom:1px solid var(--border); font-weight:700; word-break:break-word; }
+    .si-ok-c { font-style:normal; color:var(--success); font-size:11px; } .si-no-c { font-style:normal; color:var(--danger); font-size:11px; }
+    .si-vnote { margin-top:10px; padding:9px 12px; border-radius:10px; font-size:12.5px; font-weight:700; } .si-vnote.ok { background:#dcfce7; color:#166534; } .si-vnote.warn { background:#fef3c7; color:#92400e; }
+    .si-good-t { color:var(--success); } .si-warn-t { color:var(--warning); }
+    .si-state { font-size:12.5px; line-height:1.6; padding:9px 12px; background:var(--surface-2); border:1px solid var(--border); border-radius:10px; margin-bottom:10px; }
+    .si-state code { background:var(--primary-light); padding:1px 6px; border-radius:6px; font-weight:800; }
+    @media (max-width:520px) { .si-crow { grid-template-columns:76px 1fr 28px 0; } .si-cm { display:none; } .si-sum { justify-content:center; } }
+    body.dark-mode .si-sc.ok, body.dark-mode .si-pill.ok, body.dark-mode .si-tag.ok { background:#14532d; color:#bbf7d0; }
+    body.dark-mode .si-sc.mid, body.dark-mode .si-pill.mid, body.dark-mode .si-tag.warn { background:#78350f; color:#fde68a; }
+    body.dark-mode .si-sc.bad, body.dark-mode .si-pill.bad, body.dark-mode .si-tag.bad { background:#7f1d1d; color:#fecaca; }
+    body.dark-mode .si-v-ok { background:#14532d; color:#dcfce7; border-color:#166534; } body.dark-mode .si-v-bad { background:#7f1d1d; color:#fee2e2; border-color:#991b1b; } body.dark-mode .si-v-warn { background:#78350f; color:#fef3c7; border-color:#92400e; }
+  
+    /* Print Preflight */
+    .si-pf-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px;margin-bottom:10px;}
+    .si-pf-kpi{border:1px solid var(--border);background:var(--surface-2);border-radius:10px;padding:7px 9px;text-align:center;}
+    .si-pf-kpi b{display:block;font-size:17px;line-height:1.15;}
+    .si-pf-kpi span{font-size:10.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.3px;}
+    .si-pf-kpi.ok b{color:#16a34a;}.si-pf-kpi.warn b{color:#d97706;}.si-pf-kpi.err b{color:#dc2626;}
+    .si-pf-global{border:1px solid rgba(217,119,6,.35);background:rgba(245,158,11,.1);border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:12px;line-height:1.45;}
+    .si-pf-global.ok{border-color:rgba(22,163,74,.35);background:rgba(22,163,74,.09);}
+    .si-pf-row{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--border);border-radius:11px;padding:8px 10px;background:var(--surface);margin-bottom:7px;}
+    .si-pf-row.err{border-left:4px solid #dc2626;}
+    .si-pf-row.warn{border-left:4px solid #f59e0b;}
+    .si-pf-row.ok{border-left:4px solid #16a34a;}
+    .si-pf-thumb{width:38px;height:46px;border-radius:7px;object-fit:cover;background:var(--surface-2);border:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--muted);}
+    .si-pf-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;}
+    .si-pf-tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;line-height:1.35;}
+    .si-pf-tag.err{background:rgba(220,38,38,.12);color:#b91c1c;}
+    .si-pf-tag.warn{background:rgba(245,158,11,.15);color:#b45309;}
+    .si-pf-tag.ok{background:rgba(22,163,74,.13);color:#15803d;}
+    body.dark .si-pf-tag.err{background:rgba(248,113,113,.18);color:#fca5a5;}
+    body.dark .si-pf-tag.warn{background:rgba(251,191,36,.18);color:#fcd34d;}
+    body.dark .si-pf-tag.ok{background:rgba(74,222,128,.16);color:#86efac;}
+    .si-pf-pills{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0;}
+    .si-pf-pill{border:1px solid var(--border);background:var(--surface-2);color:var(--text);border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:700;cursor:pointer;}
+    .si-pf-pill.active{background:var(--primary);color:#fff;border-color:var(--primary);}
+
   </style>
 </head>
 <body>
@@ -1749,7 +1852,7 @@
           <div class="brand-title" id="headerAppTitle">ID Card Studio Pro</div>
           <div class="brand-sub">
             <span id="headerSchoolSub">Multi-School Edition</span>
-            <span class="version-pill v8-pill" id="headerVersionPill">v20.11 Studio</span>
+            <span class="version-pill v8-pill" id="headerVersionPill">v21.1 Studio</span>
           </div>
         </div>
       </div>
@@ -1759,6 +1862,10 @@
         <button class="hdr-btn" id="btnGlobalSearch" title="Global Smart Search (Ctrl+K)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
           <span class="btn-lbl">Search</span>
+        </button>
+        <button class="hdr-btn" id="btnStudioAI" title="Studio Intelligence — Data Doctor, Photo QC, Verify Card">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>
+          <span class="btn-lbl">Smart</span><span class="si-badge" id="siBadge"></span>
         </button>
         <button class="hdr-btn" id="btnUndo" title="Undo Last Edit (7 steps · Ctrl+Z)" disabled>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
@@ -2111,6 +2218,8 @@
           <div class="side-section">
             <div class="side-title"><span>Print &amp; Export Actions</span></div>
             <div style="display:flex;flex-direction:column;gap:8px;">
+              <label class="chk-pill" style="margin-bottom:2px;font-size:12px;"><input type="checkbox" id="chkPreflightBeforePdf" checked /> Auto Print Preflight before PDF</label>
+              <button class="btn btn-soft" id="btnPrintPreflight" type="button">🛫 Run Print Preflight Check</button>
               <button class="btn btn-primary" id="btnExportA4Pdf">🖨️ Export 100% Vector A4 Duplex PDF</button>
               <button class="btn btn-accent" id="btnExportBatchZip">📦 Export Batch HD PNGs (.ZIP)</button>
               <button class="btn btn-soft" id="btnPrintTabProofSheet">🖼️ Live Photo Proof Sheet PNG</button>
@@ -2344,6 +2453,70 @@
   <!-- ==================== MODALS ==================== -->
 
   <!-- Add / Edit Student Modal -->
+  <!-- ===== Studio Intelligence v19: Hub / Data Doctor / Photo QC / Verify Card ===== -->
+  <div class="modal-backdrop" id="modalStudioHub">
+    <div class="modal-box modal-sm">
+      <div class="modal-head"><h3>✨ Studio Intelligence</h3><button class="btn btn-xs" onclick="closeModal('modalStudioHub')">✕</button></div>
+      <div class="modal-body">
+        <div class="si-hub-grid">
+          <button class="si-tile" id="siHubDoctor" type="button"><span class="ico">🩺</span><div><b>Data Doctor</b><span class="d">Finds wrong DOB/age, bad mobiles, duplicates &amp; Hindi names — fixes them in one tap.</span></div><em id="siHubScore"></em></button>
+          <button class="si-tile" id="siHubQc" type="button"><span class="ico">📷</span><div><b>Photo Quality Scan</b><span class="d">Detects blurry, dark, tiny or faceless photos before you print. Builds a WhatsApp retake list.</span></div></button>
+          <button class="si-tile" id="siHubPreflight" type="button"><span class="ico">🛫</span><div><b>Print Preflight</b><span class="d">Checks every card for text overflow, clipped names, missing photos &amp; blank fields before PDF export.</span></div></button>
+          <button class="si-tile" id="siHubVerify" type="button"><span class="ico">🔐</span><div><b>Signed QR &amp; Verify Card</b><span class="d">Anti-forgery signature on every QR. Scan any card to prove it is genuine.</span></div></button>
+          <button class="si-tile" id="siHubCmd" type="button"><span class="ico">⌘</span><div><b>Command Palette</b><span class="d">Press Ctrl+K and type <code>&gt;</code> to run any action by name.</span></div></button>
+        </div>
+        <div class="si-foot">100% offline · nothing leaves this device · every change is undoable.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="siModalDoctor">
+    <div class="modal-box modal-lg">
+      <div class="modal-head"><h3>🩺 Data Doctor</h3><button class="btn btn-xs" data-si-close="siModalDoctor">✕</button></div>
+      <div class="modal-body" id="siDoctorBody"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="siModalQc">
+    <div class="modal-box modal-lg">
+      <div class="modal-head"><h3>📷 Photo Quality Scan</h3><button class="btn btn-xs" data-si-close="siModalQc">✕</button></div>
+      <div class="modal-body">
+        <div class="si-toolbar" style="margin-top:0;">
+          <select id="siQcScope" class="input" style="height:34px;max-width:200px;font-weight:700;"><option value="class">Active class</option><option value="all">All classes</option></select>
+          <button class="btn btn-sm btn-primary" id="siQcRun" type="button">▶ Scan photos</button>
+          <button class="btn btn-sm btn-success" id="siQcShare" type="button">💬 Retake list</button>
+        </div>
+        <div class="si-progwrap"><div id="siQcProg"></div></div>
+        <div id="siQcNote" class="si-foot" style="margin:2px 0 8px;"></div>
+        <div id="siQcSum"></div>
+        <div class="si-filters" id="siQcFilters"></div>
+        <div id="siQcList"></div>
+        <div class="si-foot">Heuristic checks (focus, exposure, resolution, face) — review the thumbnail before asking for a retake.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="siModalVerify">
+    <div class="modal-box">
+      <div class="modal-head"><h3>🔐 Signed QR &amp; Verify Card</h3><button class="btn btn-xs" data-si-close="siModalVerify">✕</button></div>
+      <div class="modal-body si-vf-box">
+        <div class="si-state"><div id="siVfState"></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;"><button class="btn btn-sm btn-primary" id="siVfToggle" type="button">🔐 Turn signing ON</button><button class="btn btn-sm" id="siVfRotate" type="button" title="Invalidate all earlier cards">Rotate key</button></div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+          <button class="btn btn-sm btn-accent" id="siVfCam" type="button">📷 Scan card with camera</button>
+          <label class="btn btn-sm btn-soft" id="siVfPhotoLbl" style="cursor:pointer;">🖼️ From photo<input type="file" id="siVfPhoto" accept="image/*" hidden /></label>
+        </div>
+        <video id="siVfVideo" playsinline muted></video>
+        <div id="siVfNote" class="si-foot" style="margin:4px 0;"></div>
+        <textarea id="siVfInput" class="input" placeholder="Paste the text read from the card's QR code here…"></textarea>
+        <button class="btn btn-primary" id="siVfCheck" type="button" style="width:100%;margin-top:8px;">Verify</button>
+        <div id="siVfResult"></div>
+        <div class="si-foot">The signature is an HMAC-SHA-256 made with a secret key stored only in your school data (and backups — keep those private). Cards can only be verified by devices holding that key.</div>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="modalStudent">
     <div class="modal-box modal-lg">
       <div class="modal-head">
@@ -2664,7 +2837,7 @@
         <div class="card" style="margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
-              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.14-v20.11</span></div>
+              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.15-v21.1</span></div>
               <div style="font-size:12px;color:var(--text-muted);">Check GitHub Pages / server for newer version without losing offline data.</div>
             </div>
             <button class="btn btn-soft btn-sm" id="btnCheckUpdateLive">Check for Updates</button>
@@ -3118,10 +3291,33 @@
   <!-- Toast Stack -->
   <div class="toast-stack" id="toastStack"></div>
 
+  <div class="modal-backdrop" id="siModalPreflight">
+    <div class="modal-box modal-lg">
+      <div class="modal-head"><h3>🛫 Print Preflight Check</h3><button class="btn btn-xs" data-si-close="siModalPreflight">✕</button></div>
+      <div class="modal-body">
+        <div class="si-toolbar" style="margin-top:0;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <select id="siPfScope" class="input" style="height:34px;max-width:190px;font-weight:700;">
+            <option value="targets">Current Print Scope</option>
+            <option value="class">Active Class</option>
+            <option value="all">All Classes</option>
+          </select>
+          <button class="btn btn-sm btn-primary" id="siPfRun" type="button">▶ Re-check Cards</button>
+          <button class="btn btn-sm btn-success" id="siPfExport" type="button">🖨️ Export PDF</button>
+          <button class="btn btn-sm" id="siPfShare" type="button" style="display:none;">💬 WhatsApp List</button>
+        </div>
+        <div id="siPfNote" class="si-foot" style="margin:6px 0 8px;">Checks live rendered cards for text overflow/clipping, missing photos, and blank visible fields.</div>
+        <div id="siPfGlobal"></div>
+        <div id="siPfKpis"></div>
+        <div id="siPfPills" class="si-pf-pills"></div>
+        <div id="siPfList" style="max-height:52vh;overflow-y:auto;padding-right:2px;"></div>
+      </div>
+    </div>
+  </div>
+
   <script>
     'use strict';
 
-    const APP_VERSION = (document.querySelector('meta[name="app-version"]')?.content || '2026.12.14-v20.11').trim();
+    const APP_VERSION = (document.querySelector('meta[name="app-version"]')?.content || '2026.12.15-v21.1').trim();
     const IDB_NAME = 'MultiSchoolIDCardDB';
     const IDB_VERSION = 1;
     const PHOTO_JPEG_QUALITY = 0.88;
@@ -3131,7 +3327,11 @@
     // ==================== GLOBAL CRASH SHIELD ====================
     window.addEventListener('error', (ev) => {
       console.error('[CrashShield]', ev.error || ev.message);
-      if (typeof showToast === 'function') showToast('Recovered from an unexpected error. Your saved data is safe.', 'error');
+      const _now = Date.now();
+      if (typeof showToast === 'function' && _now - (window.__lastCrashToastTs || 0) > 8000) {
+        window.__lastCrashToastTs = _now;
+        showToast('Recovered from an unexpected error. Your saved data is safe.', 'error');
+      }
     });
     window.addEventListener('unhandledrejection', (ev) => {
       console.error('[CrashShield Promise]', ev.reason);
@@ -12122,6 +12322,1568 @@
     document.getElementById('tabBtnStudio')?.addEventListener('click', () => switchTab('studio'));
 
     bootApp();
+  </script>
+  <script id="studio-intelligence">
+/* ===================================================================
+   Studio Intelligence — PURE LOGIC (no DOM). Offline, zero dependencies.
+   SHA-256/HMAC, Devanagari→Latin, DOB/mobile/blood normalisers,
+   Jaro-Winkler fuzzy matching, age-vs-class plausibility.
+   =================================================================== */
+const SIPure = (function () {
+  'use strict';
+
+  // ---------- SHA-256 + HMAC (synchronous) ----------
+  const K256 = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+
+  function sha256(bytes) {
+    let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a,
+        h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+    const l = bytes.length;
+    const padLen = ((l + 9 + 63) >> 6) << 6;
+    const buf = new Uint8Array(padLen);
+    buf.set(bytes);
+    buf[l] = 0x80;
+    const dv = new DataView(buf.buffer);
+    const bitLen = l * 8;
+    dv.setUint32(padLen - 8, Math.floor(bitLen / 0x100000000));
+    dv.setUint32(padLen - 4, bitLen >>> 0);
+    const w = new Uint32Array(64);
+    for (let off = 0; off < padLen; off += 64) {
+      for (let i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4);
+      for (let i = 16; i < 64; i++) {
+        const a = w[i - 15], b = w[i - 2];
+        const s0 = ((a >>> 7) | (a << 25)) ^ ((a >>> 18) | (a << 14)) ^ (a >>> 3);
+        const s1 = ((b >>> 17) | (b << 15)) ^ ((b >>> 19) | (b << 13)) ^ (b >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+      }
+      let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+      for (let i = 0; i < 64; i++) {
+        const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+        const ch = (e & f) ^ (~e & g);
+        const t1 = (h + S1 + ch + K256[i] + w[i]) | 0;
+        const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+        const mj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + mj) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      h0 = (h0 + a) | 0; h1 = (h1 + b) | 0; h2 = (h2 + c) | 0; h3 = (h3 + d) | 0;
+      h4 = (h4 + e) | 0; h5 = (h5 + f) | 0; h6 = (h6 + g) | 0; h7 = (h7 + h) | 0;
+    }
+    const out = new Uint8Array(32);
+    const odv = new DataView(out.buffer);
+    [h0, h1, h2, h3, h4, h5, h6, h7].forEach((v, i) => odv.setUint32(i * 4, v >>> 0));
+    return out;
+  }
+  const utf8 = (s) => new TextEncoder().encode(String(s));
+  const toHex = (u8) => Array.from(u8, (b) => b.toString(16).padStart(2, '0')).join('');
+
+  function hmacSha256(keyStr, msgStr) {
+    let key = utf8(keyStr);
+    if (key.length > 64) key = sha256(key);
+    const ipad = new Uint8Array(64), opad = new Uint8Array(64);
+    for (let i = 0; i < 64; i++) {
+      const kb = i < key.length ? key[i] : 0;
+      ipad[i] = kb ^ 0x36;
+      opad[i] = kb ^ 0x5c;
+    }
+    const msg = utf8(msgStr);
+    const inner = new Uint8Array(64 + msg.length);
+    inner.set(ipad); inner.set(msg, 64);
+    const ih = sha256(inner);
+    const outer = new Uint8Array(96);
+    outer.set(opad); outer.set(ih, 64);
+    return toHex(sha256(outer));
+  }
+  const sha256Hex = (s) => toHex(sha256(utf8(s)));
+
+  // ---------- Devanagari → Latin (name-oriented, uppercase) ----------
+  const D_CONS = { 'क':'K','ख':'KH','ग':'G','घ':'GH','ङ':'NG','च':'CH','छ':'CHH','ज':'J','झ':'JH','ञ':'NY','ट':'T','ठ':'TH','ड':'D','ढ':'DH','ण':'N','त':'T','थ':'TH','द':'D','ध':'DH','न':'N','प':'P','फ':'PH','ब':'B','भ':'BH','म':'M','य':'Y','र':'R','ल':'L','ळ':'L','व':'V','श':'SH','ष':'SH','स':'S','ह':'H' };
+  const D_NUKTA = { 'क':'Q','ख':'KH','ग':'G','ज':'Z','ड':'R','ढ':'RH','फ':'F' };
+  const D_VOW = { 'अ':'A','आ':'A','इ':'I','ई':'I','उ':'U','ऊ':'U','ऋ':'RI','ए':'E','ऐ':'AI','ओ':'O','औ':'AU','ऑ':'O' };
+  const D_MATRA = { 'ा':'A','ि':'I','ी':'I','ु':'U','ू':'U','ृ':'RI','े':'E','ै':'AI','ो':'O','ौ':'AU','ॉ':'O','ॅ':'E','ॆ':'E','ॊ':'O' };
+  const D_DIGIT = { '०':'0','१':'1','२':'2','३':'3','४':'4','५':'5','६':'6','७':'7','८':'8','९':'9' };
+
+  // Whole-word overrides: common surnames/names where rules alone give an uncommon spelling.
+  const D_WORDS = {
+    'चौधरी':'CHOUDHARY','चौधरी':'CHOUDHARY','मीणा':'MEENA','मीना':'MEENA','राठौड़':'RATHORE','राठौर':'RATHORE','राठौड':'RATHORE',
+    'शर्मा':'SHARMA','वर्मा':'VERMA','गुप्ता':'GUPTA','यादव':'YADAV','सिंह':'SINGH','पटेल':'PATEL','खान':'KHAN','सैनी':'SAINI',
+    'जाट':'JAT','राजपूत':'RAJPUT','गुर्जर':'GURJAR','कुमावत':'KUMAWAT','माली':'MALI','प्रजापत':'PRAJAPAT','जांगिड़':'JANGID','जांगिड':'JANGID',
+    'सुथार':'SUTHAR','भील':'BHIL','नायक':'NAYAK','कंवर':'KANWAR','कँवर':'KANWAR','राजावत':'RAJAWAT','शेखावत':'SHEKHAWAT','चौहान':'CHOUHAN',
+    'सोलंकी':'SOLANKI','परमार':'PARMAR','राणा':'RANA','तंवर':'TANWAR','पंवार':'PANWAR','भाटी':'BHATI','देवड़ा':'DEVDA','डांगी':'DANGI',
+    'धाकड़':'DHAKAD','बैरवा':'BAIRWA','मेघवाल':'MEGHWAL','रेगर':'REGAR','खटीक':'KHATIK','नागर':'NAGAR','गर्ग':'GARG','अग्रवाल':'AGRAWAL',
+    'जैन':'JAIN','माहेश्वरी':'MAHESHWARI','पाटीदार':'PATIDAR','राव':'RAO','पंडित':'PANDIT','मिश्रा':'MISHRA','तिवारी':'TIWARI','पांडे':'PANDEY',
+    'पाण्डेय':'PANDEY','दुबे':'DUBEY','शुक्ला':'SHUKLA','त्रिपाठी':'TRIPATHI','ठाकुर':'THAKUR','बैरागी':'BAIRAGI','गोस्वामी':'GOSWAMI','स्वामी':'SWAMI',
+    'कुमारी':'KUMARI','कुमार':'KUMAR','देवी':'DEVI','लाल':'LAL','सोनी':'SONI','जोशी':'JOSHI','व्यास':'VYAS','पुरोहित':'PUROHIT','मोदी':'MODI',
+    'मोहम्मद':'MOHAMMAD','मोहम्मद':'MOHAMMAD','मुहम्मद':'MOHAMMAD','अहमद':'AHMED','अली':'ALI','शेख':'SHEIKH','कुरैशी':'QURESHI','अंसारी':'ANSARI',
+    'आरव':'AARAV','आरुषि':'AARUSHI','आर्यन':'ARYAN','आयुष':'AYUSH','आदित्य':'ADITYA','आकाश':'AKASH','आशा':'ASHA','आरती':'AARTI','आनंद':'ANAND',
+    'आर्या':'AARYA','आराध्या':'AARADHYA','आर्ष':'ARSH','अनन्या':'ANANYA','अनुष्का':'ANUSHKA','अंजली':'ANJALI','अंजलि':'ANJALI','ईशा':'ISHA','ईश्वर':'ISHWAR',
+    'उर्वशी':'URVASHI','ऋषभ':'RISHABH','ऋतिक':'RITIK','ऋतु':'RITU','ऋषि':'RISHI','कृष्ण':'KRISHNA','कृष्णा':'KRISHNA','श्रीकृष्ण':'SHRIKRISHNA',
+    'श्री':'SHRI','श्रीमती':'SHRIMATI','राम':'RAM','सीता':'SITA','गीता':'GITA','लक्ष्मी':'LAKSHMI','लक्ष्मण':'LAKSHMAN','सरस्वती':'SARASWATI',
+    'दुर्गा':'DURGA','पार्वती':'PARVATI','विष्णु':'VISHNU','शिव':'SHIV','गणेश':'GANESH','हनुमान':'HANUMAN','ज्ञान':'GYAN','ज्योति':'JYOTI','क्षमा':'KSHAMA',
+    'प्रियंका':'PRIYANKA','प्रिया':'PRIYA','पूजा':'POOJA','काजल':'KAJAL','रीना':'REENA','मीना':'MEENA','सुनीता':'SUNITA','सुमन':'SUMAN','रेखा':'REKHA',
+    'मोहित':'MOHIT','रोहित':'ROHIT','रोहन':'ROHAN','सचिन':'SACHIN','अर्जुन':'ARJUN','विशाल':'VISHAL','दीपक':'DEEPAK','दीपिका':'DEEPIKA','हर्ष':'HARSH',
+    'भवानी':'BHAVANI','भूपेंद्र':'BHUPENDRA','नारायण':'NARAYAN','प्रकाश':'PRAKASH','शंकर':'SHANKAR','गोपाल':'GOPAL','किशन':'KISHAN','मनीष':'MANISH',
+    'बाबूलाल':'BABULAL','रामलाल':'RAMLAL','मोहनलाल':'MOHANLAL','भंवरलाल':'BHANWARLAL','भँवरलाल':'BHANWARLAL','भंवर':'BHANWAR','कैलाश':'KAILASH','रमेश':'RAMESH'
+  };
+
+  const hasDevanagari = (s) => /[ऀ-ॿ]/.test(String(s || ''));
+
+  function translitWord(word) {
+    if (D_WORDS[word]) return D_WORDS[word];
+    const ch = Array.from(word);
+    const n = ch.length;
+    const units = [];
+    let i = 0;
+    while (i < n) {
+      const c = ch[i];
+      if (D_CONS[c]) {
+        const cluster = [];
+        let cur = c, halantEnd = false;
+        for (;;) {
+          let lat = D_CONS[cur];
+          if (ch[i + 1] === '़') { lat = D_NUKTA[cur] || lat; i++; }
+          if (cur === 'व' && cluster.length && cluster[cluster.length - 1] !== 'R') lat = 'W';
+          cluster.push(lat);
+          if (ch[i + 1] === '्') {
+            const nx = ch[i + 2];
+            if (nx && D_CONS[nx]) { i += 2; cur = nx; continue; }
+            i += 1; halantEnd = true;
+          }
+          break;
+        }
+        let v = null;
+        if (halantEnd) v = '';
+        else if (D_MATRA[ch[i + 1]]) { v = D_MATRA[ch[i + 1]]; i++; }
+        units.push({ cl: cluster, v, mod: '' });
+        i++;
+      } else if (D_VOW[c]) {
+        units.push({ cl: [], v: D_VOW[c], mod: '' });
+        i++;
+      } else if (c === 'ं' || c === 'ँ') {
+        if (units.length && !units[units.length - 1].raw) units[units.length - 1].mod += '~';
+        i++;
+      } else if (c === 'ः') {
+        if (units.length && !units[units.length - 1].raw) units[units.length - 1].mod += 'H';
+        i++;
+      } else if (c === '़' || c === '्' || c === '‌' || c === '‍') {
+        i++;
+      } else if (D_DIGIT[c]) {
+        units.push({ raw: D_DIGIT[c] }); i++;
+      } else if (c === '।') {
+        units.push({ raw: '.' }); i++;
+      } else {
+        units.push({ raw: c }); i++;
+      }
+    }
+
+    // Hindi schwa deletion (right-to-left): drop inherent 'a' word-finally and in VC·CV contexts.
+    const hasVowel = (u) => u && !u.raw && u.v !== '' && !(u.v === null && u.del);
+    for (let k = units.length - 1; k >= 0; k--) {
+      const u = units[k];
+      if (u.raw || u.v !== null || !u.cl.length) continue;
+      const nextU = units[k + 1];
+      if (!nextU || nextU.raw) {
+        if (k > 0 && u.cl.length === 1 && !u.mod) u.del = true;
+      } else if (k > 0) {
+        const prevU = units[k - 1];
+        const prevOk = prevU && !prevU.raw && prevU.v !== '';
+        if (u.cl.length === 1 && !u.mod && prevOk && hasVowel(nextU) && nextU.cl.length <= 1) u.del = true;
+      }
+    }
+
+    let out = '';
+    for (let k = 0; k < units.length; k++) {
+      const u = units[k];
+      if (u.raw !== undefined) { out += u.raw; continue; }
+      let cl = u.cl.join('');
+      if (cl === 'JNY') cl = 'GY';
+      let v = u.v === null ? (u.del ? '' : 'A') : u.v;
+      if (!u.cl.length) cl = '';
+      out += cl + v;
+      if (u.mod) {
+        let nasal = 'N';
+        const nx = units[k + 1];
+        if (nx && !nx.raw && nx.cl.length && /^(P|PH|B|BH|M)/.test(nx.cl[0])) nasal = 'M';
+        out += u.mod.replace(/~/g, nasal);
+      }
+    }
+    return out;
+  }
+
+  function devToLatin(text) {
+    const s = String(text || '').normalize('NFC');
+    return s.split(/([^ऀ-ॿ‌‍]+)/).map((seg) => hasDevanagari(seg) ? translitWord(seg) : seg).join('')
+      .replace(/\s+/g, ' ').trim().toUpperCase();
+  }
+
+  // ---------- Normalisers ----------
+  function fixNameLatin(s) {
+    let t = String(s == null ? '' : s).replace(/[​‌‍]/g, '');
+    t = t.replace(/\s*\.\s*/g, '. ').replace(/\s*,\s*/g, ' ').replace(/\s+/g, ' ').trim();
+    t = t.replace(/^[^\p{L}]+/u, '').replace(/[^\p{L}.]+$/u, '');
+    t = t.replace(/(\p{L}{2,})\.$/u, '$1');
+    return t.toUpperCase();
+  }
+
+  function cleanMobile(s) {
+    const raw = String(s == null ? '' : s).trim();
+    if (!raw) return { value: '', status: 'empty' };
+    let digits = raw.replace(/\D/g, '');
+    if (digits.length === 12 && digits.startsWith('91')) digits = digits.slice(2);
+    else if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
+    else if (digits.length === 13 && digits.startsWith('091')) digits = digits.slice(3);
+    if (digits.length === 10) {
+      if (!/^[6-9]/.test(digits)) return { value: digits, status: 'badstart' };
+      if (/^(\d)\1{9}$/.test(digits) || /^(1234567890|0123456789|9876543210|9999900000|9000000000)$/.test(digits)) return { value: digits, status: 'fake' };
+      return { value: digits, status: 'ok' };
+    }
+    if (digits.length === 20 && /^[6-9]/.test(digits) && /^[6-9]/.test(digits.slice(10))) return { value: digits.slice(0, 10), status: 'two', second: digits.slice(10) };
+    return { value: digits, status: 'badlen' };
+  }
+
+  const MONTHS = { jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,sept:9,oct:10,nov:11,dec:12 };
+  function daysIn(m, y) { return new Date(y, m, 0).getDate(); }
+  function parseDob(input, nowYear) {
+    const s0 = String(input == null ? '' : input).trim();
+    if (!s0) return null;
+    const ny = nowYear || new Date().getFullYear();
+    let d, m, y, twoDigit = false, m1;
+    const s = s0.replace(/[,]/g, ' ').replace(/\s+/g, ' ');
+    if ((m1 = s.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/))) { y = +m1[1]; m = +m1[2]; d = +m1[3]; }
+    else if ((m1 = s.match(/^(\d{1,2})[\/\-. ](\d{1,2})[\/\-. ](\d{4})$/))) { d = +m1[1]; m = +m1[2]; y = +m1[3]; }
+    else if ((m1 = s.match(/^(\d{1,2})[\/\-. ](\d{1,2})[\/\-. ](\d{2})$/))) {
+      d = +m1[1]; m = +m1[2]; const yy = +m1[3]; y = yy <= (ny % 100) ? 2000 + yy : 1900 + yy; twoDigit = true;
+    }
+    else if ((m1 = s.match(/^(\d{1,2})[\/\-. ]?([A-Za-z]{3,9})[\/\-. ]?(\d{4})$/)) && MONTHS[m1[2].slice(0, 3).toLowerCase()]) { d = +m1[1]; m = MONTHS[m1[2].slice(0, 3).toLowerCase()]; y = +m1[3]; }
+    else if ((m1 = s.match(/^([A-Za-z]{3,9})[\/\-. ]?(\d{1,2})[\/\-. ]?(\d{4})$/)) && MONTHS[m1[1].slice(0, 3).toLowerCase()]) { m = MONTHS[m1[1].slice(0, 3).toLowerCase()]; d = +m1[2]; y = +m1[3]; }
+    else if (/^\d{5}$/.test(s) && +s > 10000 && +s < 60000) { // Excel serial date
+      const dt = new Date(Date.UTC(1899, 11, 30) + (+s) * 86400000);
+      y = dt.getUTCFullYear(); m = dt.getUTCMonth() + 1; d = dt.getUTCDate();
+    } else return { valid: false, raw: s0 };
+    if (!(m >= 1 && m <= 12 && d >= 1 && y >= 1900 && y <= ny + 1) || d > daysIn(m, y)) return { valid: false, raw: s0 };
+    const norm = String(d).padStart(2, '0') + '/' + String(m).padStart(2, '0') + '/' + y;
+    return { valid: true, d, m, y, norm, twoDigit, raw: s0 };
+  }
+  function ageOn(dob, now) {
+    const n = now || new Date();
+    let a = n.getFullYear() - dob.y;
+    const md = (n.getMonth() + 1) * 100 + n.getDate();
+    if (md < dob.m * 100 + dob.d) a--;
+    return a;
+  }
+  function expectedAgeForClass(cls) {
+    const c = String(cls || '').trim();
+    let m;
+    if ((m = c.match(/^PP\s*(\d)/i))) return +m[1];
+    if (/^nursery$/i.test(c)) return 3;
+    if (/^(lkg|l\.k\.g)$/i.test(c)) return 4;
+    if (/^(ukg|u\.k\.g)$/i.test(c)) return 5;
+    if ((m = c.match(/(?:class|std|grade|कक्षा)\s*[-:]?\s*(\d{1,2})/i)) || (m = c.match(/^(\d{1,2})(?:st|nd|rd|th)?$/i))) {
+      const n = +m[1];
+      if (n >= 1 && n <= 12) return n + 5;
+    }
+    return null;
+  }
+
+  function fixBlood(s) {
+    const raw = String(s == null ? '' : s).trim();
+    if (!raw) return { value: '', status: 'empty' };
+    const t = raw.toUpperCase().replace(/[−–—]/g, '-').replace(/\s+/g, '').replace(/\(.*?\)/g, '').replace(/GROUP|GRP|BLOOD|:/g, '');
+    const m = t.match(/^(AB|A|B|O)(\+|-|POS|POSITIVE|NEG|NEGATIVE|\+VE|-VE|PVE|NVE)?$/);
+    if (!m || !m[2]) return { value: raw, status: 'invalid' };
+    const sign = /^(\+|POS|POSITIVE|\+VE|PVE)$/.test(m[2]) ? '+' : '-';
+    const val = m[1] + sign;
+    return { value: val, status: val === raw ? 'ok' : 'fix' };
+  }
+
+  // ---------- Fuzzy matching ----------
+  function jaro(a, b) {
+    if (a === b) return 1;
+    const la = a.length, lb = b.length;
+    if (!la || !lb) return 0;
+    const md = Math.max(0, Math.floor(Math.max(la, lb) / 2) - 1);
+    const am = new Array(la).fill(false), bm = new Array(lb).fill(false);
+    let matches = 0;
+    for (let i = 0; i < la; i++) {
+      const lo = Math.max(0, i - md), hi = Math.min(lb - 1, i + md);
+      for (let j = lo; j <= hi; j++) {
+        if (!bm[j] && a[i] === b[j]) { am[i] = bm[j] = true; matches++; break; }
+      }
+    }
+    if (!matches) return 0;
+    let t = 0, k = 0;
+    for (let i = 0; i < la; i++) {
+      if (!am[i]) continue;
+      while (!bm[k]) k++;
+      if (a[i] !== b[k]) t++;
+      k++;
+    }
+    t /= 2;
+    return (matches / la + matches / lb + (matches - t) / matches) / 3;
+  }
+  function jaroWinkler(a, b) {
+    const j = jaro(a, b);
+    if (j < 0.7) return j;
+    let p = 0;
+    while (p < 4 && p < a.length && p < b.length && a[p] === b[p]) p++;
+    return j + p * 0.1 * (1 - j);
+  }
+  function levenshtein(a, b, max) {
+    if (a === b) return 0;
+    const la = a.length, lb = b.length;
+    if (Math.abs(la - lb) > max) return max + 1;
+    let prev = Array.from({ length: lb + 1 }, (_, j) => j);
+    for (let i = 1; i <= la; i++) {
+      const cur = [i];
+      let rowMin = i;
+      for (let j = 1; j <= lb; j++) {
+        const v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        cur.push(v);
+        if (v < rowMin) rowMin = v;
+      }
+      if (rowMin > max) return max + 1;
+      prev = cur;
+    }
+    return prev[lb];
+  }
+  const nameKey = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9ऀ-ॿ ]+/g, ' ').split(/\s+/).filter(Boolean).sort().join(' ');
+
+  // ---------- Verification of signed QR text ----------
+  const SIG_RE = /\s\|\sSIG:([0-9a-f]{10})$/;
+  function splitSignedQr(text) {
+    const t = String(text || '').trim();
+    const m = t.match(SIG_RE);
+    if (!m) return { payload: t, sig: '' };
+    return { payload: t.slice(0, m.index), sig: m[1] };
+  }
+  function signQrPayload(key, payload) { return hmacSha256(key, payload).slice(0, 10); }
+  function parseQrPayload(payload) {
+    const parts = String(payload || '').split(' | ');
+    const out = { school: parts[0] || '' };
+    for (const p of parts.slice(1)) {
+      const i = p.indexOf(':');
+      if (i > 0) out[p.slice(0, i)] = p.slice(i + 1);
+    }
+    return out;
+  }
+
+  return { sha256, sha256Hex, hmacSha256, devToLatin, hasDevanagari, fixNameLatin, cleanMobile, parseDob, ageOn, expectedAgeForClass, fixBlood, jaroWinkler, levenshtein, nameKey, splitSignedQr, signQrPayload, parseQrPayload };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = SIPure;
+
+/* ===================================================================
+   Studio Intelligence — UI + engines (uses the app's globals defensively)
+   Data Doctor · Photo Quality Scan · Signed QR + Verify · Command Palette
+   =================================================================== */
+(function () {
+  'use strict';
+  if (typeof window === 'undefined' || window.__STUDIO_AI__) return;
+  const P = SIPure;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => (typeof escHtml === 'function' ? escHtml(s) : String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
+  const toast = (m, t) => { try { showToast(m, t); } catch (e) {} };
+  const sleep0 = () => new Promise((r) => setTimeout(r, 0));
+  const isStaffClass = (cls) => /staff|teacher/i.test(String(cls || ''));
+  const clsKeyOf = (cls, id) => cls + '\u0001' + id;
+
+  // =====================================================================
+  // 1. DATA DOCTOR ENGINE
+  // =====================================================================
+  const SEV_PEN = { high: 18, med: 8, low: 3 };
+
+  function scanData(opts) {
+    opts = opts || {};
+    const sch = getActiveSchool();
+    if (!sch) return null;
+    const classes = opts.scope === 'class' ? [app.activeClass] : Object.keys(app.studentsByClass || {});
+    const now = new Date();
+    const issues = [];
+    const perStudent = new Map();
+    const perClass = {};
+    let nStudents = 0, nPhoto = 0, nReady = 0, nIssueFree = 0;
+
+    const addIssue = (cls, st, code, sev, msg, extra) => {
+      const it = Object.assign({ cls, stId: st.id, name: st.name || '(no name)', roll: st.roll || '', code, sev, msg, kind: 'manual' }, extra || {});
+      issues.push(it);
+      const ps = perStudent.get(clsKeyOf(cls, st.id));
+      if (ps) ps.pen += SEV_PEN[sev] || 3;
+      return it;
+    };
+
+    // pass 1: per-student checks
+    for (const cls of classes) {
+      const list = app.studentsByClass[cls] || [];
+      const staff = isStaffClass(cls);
+      const pc = perClass[cls] = { n: 0, photo: 0, pen: 0, issues: 0, ready: 0 };
+      const expAge = staff ? null : P.expectedAgeForClass(cls);
+      for (const st of list) {
+        nStudents++; pc.n++;
+        perStudent.set(clsKeyOf(cls, st.id), { cls, st, pen: 0 });
+        const hasPhoto = !!getPhotoUrl(photoKeyStudent(sch.id, st.id));
+        if (hasPhoto) { nPhoto++; pc.photo++; }
+        const nm = String(st.name || '');
+
+        // --- name ---
+        if (!nm.trim()) addIssue(cls, st, 'NAME_EMPTY', 'high', 'Name is empty.');
+        else if (P.hasDevanagari(nm)) {
+          addIssue(cls, st, 'DEV_NAME', 'med', 'Name is in Hindi — card needs English.', { kind: 'review', patch: { name: P.devToLatin(nm) }, field: 'name', from: nm, to: P.devToLatin(nm) });
+        } else {
+          const f = P.fixNameLatin(nm);
+          if (/\d/.test(nm)) addIssue(cls, st, 'NAME_DIGITS', 'med', 'Name contains digits.');
+          if (f !== nm) addIssue(cls, st, 'NAME_FORMAT', 'low', 'Name spacing / case / punctuation.', { kind: 'fix', patch: { name: f }, field: 'name', from: nm, to: f });
+          if (f.replace(/[^A-Z]/g, '').length < 3) addIssue(cls, st, 'NAME_SHORT', 'med', 'Name looks too short.');
+        }
+
+        if (!staff) {
+          for (const [fk, label] of [['father', 'Father'], ['mother', 'Mother']]) {
+            const v = String(st[fk] || '');
+            if (!v.trim()) continue;
+            if (P.hasDevanagari(v)) addIssue(cls, st, 'DEV_' + fk.toUpperCase(), 'med', label + ' name is in Hindi.', { kind: 'review', patch: { [fk]: P.devToLatin(v) }, field: fk, from: v, to: P.devToLatin(v) });
+            else {
+              const f = P.fixNameLatin(v);
+              if (f !== v) addIssue(cls, st, fk.toUpperCase() + '_FORMAT', 'low', label + ' name spacing / case.', { kind: 'fix', patch: { [fk]: f }, field: fk, from: v, to: f });
+            }
+          }
+          if (!String(st.father || '').trim()) addIssue(cls, st, 'MISSING_FATHER', 'low', "Father's name missing.");
+          else if (nm.trim() && P.fixNameLatin(nm) === P.fixNameLatin(String(st.father))) addIssue(cls, st, 'FATHER_SAME', 'med', "Father's name is same as student's name.");
+        }
+
+        // --- mobiles ---
+        for (const [mk, label] of [['mobile', 'Mobile'], ['emergency', 'Emergency no.']]) {
+          const raw = String(st[mk] || '').trim();
+          if (!raw) { if (mk === 'mobile' && !staff) addIssue(cls, st, 'MISSING_MOBILE', 'low', 'Parent mobile missing.'); continue; }
+          const r = P.cleanMobile(raw);
+          if (r.status === 'ok') { if (r.value !== raw) addIssue(cls, st, mk.toUpperCase() + '_FORMAT', 'low', label + ' format.', { kind: 'fix', patch: { [mk]: r.value }, field: mk, from: raw, to: r.value }); }
+          else if (r.status === 'two') {
+            const patch = { [mk]: r.value };
+            if (mk === 'mobile' && !String(st.emergency || '').trim()) patch.emergency = r.second;
+            addIssue(cls, st, mk.toUpperCase() + '_TWO', 'med', label + ' has two numbers — split them.', { kind: 'review', patch, field: mk, from: raw, to: r.value });
+          } else if (r.status === 'fake') addIssue(cls, st, mk.toUpperCase() + '_FAKE', 'med', label + ' looks fake (' + raw + ').');
+          else if (r.status === 'badstart') addIssue(cls, st, mk.toUpperCase() + '_START', 'med', label + ' must start with 6–9 (' + raw + ').');
+          else addIssue(cls, st, mk.toUpperCase() + '_LEN', 'med', label + ' is not 10 digits (' + raw + ').');
+        }
+
+        // --- DOB & age plausibility ---
+        const dobRaw = String(st.dob || '').trim();
+        if (!dobRaw) { if (!staff) addIssue(cls, st, 'MISSING_DOB', 'low', 'Date of birth missing.'); }
+        else {
+          const d = P.parseDob(dobRaw, now.getFullYear());
+          if (!d || !d.valid) addIssue(cls, st, 'DOB_INVALID', 'high', 'DOB is not a valid date (' + dobRaw + ').');
+          else {
+            if (d.norm !== dobRaw) addIssue(cls, st, 'DOB_FORMAT', 'low', 'DOB format → DD/MM/YYYY.', { kind: d.twoDigit ? 'review' : 'fix', patch: { dob: d.norm }, field: 'dob', from: dobRaw, to: d.norm });
+            const age = P.ageOn(d, now);
+            if (age < 0) addIssue(cls, st, 'DOB_FUTURE', 'high', 'DOB is in the future.');
+            else if (staff) { if (age < 18 || age > 70) addIssue(cls, st, 'DOB_AGE', 'med', 'Staff age ' + age + ' looks wrong.'); }
+            else if (expAge != null && (age < expAge - 3 || age > expAge + 4)) addIssue(cls, st, 'DOB_AGE', 'med', 'Age ' + age + ' is unusual for ' + cls + ' (typical ~' + expAge + ').');
+          }
+        }
+
+        // --- blood group ---
+        const b = P.fixBlood(st.blood);
+        if (b.status === 'fix') addIssue(cls, st, 'BLOOD_FORMAT', 'low', 'Blood group format.', { kind: 'fix', patch: { blood: b.value }, field: 'blood', from: String(st.blood), to: b.value });
+        else if (b.status === 'invalid') addIssue(cls, st, 'BLOOD_INVALID', 'low', 'Blood group "' + st.blood + '" not recognised.');
+
+        // --- address in Hindi ---
+        const ad = String(st.address || '');
+        if (ad && P.hasDevanagari(ad)) addIssue(cls, st, 'DEV_ADDR', 'low', 'Address is in Hindi.', { kind: 'review', patch: { address: P.devToLatin(ad) }, field: 'address', from: ad, to: P.devToLatin(ad) });
+
+        if (!hasPhoto) addIssue(cls, st, 'MISSING_PHOTO', 'med', 'No photo.');
+      }
+    }
+
+    // pass 2: duplicates (roll within class, SR across whole school)
+    for (const cls of classes) {
+      const rolls = new Map();
+      for (const st of (app.studentsByClass[cls] || [])) {
+        const r = String(st.roll || '').trim().toUpperCase();
+        if (r) { if (!rolls.has(r)) rolls.set(r, []); rolls.get(r).push(st); }
+      }
+      for (const [r, arr] of rolls) if (arr.length > 1) {
+        arr.forEach((st, i) => { if (i > 0) addIssue(cls, st, 'DUP_ROLL', 'med', 'Roll ' + r + ' is also used by ' + (arr[0].name || 'another student') + '.'); });
+      }
+    }
+    const srMap = new Map();
+    for (const [cls, list] of Object.entries(app.studentsByClass || {})) for (const st of list) {
+      const s = String(st.sr || '').trim().toUpperCase();
+      if (s && !isStaffClass(cls)) { if (!srMap.has(s)) srMap.set(s, []); srMap.get(s).push({ cls, st }); }
+    }
+    for (const [s, arr] of srMap) if (arr.length > 1) arr.forEach((o, i) => {
+      if (i > 0 && perStudent.has(clsKeyOf(o.cls, o.st.id))) addIssue(o.cls, o.st, 'DUP_SR', 'med', 'SR ' + s + ' also belongs to ' + (arr[0].st.name || 'another student') + ' (' + arr[0].cls + ').');
+    });
+
+    // pass 3: fuzzy duplicates (blocked comparison — cheap even for large schools)
+    if (opts.fuzzy) {
+      const recs = [];
+      for (const [cls, list] of Object.entries(app.studentsByClass || {})) {
+        if (isStaffClass(cls)) continue;
+        for (const st of list) {
+          const k = P.nameKey(st.name);
+          if (k.length < 4) continue;
+          const dobN = (P.parseDob(st.dob) || {}).norm || '';
+          const mob = P.cleanMobile(st.mobile);
+          recs.push({ cls, st, k, fk: P.nameKey(st.father), dob: dobN, mob: mob.status === 'ok' ? mob.value : '' });
+        }
+      }
+      const buckets = new Map();
+      const put = (key, i) => { if (!buckets.has(key)) buckets.set(key, []); buckets.get(key).push(i); };
+      recs.forEach((r, i) => { put('N' + r.k.slice(0, 2), i); if (r.dob) put('D' + r.dob, i); if (r.mob) put('M' + r.mob, i); });
+      const seen = new Set();
+      const flagged = new Set();
+      for (const arr of buckets.values()) {
+        if (arr.length < 2 || arr.length > 400) continue;
+        for (let x = 0; x < arr.length; x++) for (let y = x + 1; y < arr.length; y++) {
+          const a = recs[arr[x]], b = recs[arr[y]];
+          const pk = arr[x] < arr[y] ? arr[x] + ':' + arr[y] : arr[y] + ':' + arr[x];
+          if (seen.has(pk)) continue; seen.add(pk);
+          if (a.st.id === b.st.id) continue;
+          const minLen = Math.min(a.k.length, b.k.length);
+          const dist = P.levenshtein(a.k, b.k, 2);
+          const exact = dist === 0;
+          const near = !exact && ((minLen >= 6 && dist <= 1) || (minLen >= 14 && dist <= 2));
+          if (!exact && !near) continue;
+          const fSim = (a.fk && b.fk) ? P.jaroWinkler(a.fk, b.fk) : 0;
+          let ev = 0;
+          if (fSim >= 0.94) ev++; // near-identical father; a shared surname alone must not count
+          if (a.dob && a.dob === b.dob) ev++;
+          if (a.mob && a.mob === b.mob) ev++;
+          const sameCls = a.cls === b.cls;
+          if (!((exact && (ev >= 1 || (sameCls && !a.fk && !b.fk))) || (near && ev >= 2))) continue;
+          const fkey = [a.st.id, b.st.id].sort().join('|');
+          if (flagged.has(fkey)) continue; flagged.add(fkey);
+          const later = (a.cls + a.st.id) > (b.cls + b.st.id) ? a : b, other = later === a ? b : a;
+          addIssue(later.cls, later.st, 'FUZZY_DUP', 'high', (exact ? 'Same name' : 'Very similar name') + ' as ' + other.st.name + ' (' + other.cls + ', roll ' + (other.st.roll || '-') + ') with matching ' + (ev >= 2 ? 'father + DOB/mobile' : 'father/DOB/mobile') + ' — possible duplicate.', { other: { cls: other.cls, stId: other.st.id } });
+        }
+      }
+    }
+
+    // sibling groups (info only)
+    const fam = new Map();
+    for (const [cls, list] of Object.entries(app.studentsByClass || {})) {
+      if (isStaffClass(cls)) continue;
+      for (const st of list) {
+        const m = P.cleanMobile(st.mobile);
+        const fk = P.nameKey(st.father);
+        if (m.status !== 'ok' || !fk) continue;
+        const key = m.value + '|' + fk;
+        if (!fam.has(key)) fam.set(key, []);
+        fam.get(key).push({ cls, st });
+      }
+    }
+    const siblings = [];
+    for (const arr of fam.values()) if (arr.length > 1) {
+      const names = new Set(arr.map((o) => P.nameKey(o.st.name)));
+      if (names.size > 1) siblings.push(arr);
+    }
+
+    // scoring
+    const issuesByStudent = new Map();
+    for (const it of issues) {
+      const k = clsKeyOf(it.cls, it.stId);
+      if (!issuesByStudent.has(k)) issuesByStudent.set(k, []);
+      issuesByStudent.get(k).push(it);
+    }
+    let sumScore = 0;
+    for (const [k, ps] of perStudent) {
+      const sc = Math.max(0, 100 - Math.min(100, ps.pen));
+      ps.score = sc; sumScore += sc;
+      const pc = perClass[ps.cls];
+      pc.pen += 100 - sc;
+      const list = issuesByStudent.get(k) || [];
+      pc.issues += list.length;
+      if (!list.length) nIssueFree++;
+      const hasPhoto = !!getPhotoUrl(photoKeyStudent(sch.id, ps.st.id));
+      if (hasPhoto && String(ps.st.name || '').trim() && !list.some((i) => i.sev === 'high')) { nReady++; pc.ready++; }
+    }
+    for (const c of Object.values(perClass)) c.score = c.n ? Math.round(100 - c.pen / c.n) : 100;
+    const overall = nStudents ? Math.round(sumScore / nStudents) : 100;
+    const grade = overall >= 90 ? 'A' : overall >= 80 ? 'B' : overall >= 65 ? 'C' : 'D';
+    return {
+      issues, issuesByStudent, perStudent, perClass, siblings, overall, grade,
+      nStudents, nPhoto, nReady, nIssueFree,
+      nFix: issues.filter((i) => i.kind === 'fix').length,
+      nReview: issues.filter((i) => i.kind === 'review').length,
+      nHigh: issues.filter((i) => i.sev === 'high').length,
+      scope: opts.scope === 'class' ? 'class' : 'all'
+    };
+  }
+
+  async function applyIssueFixes(list, label) {
+    const sch = getActiveSchool();
+    if (!sch || !list.length) return 0;
+    pushUndo(label);
+    let changed = 0;
+    const touched = new Set();
+    for (const it of list) {
+      const st = (app.studentsByClass[it.cls] || []).find((s) => s.id === it.stId);
+      if (!st || !it.patch) continue;
+      for (const [k, v] of Object.entries(it.patch)) {
+        if (st[k] !== v) { st[k] = v; changed++; touched.add(it.cls); st.updatedAt = serverNow(); }
+      }
+    }
+    if (changed) {
+      await persistActiveSchoolData(touched.size === 1 ? { className: [...touched][0] } : { allClasses: true });
+      try { logActivity('Data Doctor', label + ' (' + changed + ' fields)'); } catch (e) {}
+      renderAll();
+    }
+    return changed;
+  }
+
+  // =====================================================================
+  // 2. DATA DOCTOR UI
+  // =====================================================================
+  const doc = { scope: 'all', filter: 'all', shown: 40, res: null };
+  const FILTERS = [
+    ['all', 'All'], ['fix', '⚡ Auto-fixable'], ['review', '👁 Review'], ['dup', '👥 Duplicates'],
+    ['contact', '📞 Contact'], ['dob', '🎂 DOB / Age'], ['photo', '📷 Photo']
+  ];
+  const matchFilter = (it, f) => {
+    if (f === 'all') return true;
+    if (f === 'fix') return it.kind === 'fix';
+    if (f === 'review') return it.kind === 'review';
+    if (f === 'dup') return /DUP/.test(it.code);
+    if (f === 'contact') return /MOBILE|EMERGENCY/.test(it.code);
+    if (f === 'dob') return /^DOB/.test(it.code) || it.code === 'MISSING_DOB';
+    if (f === 'photo') return it.code === 'MISSING_PHOTO';
+    return true;
+  };
+
+  function ringSvg(score, grade) {
+    const r = 38, c = 2 * Math.PI * r, off = c * (1 - Math.max(0, Math.min(100, score)) / 100);
+    const col = score >= 90 ? '#16a34a' : score >= 80 ? '#65a30d' : score >= 65 ? '#d97706' : '#dc2626';
+    return `<svg class="si-ring" viewBox="0 0 96 96" role="img" aria-label="Data health ${score} of 100">
+      <circle cx="48" cy="48" r="${r}" fill="none" stroke="var(--border)" stroke-width="9"/>
+      <circle cx="48" cy="48" r="${r}" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 48 48)"/>
+      <text x="48" y="50" text-anchor="middle" font-size="24" font-weight="800" fill="var(--text)">${score}</text>
+      <text x="48" y="66" text-anchor="middle" font-size="10" font-weight="700" fill="${col}">GRADE ${grade}</text></svg>`;
+  }
+
+  function renderDoctor() {
+    const body = $('siDoctorBody');
+    if (!body) return;
+    const sch = getActiveSchool();
+    if (!sch) { body.innerHTML = '<div class="si-empty">Create or select a school first.</div>'; return; }
+    const t0 = performance.now();
+    const res = doc.res = scanData({ scope: doc.scope, fuzzy: true });
+    const ms = Math.round(performance.now() - t0);
+    const shownIssues = res.issues.filter((i) => matchFilter(i, doc.filter));
+    const groups = new Map();
+    for (const it of shownIssues) {
+      const k = clsKeyOf(it.cls, it.stId);
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(it);
+    }
+    const order = [...groups.entries()].sort((a, b) => Math.max(...b[1].map((i) => SEV_PEN[i.sev])) - Math.max(...a[1].map((i) => SEV_PEN[i.sev])));
+    const classRows = Object.entries(res.perClass).filter(([, c]) => c.n).map(([cls, c]) => {
+      const col = c.score >= 90 ? '#16a34a' : c.score >= 80 ? '#65a30d' : c.score >= 65 ? '#d97706' : '#dc2626';
+      return `<button type="button" class="si-crow" onclick="__siPickClass('${esc(cls).replace(/'/g, '&#39;')}')" title="Scan only this class">
+        <span class="si-cn">${esc(cls)}</span><span class="si-bar"><i style="width:${c.score}%;background:${col}"></i></span>
+        <span class="si-cv">${c.score}</span><span class="si-cm">${c.ready}/${c.n} ready</span></button>`;
+    }).join('');
+
+    let h = `<div class="si-sum">
+      <div class="si-ringwrap">${ringSvg(res.overall, res.grade)}</div>
+      <div class="si-stats">
+        <div><b>${res.nStudents}</b><span>scanned</span></div>
+        <div><b>${res.nReady}</b><span>print-ready</span></div>
+        <div><b>${res.issues.length}</b><span>findings</span></div>
+        <div class="${res.nFix ? 'si-good' : ''}"><b>${res.nFix}</b><span>auto-fixable</span></div>
+        <div class="${res.nHigh ? 'si-bad' : ''}"><b>${res.nHigh}</b><span>critical</span></div>
+        <div><b>${res.siblings.length}</b><span>sibling groups</span></div>
+      </div></div>
+      <div class="si-toolbar">
+        <select id="siDocScope" class="input" style="height:34px;max-width:190px;font-weight:700;"><option value="all" ${doc.scope === 'all' ? 'selected' : ''}>All classes</option><option value="class" ${doc.scope === 'class' ? 'selected' : ''}>Only: ${esc(app.activeClass)}</option></select>
+        <button class="btn btn-sm btn-success" id="siBtnFixAll" ${res.nFix ? '' : 'disabled'}>⚡ Apply ${res.nFix} safe fix${res.nFix === 1 ? '' : 'es'}</button>
+        <button class="btn btn-sm btn-soft" id="siBtnFixReview" ${res.nReview ? '' : 'disabled'}>👁 Apply ${res.nReview} suggestion${res.nReview === 1 ? '' : 's'}</button>
+        <button class="btn btn-sm" id="siBtnRescan">↻ Re-scan</button>
+      </div>`;
+    if (classRows && doc.scope === 'all') h += `<details class="si-det"><summary>Class health (${Object.values(res.perClass).filter((c) => c.n).length} classes)</summary><div class="si-crows">${classRows}</div></details>`;
+    if (res.siblings.length) h += `<details class="si-det"><summary>👨‍👩‍👧 ${res.siblings.length} sibling groups detected (same father + mobile)</summary><div class="si-sibs">${res.siblings.slice(0, 40).map((g) => `<div>${g.map((o) => `<span class="si-chip">${esc(o.st.name)} <em>${esc(o.cls)}</em></span>`).join('')}</div>`).join('')}</div></details>`;
+    h += `<div class="si-filters">${FILTERS.map(([k, l]) => `<button type="button" class="si-f ${doc.filter === k ? 'on' : ''}" data-f="${k}">${l}${k === 'all' ? ' (' + res.issues.length + ')' : ' (' + res.issues.filter((i) => matchFilter(i, k)).length + ')'}</button>`).join('')}</div>`;
+
+    if (!order.length) h += `<div class="si-empty">${res.issues.length ? 'Nothing in this filter.' : '🎉 No problems found — data is clean and print-ready.'}</div>`;
+    else {
+      h += '<div class="si-list">';
+      let idx = 0;
+      for (const [k, arr] of order.slice(0, doc.shown)) {
+        const first = arr[0];
+        const ps = res.perStudent.get(k);
+        h += `<div class="si-stu"><div class="si-stu-h"><b>${esc(first.name)}</b><span>${esc(first.cls)}${first.roll ? ' · Roll ' + esc(first.roll) : ''}</span><em class="si-sc ${ps && ps.score < 65 ? 'bad' : ps && ps.score < 85 ? 'mid' : 'ok'}">${ps ? ps.score : ''}</em>
+          <button class="btn btn-xs" onclick="__siEdit('${esc(first.cls).replace(/'/g, '&#39;')}','${esc(first.stId)}')">Edit</button></div>`;
+        for (const it of arr) {
+          const id = 'siI' + (idx++);
+          it._ui = id;
+          h += `<div class="si-iss sev-${it.sev}"><span class="si-dot"></span><div class="si-msg">${esc(it.msg)}`;
+          if (it.kind === 'fix') h += `<div class="si-ba"><s>${esc(it.from)}</s> → <b>${esc(it.to)}</b></div>`;
+          if (it.kind === 'review') h += `<div class="si-ba"><s>${esc(it.from)}</s></div><input class="input si-edit" id="${id}" value="${esc(it.to)}" maxlength="80" />`;
+          if (it.other) h += `<div class="si-ba"><a href="#" onclick="__siEdit('${esc(it.other.cls).replace(/'/g, '&#39;')}','${esc(it.other.stId)}');return false;">Open the other record</a></div>`;
+          h += '</div>';
+          if (it.kind === 'fix' || it.kind === 'review') h += `<button class="btn btn-xs btn-primary" data-apply="${id}">${it.kind === 'fix' ? 'Fix' : 'Apply'}</button>`;
+          h += '</div>';
+        }
+        h += '</div>';
+      }
+      if (order.length > doc.shown) h += `<button class="btn btn-sm" id="siBtnMore" style="width:100%;margin-top:8px;">Show more (${order.length - doc.shown} students left)</button>`;
+      h += '</div>';
+    }
+    h += `<div class="si-foot">Scanned ${res.nStudents} records in ${ms} ms, fully offline. “Safe fixes” only change spacing, case, phone/DOB/blood formats. Hindi→English and two-number splits are suggestions you can edit first. Every change is undoable (Ctrl+Z).</div>`;
+    body.innerHTML = h;
+
+    // wire
+    $('siDocScope').onchange = (e) => { doc.scope = e.target.value; doc.shown = 40; renderDoctor(); };
+    $('siBtnRescan').onclick = () => { renderDoctor(); toast('Re-scanned.', 'info'); };
+    $('siBtnFixAll').onclick = async () => {
+      const list = doc.res.issues.filter((i) => i.kind === 'fix');
+      const n = await applyIssueFixes(list, 'Data Doctor safe fixes');
+      toast(n + ' fields cleaned.', 'success'); renderDoctor();
+    };
+    $('siBtnFixReview').onclick = async () => {
+      const list = doc.res.issues.filter((i) => i.kind === 'review');
+      if (!window.confirm('Apply ' + list.length + ' suggestions (Hindi→English, DOB century, number splits)? Review a few first with the “👁 Review” filter. You can Undo.')) return;
+      const n = await applyIssueFixes(list, 'Data Doctor suggestions');
+      toast(n + ' fields updated.', 'success'); renderDoctor();
+    };
+    body.querySelectorAll('.si-f').forEach((b) => { b.onclick = () => { doc.filter = b.dataset.f; doc.shown = 40; renderDoctor(); }; });
+    const more = $('siBtnMore'); if (more) more.onclick = () => { doc.shown += 40; renderDoctor(); };
+    body.querySelectorAll('[data-apply]').forEach((b) => {
+      b.onclick = async () => {
+        const it = doc.res.issues.find((i) => i._ui === b.dataset.apply);
+        if (!it) return;
+        const patch = Object.assign({}, it.patch);
+        if (it.kind === 'review') {
+          const inp = $(it._ui);
+          const val = inp ? (/^(name|father|mother)$/.test(it.field) ? P.fixNameLatin(inp.value) : inp.value.trim().toUpperCase()) : patch[it.field];
+          if (!val) { toast('Value cannot be empty.', 'warn'); return; }
+          patch[it.field] = val;
+        }
+        await applyIssueFixes([Object.assign({}, it, { patch })], 'Data Doctor: ' + it.code);
+        renderDoctor();
+      };
+    });
+  }
+
+  window.__siPickClass = (cls) => { app.activeClass = cls; doc.scope = 'class'; doc.shown = 40; renderAll(); renderDoctor(); };
+  window.__siEdit = (cls, stId) => {
+    app.activeClass = cls; app.highlightStudentId = stId;
+    try { switchTab('students'); } catch (e) {}
+    renderAll();
+    openStudentModal(stId);
+  };
+
+  // =====================================================================
+  // 3. PHOTO QUALITY SCANNER
+  // =====================================================================
+  const qc = { results: [], running: false, cancel: false, filter: 'bad', scope: 'class', hasFace: ('FaceDetector' in window) };
+  let _qcCanvas = null;
+  function loadImage(url) {
+    return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('decode')); im.src = url; });
+  }
+  async function analyzePhoto(url, detector) {
+    const im = await loadImage(url);
+    const W = im.naturalWidth || im.width, H = im.naturalHeight || im.height;
+    const s = Math.min(1, 200 / Math.max(W, H));
+    const w = Math.max(16, Math.round(W * s)), h = Math.max(16, Math.round(H * s));
+    if (!_qcCanvas) _qcCanvas = document.createElement('canvas');
+    _qcCanvas.width = w; _qcCanvas.height = h;
+    const ctx = _qcCanvas.getContext('2d', { willReadFrequently: true });
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(im, 0, 0, w, h);
+    const px = ctx.getImageData(0, 0, w, h).data;
+    const g = new Float32Array(w * h);
+    for (let i = 0, j = 0; i < px.length; i += 4, j++) g[j] = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+    const x0 = Math.floor(w * 0.2), x1 = Math.ceil(w * 0.8), y0 = Math.floor(h * 0.12), y1 = Math.ceil(h * 0.88);
+    const hist = new Uint32Array(256);
+    let sum = 0, n = 0, bsum = 0, bn = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const v = g[y * w + x];
+      if (x >= x0 && x < x1 && y >= y0 && y < y1) { hist[Math.min(255, v | 0)]++; sum += v; n++; }
+      else if (x < w * 0.1 || x > w * 0.9 || y < h * 0.06) { bsum += v; bn++; }
+    }
+    const mean = sum / n, bmean = bn ? bsum / bn : mean;
+    const pct = (p) => { let acc = 0; const t = n * p; for (let i = 0; i < 256; i++) { acc += hist[i]; if (acc >= t) return i; } return 255; };
+    const p2 = pct(0.02), p98 = pct(0.98), range = Math.max(1, p98 - p2);
+    // edge width: contrast range ÷ steepest-edge slope (px at the 200px analysis scale)
+    const mags = [];
+    for (let y = Math.max(1, y0); y < Math.min(h - 1, y1); y++) for (let x = Math.max(1, x0); x < Math.min(w - 1, x1); x++) {
+      const gx = (g[y * w + x + 1] - g[y * w + x - 1]) / 2, gy = (g[(y + 1) * w + x] - g[(y - 1) * w + x]) / 2;
+      mags.push(Math.sqrt(gx * gx + gy * gy));
+    }
+    mags.sort((a, b) => a - b);
+    const m98 = mags.length ? mags[Math.min(mags.length - 1, Math.floor(mags.length * 0.985))] : 1;
+    const edgeW = range / Math.max(0.5, m98);
+
+    const issues = []; let score = 100;
+    const bad = (code, sev, text, pen) => { issues.push({ code, sev, text }); score -= pen; };
+    if (edgeW > QC_T.blur) bad('BLUR', 'bad', 'Looks blurry — retake with steady hands & focus', 38);
+    else if (edgeW > QC_T.soft) bad('SOFT', 'warn', 'Slightly soft focus', 14);
+    if (mean < QC_T.dark) bad('DARK', 'bad', 'Too dark — retake in better light', 28);
+    else if (mean > QC_T.bright) bad('BRIGHT', 'warn', 'Over-exposed / washed out', 20);
+    if (bmean - mean > QC_T.backlit && mean < 120) bad('BACKLIT', 'bad', 'Backlit — face is darker than background', 22);
+    if (range < QC_T.flat && mean >= QC_T.dark && mean <= QC_T.bright) bad('FLAT', 'warn', 'Low contrast / foggy', 12);
+    if (Math.min(W, H) < 200 || H < 260) bad('LOWRES', 'bad', 'Very low resolution (' + W + '×' + H + ') — will print pixelated', 26);
+    else if (H < 340) bad('LOWRES2', 'warn', 'Low resolution (' + W + '×' + H + ')', 8);
+    let faces = null;
+    if (detector) {
+      try {
+        const f = await detector.detect(im);
+        faces = f.length;
+        if (!f.length) bad('NOFACE', 'bad', 'No face detected', 40);
+        else {
+          if (f.length > 1) bad('MULTIFACE', 'warn', f.length + ' faces in photo', 14);
+          const bb = f.slice().sort((a, b) => b.boundingBox.width * b.boundingBox.height - a.boundingBox.width * a.boundingBox.height)[0].boundingBox;
+          if (bb.height / H < 0.17) bad('SMALLFACE', 'warn', 'Face too small — zoom in / Auto-Fit', 12);
+          const cx = (bb.x + bb.width / 2) / W;
+          if (cx < 0.22 || cx > 0.78) bad('OFFCENTER', 'warn', 'Face is off-centre', 8);
+        }
+      } catch (e) { /* detector failed on this image */ }
+    }
+    return { score: Math.max(0, Math.round(score)), issues, metrics: { W, H, mean: Math.round(mean), range, edgeW: +edgeW.toFixed(2), faces } };
+  }
+  // Calibrated on synthetic portraits (480×600 JPEG, sensor noise): sharp ≈ 2.0, σ3px blur ≈ 3.6, σ6px ≈ 5.4, σ12px ≈ 10.5.
+  // Thresholds sit above those so natural, slightly soft real-world edges are not flagged.
+  const QC_T = { blur: 6.0, soft: 4.2, dark: 62, bright: 208, backlit: 55, flat: 55 };
+
+  async function runPhotoQc() {
+    const sch = getActiveSchool();
+    if (!sch || qc.running) return;
+    qc.running = true; qc.cancel = false; qc.results = [];
+    const prog = $('siQcProg'), btn = $('siQcRun');
+    btn.textContent = '■ Stop';
+    const classes = qc.scope === 'all' ? Object.keys(app.studentsByClass) : [app.activeClass];
+    const items = [];
+    let missing = 0;
+    for (const cls of classes) for (const st of (app.studentsByClass[cls] || [])) {
+      const url = getPhotoUrl(photoKeyStudent(sch.id, st.id));
+      if (url) items.push({ cls, st, url }); else missing++;
+    }
+    let detector = null;
+    if (qc.hasFace) { try { detector = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 4 }); } catch (e) { detector = null; } }
+    $('siQcNote').textContent = detector ? 'Face detection: on' : 'Face detection not supported in this browser — checking focus, light & resolution only.';
+    for (let i = 0; i < items.length && !qc.cancel; i++) {
+      try {
+        const r = await analyzePhoto(items[i].url, detector);
+        qc.results.push(Object.assign({ cls: items[i].cls, st: items[i].st, url: items[i].url }, r));
+      } catch (e) { qc.results.push({ cls: items[i].cls, st: items[i].st, url: items[i].url, score: 0, issues: [{ code: 'DECODE', sev: 'bad', text: 'Photo could not be decoded — re-upload' }], metrics: {} }); }
+      prog.style.width = Math.round(((i + 1) / items.length) * 100) + '%';
+      if (i % 4 === 3) { renderQcList(missing, items.length, true); await sleep0(); }
+    }
+    qc.running = false; btn.textContent = '▶ Scan photos'; prog.style.width = '0';
+    renderQcList(missing, items.length, false);
+  }
+
+  function renderQcList(missing, total, partial) {
+    const box = $('siQcList'); if (!box) return;
+    const R = qc.results.slice().sort((a, b) => a.score - b.score);
+    const nBad = R.filter((r) => r.score < 65).length, nChk = R.filter((r) => r.score >= 65 && r.score < 85).length, nOk = R.length - nBad - nChk;
+    $('siQcSum').innerHTML = `<div class="si-stats"><div class="si-bad"><b>${nBad}</b><span>retake</span></div><div><b>${nChk}</b><span>check</span></div><div class="si-good"><b>${nOk}</b><span>good</span></div><div><b>${missing || 0}</b><span>no photo</span></div></div>`;
+    $('siQcFilters').innerHTML = [['bad', 'Retake (' + nBad + ')'], ['check', 'Check (' + nChk + ')'], ['all', 'All (' + R.length + ')']].map(([k, l]) => `<button type="button" class="si-f ${qc.filter === k ? 'on' : ''}" data-f="${k}">${l}</button>`).join('');
+    $('siQcFilters').querySelectorAll('.si-f').forEach((b) => { b.onclick = () => { qc.filter = b.dataset.f; renderQcList(missing, total, false); }; });
+    const view = R.filter((r) => qc.filter === 'all' ? true : qc.filter === 'bad' ? r.score < 65 : (r.score >= 65 && r.score < 85)).slice(0, 80);
+    box.innerHTML = view.length ? view.map((r) => `<div class="si-qrow"><img src="${esc(r.url)}" alt="" loading="lazy" /><div class="si-qmid"><b>${esc(r.st.name || '-')}</b><span>${esc(r.cls)}${r.st.roll ? ' · Roll ' + esc(r.st.roll) : ''}</span>
+        <div>${r.issues.length ? r.issues.map((i) => `<em class="si-tag ${i.sev}">${esc(i.text)}</em>`).join('') : '<em class="si-tag ok">Looks good</em>'}</div></div>
+        <div class="si-qr"><i class="si-pill ${r.score < 65 ? 'bad' : r.score < 85 ? 'mid' : 'ok'}">${r.score}</i>
+        <button class="btn btn-xs" onclick="__siQcFit('${esc(r.cls).replace(/'/g, '&#39;')}','${esc(r.st.id)}')">Auto-Fit</button>
+        <button class="btn btn-xs" onclick="__siEdit('${esc(r.cls).replace(/'/g, '&#39;')}','${esc(r.st.id)}')">Replace</button></div></div>`).join('')
+      : `<div class="si-empty">${partial ? 'Scanning…' : R.length ? '✅ Nothing here.' : 'Tap “Scan photos” to analyse focus, lighting, resolution and faces — all on this device.'}</div>`;
+  }
+  window.__siQcFit = async (cls, stId) => { app.activeClass = cls; await autoFitSingleStudent(stId); };
+  function shareRetakeList() {
+    const bad = qc.results.filter((r) => r.score < 65).sort((a, b) => a.cls.localeCompare(b.cls));
+    if (!bad.length) { toast('No photos need a retake.', 'info'); return; }
+    const sch = getActiveSchool();
+    const lines = bad.map((r, i) => `${i + 1}. ${r.st.name} (${r.cls}${r.st.roll ? ', Roll ' + r.st.roll : ''}) — ${r.issues.map((x) => x.text.split(' — ')[0]).join(', ')}`);
+    openWaPreview('', `*${sch ? sch.name : 'School'} — Photo retake list*\nThese ID-card photos need to be taken again (plain background, face centred, good light, no blur):\n\n${lines.join('\n')}`, 'Photo Retake List');
+  }
+
+  // =====================================================================
+  // 4. SIGNED QR (anti-forgery) + VERIFY CARD
+  // =====================================================================
+  function randHex(bytes) { const a = new Uint8Array(bytes); crypto.getRandomValues(a); return Array.from(a, (b) => b.toString(16).padStart(2, '0')).join(''); }
+  async function ensureQrKey(sch, persist) {
+    if (!sch.qrKey || !/^[0-9a-f]{32}$/.test(sch.qrKey)) {
+      sch.qrKey = randHex(16);
+      if (persist !== false) { try { await persistSchoolProfile(sch); } catch (e) {} }
+    }
+    return sch.qrKey;
+  }
+  const keyFingerprint = (k) => (k ? P.sha256Hex('fp:' + k).slice(0, 6).toUpperCase() : '—');
+
+  function installSignedQr() {
+    const origQr = window.buildStudentQrText;
+    if (typeof origQr !== 'function' || origQr.__si) return;
+    const wrapped = function (sch, st) {
+      const base = origQr(sch, st);
+      try {
+        if (!getIdSettings().signedQr) return base;
+        if (!sch.qrKey) { ensureQrKey(sch, true); }
+        return base + ' | SIG:' + P.signQrPayload(sch.qrKey, base);
+      } catch (e) { return base; }
+    };
+    wrapped.__si = true;
+    window.buildStudentQrText = wrapped;
+    const origUpd = window.updateIdSetting;
+    window.updateIdSetting = async function (patch) {
+      if (patch && patch.signedQr) { const s = getActiveSchool(); if (s) await ensureQrKey(s, true); }
+      const r = await origUpd.apply(this, arguments);
+      if (patch && Object.prototype.hasOwnProperty.call(patch, 'signedQr')) { toast(patch.signedQr ? 'Signed QR ON — new cards carry an anti-forgery signature.' : 'Signed QR OFF.', 'info'); refreshVerifyHeader(); }
+      return r;
+    };
+    // toggle pill in "Visible Fields"
+    const grid = $('fieldToggles');
+    if (grid && !grid.querySelector('[data-field="signedQr"]')) {
+      const lab = document.createElement('label');
+      lab.className = 'chk-pill';
+      lab.title = 'Adds an HMAC signature to the QR so fake cards can be detected';
+      lab.innerHTML = '<input type="checkbox" data-field="signedQr" /> 🔐 Signed QR';
+      grid.appendChild(lab);
+      lab.querySelector('input').addEventListener('change', (e) => window.updateIdSetting({ signedQr: e.target.checked }));
+      try { if (getActiveSchool()) renderIdCardsSidebar(); } catch (e) {}
+    }
+  }
+
+  const vf = { stream: null, raf: 0 };
+  function refreshVerifyHeader() {
+    const sch = getActiveSchool(); const el = $('siVfState'); if (!el) return;
+    const on = sch && getIdSettings().signedQr;
+    el.innerHTML = sch ? `Signed QR for <b>${esc(sch.name)}</b>: <b class="${on ? 'si-good-t' : 'si-warn-t'}">${on ? 'ON' : 'OFF'}</b> · key ID <code>${keyFingerprint(sch.qrKey)}</code>` : 'No school selected.';
+    const t = $('siVfToggle'); if (t) t.textContent = on ? 'Turn signing OFF' : '🔐 Turn signing ON';
+    const sup = ('BarcodeDetector' in window);
+    const cam = $('siVfCam'), ph = $('siVfPhotoLbl');
+    if (cam) cam.style.display = sup ? '' : 'none';
+    if (ph) ph.style.display = sup ? '' : 'none';
+    const note = $('siVfNote'); if (note) note.textContent = sup ? '' : 'Camera scan is not supported in this browser — scan the card with any QR app and paste the text below.';
+  }
+
+  function verifyText(raw) {
+    const out = $('siVfResult'); if (!out) return;
+    const text = String(raw || '').trim();
+    if (!text) { out.innerHTML = '<div class="si-empty">Paste or scan a card QR first.</div>'; return; }
+    const { payload, sig } = P.splitSignedQr(text);
+    const fields = P.parseQrPayload(payload);
+    let verdict, schoolHit = null;
+    if (!sig) verdict = 'unsigned';
+    else {
+      const cands = [];
+      const act = getActiveSchool(); if (act) cands.push(act);
+      for (const s of app.schools) if (s !== act) cands.push(s);
+      for (const s of cands) if (s.qrKey && P.signQrPayload(s.qrKey, payload) === sig) { schoolHit = s; break; }
+      verdict = schoolHit ? 'ok' : (cands.some((s) => s.qrKey) ? 'bad' : 'nokey');
+    }
+    const meta = {
+      ok: ['✅', 'AUTHENTIC', 'si-v-ok', 'Signature matches the school key. Details below were issued by this school.'],
+      bad: ['⛔', 'FORGED / TAMPERED', 'si-v-bad', 'Signature does not match any key on this device. The card text was edited, copied from another school, or the key was rotated.'],
+      unsigned: ['⚠️', 'UNSIGNED QR', 'si-v-warn', 'This QR has no signature (older card, or “Signed QR” was OFF). It cannot be proven authentic.'],
+      nokey: ['⚠️', 'CANNOT CHECK', 'si-v-warn', 'No signing key exists on this device yet. Turn Signed QR on, or open the app that issued the card.']
+    }[verdict];
+    let h = `<div class="si-verdict ${meta[2]}"><div class="si-vi">${meta[0]}</div><div><b>${meta[1]}</b><div>${meta[3]}</div>${schoolHit ? `<div class="si-vs">Issued by: <b>${esc(schoolHit.name)}</b></div>` : ''}</div></div>`;
+    const rows = [['Name', fields.NAME], ['Class', fields.CLS], ['Roll', fields.ROLL], ['SR', fields.SR], ['Father', fields.F], ['Mobile', fields.MOB]].filter((r) => r[1]);
+    // compare with the live record
+    let rec = null;
+    if (schoolHit && schoolHit.id === app.activeSchoolId) {
+      const nk = P.nameKey(fields.NAME);
+      for (const [cls, list] of Object.entries(app.studentsByClass)) for (const st of list) {
+        if (P.nameKey(st.name) === nk && (!fields.ROLL || String(st.roll || '-') === fields.ROLL)) { rec = { cls, st }; break; }
+      }
+      if (!rec) for (const [cls, list] of Object.entries(app.studentsByClass)) for (const st of list) if (P.nameKey(st.name) === nk && !rec) rec = { cls, st };
+    }
+    if (rows.length) {
+      h += '<table class="si-vt">' + rows.map(([k, v]) => {
+        let chip = '';
+        if (rec) {
+          const cur = { Name: rec.st.name, Roll: rec.st.roll, SR: rec.st.sr, Father: rec.st.father, Mobile: rec.st.mobile, Class: rec.cls }[k];
+          const same = String(cur || '').trim().toUpperCase() === String(v).trim().toUpperCase();
+          chip = same ? '<i class="si-ok-c">✓ current</i>' : `<i class="si-no-c">now: ${esc(cur || '—')}</i>`;
+        }
+        return `<tr><th>${k}</th><td>${esc(v)}</td><td>${chip}</td></tr>`;
+      }).join('') + '</table>';
+    }
+    if (verdict === 'ok') {
+      if (rec) {
+        const changed = ['Roll', 'SR', 'Father', 'Mobile'].some((k) => { const c = { Roll: rec.st.roll, SR: rec.st.sr, Father: rec.st.father, Mobile: rec.st.mobile }[k]; return c && String(c).toUpperCase() !== String(fields[{ Roll: 'ROLL', SR: 'SR', Father: 'F', Mobile: 'MOB' }[k]] || '').toUpperCase(); });
+        h += `<div class="si-vnote ${changed ? 'warn' : 'ok'}">${changed ? '⚠️ Genuine card, but the student record has changed since printing — consider re-issuing.' : '✓ Matches the current student record.'}</div>`;
+      } else if (schoolHit && schoolHit.id === app.activeSchoolId) h += '<div class="si-vnote warn">Genuine card, but this student is not in the current records (left school / removed?).</div>';
+    }
+    out.innerHTML = h;
+    try { logActivity('Verify Card', verdict.toUpperCase() + (fields.NAME ? ' · ' + fields.NAME : '')); } catch (e) {}
+  }
+
+  async function startCamScan() {
+    stopCamScan();
+    const video = $('siVfVideo');
+    try {
+      const det = new window.BarcodeDetector({ formats: ['qr_code'] });
+      vf.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      video.srcObject = vf.stream; video.style.display = 'block';
+      await video.play();
+      const tick = async () => {
+        if (!vf.stream) return;
+        try {
+          const codes = await det.detect(video);
+          if (codes && codes.length) { $('siVfInput').value = codes[0].rawValue; stopCamScan(); verifyText(codes[0].rawValue); return; }
+        } catch (e) {}
+        vf.raf = requestAnimationFrame(() => setTimeout(tick, 120));
+      };
+      tick();
+    } catch (e) { toast('Camera unavailable: ' + (e && e.message ? e.message : 'permission denied'), 'warn'); stopCamScan(); }
+  }
+  function stopCamScan() {
+    if (vf.raf) cancelAnimationFrame(vf.raf); vf.raf = 0;
+    if (vf.stream) { vf.stream.getTracks().forEach((t) => t.stop()); vf.stream = null; }
+    const v = $('siVfVideo'); if (v) { v.srcObject = null; v.style.display = 'none'; }
+  }
+  async function scanQrFromPhoto(file) {
+    if (!file) return;
+    try {
+      const det = new window.BarcodeDetector({ formats: ['qr_code'] });
+      const bmp = await createImageBitmap(file);
+      const codes = await det.detect(bmp);
+      if (!codes.length) { toast('No QR found in that photo.', 'warn'); return; }
+      $('siVfInput').value = codes[0].rawValue; verifyText(codes[0].rawValue);
+    } catch (e) { toast('Could not read QR from photo.', 'warn'); }
+  }
+
+  // =====================================================================
+  // 5. COMMAND PALETTE (extends Ctrl+K search)
+  // =====================================================================
+  const click = (id) => () => { const b = $(id); if (b) b.click(); };
+  const COMMANDS = [
+    { l: 'Open Data Doctor', k: 'doctor audit clean fix data quality health', run: () => openDoctor() },
+    { l: 'Scan photo quality', k: 'photo blur dark quality retake scan', run: () => openQc() },
+    { l: 'Verify ID card (QR)', k: 'verify qr authentic fake forged signed scan check', run: () => openVerify() },
+    { l: 'Go to Students tab', k: 'students list records tab', run: () => switchTab('students') },
+    { l: 'Go to ID Cards (design) tab', k: 'cards design template layout tab', run: () => switchTab('cards') },
+    { l: 'Go to Print & A4 tab', k: 'print a4 preview tab', run: () => switchTab('print') },
+    { l: 'Open Corel Studio', k: 'corel studio custom design editor drag font logo', run: () => switchTab('studio') },
+    { l: 'Run Print Preflight', k: 'preflight overflow clip check print pdf cards ready', run: () => openPreflight('targets') },
+    { l: 'Export A4 duplex PDF', k: 'export pdf a4 duplex print', run: () => { switchTab('print'); click('btnExportA4Pdf')(); } },
+    { l: 'Export batch PNG ZIP', k: 'export png zip batch images', run: () => { switchTab('print'); click('btnExportBatchZip')(); } },
+    { l: 'Backup school (JSON)', k: 'backup export json save school', run: () => exportFullSchoolJson() },
+    { l: 'Add student', k: 'add new student create', run: click('btnAddStudent') },
+    { l: 'Toggle dark mode', k: 'dark light theme mode night', run: click('btnDarkMode') },
+    { l: 'Undo last change', k: 'undo revert back', run: () => performUndo() },
+    { l: 'Open settings', k: 'settings pin lock snapshots', run: click('btnSettings') },
+    { l: 'Manage schools', k: 'schools manager logo assets switch', run: click('btnSchoolManager') },
+    { l: 'Cloud sync', k: 'firebase cloud sync push pull', run: click('btnCloudSync') }
+  ];
+  let _cmdShown = [];
+  function matchCommands(q, limit) {
+    const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+    const scored = [];
+    for (const c of COMMANDS) {
+      if (!words.length) { scored.push([0, c]); continue; }
+      const labelToks = c.l.toLowerCase().split(/\s+/);
+      const allToks = (c.l + ' ' + c.k).toLowerCase().split(/\s+/);
+      // rank: label-word match (0) beats keyword-only match (1) — so ">dark" runs "Toggle dark mode", not a photo tool
+      if (words.every((w) => labelToks.some((t) => t.startsWith(w)))) scored.push([0, c]);
+      else if (words.every((w) => allToks.some((t) => t.startsWith(w)))) scored.push([1, c]);
+    }
+    return scored.sort((a, b) => a[0] - b[0]).slice(0, limit).map((s) => s[1]);
+  }
+  function installPalette() {
+    const orig = window.renderGlobalSearch;
+    if (typeof orig !== 'function' || orig.__si) return;
+    const wrapped = function (query) {
+      const q = String(query || '').trim();
+      const cmdMode = q.startsWith('>');
+      const term = cmdMode ? q.slice(1).trim() : q;
+      let cmds = [];
+      if (cmdMode) cmds = matchCommands(term, 12);
+      else if (term.length >= 3) cmds = matchCommands(term, 3);
+      _cmdShown = cmds;
+      if (cmdMode) {
+        const res = $('globalSearchResults');
+        res.innerHTML = cmds.length ? cmdHtml(cmds) : '<div class="si-empty">No command matches.</div>';
+        return;
+      }
+      orig.apply(this, arguments);
+      if (cmds.length) $('globalSearchResults').insertAdjacentHTML('afterbegin', '<div class="si-cmd-h">Commands</div>' + cmdHtml(cmds) + '<div class="si-cmd-h">Students</div>');
+    };
+    wrapped.__si = true;
+    window.renderGlobalSearch = wrapped;
+    const inp = $('globalSearchInput');
+    if (inp) {
+      inp.placeholder = 'Search students — or type > for commands';
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && _cmdShown.length && inp.value.trim().startsWith('>')) { e.preventDefault(); window.__siRunCmd(0); }
+      });
+    }
+  }
+  const cmdHtml = (cmds) => cmds.map((c, i) => `<div class="search-result-item si-cmd" onclick="__siRunCmd(${i})"><div><div style="font-weight:800;font-size:13px;">⌘ ${esc(c.l)}</div></div><span class="badge badge-info">Run</span></div>`).join('');
+  window.__siRunCmd = (i) => {
+    const c = _cmdShown[i]; if (!c) return;
+    closeModal('modalGlobalSearch');
+    try { c.run(); } catch (e) { toast('Command failed: ' + (e && e.message), 'error'); }
+  };
+
+  // =====================================================================
+  // 5B. PRINT PREFLIGHT ENGINE (Overflow, Clipping, Photos & Fields)
+  // =====================================================================
+  const pf = { scope: 'targets', filter: 'all', running: false, items: [], globals: [], forExport: false };
+
+  function getPreflightTargets(scope) {
+    const sch = getActiveSchool();
+    if (!sch) return [];
+    if (scope === 'all') {
+      const out = [];
+      for (const cls of Object.keys(sch.classes || {})) {
+        for (const st of (sch.classes[cls] || [])) out.push({ st, cls });
+      }
+      return out;
+    }
+    if (scope === 'class') {
+      return (getActiveStudents() || []).map((st) => ({ st, cls: app.activeClass }));
+    }
+    const list = typeof getTargetStudentsForExport === 'function' ? getTargetStudentsForExport() : getActiveStudents();
+    return (list || []).map((st) => {
+      let cls = app.activeClass;
+      if (sch.classes && !(sch.classes[cls] || []).some((x) => x.id === st.id)) {
+        for (const k of Object.keys(sch.classes)) {
+          if ((sch.classes[k] || []).some((x) => x.id === st.id)) { cls = k; break; }
+        }
+      }
+      return { st, cls };
+    });
+  }
+
+  function measureCardDomOverflows(sandbox, sideLabel, cardW, cardH) {
+    const issues = [];
+    const root = sandbox.firstElementChild || sandbox;
+    const cardRect = sandbox.getBoundingClientRect();
+    const seenTexts = new Set();
+    const allEls = root.querySelectorAll('*');
+
+    for (let i = 0; i < allEls.length; i++) {
+      const el = allEls[i];
+      if (!el || el.tagName === 'SVG' || el.tagName === 'PATH' || el.tagName === 'IMG' || el.tagName === 'CANVAS' || el.tagName === 'BR' || el.tagName === 'HR') continue;
+      const cs = window.getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) continue;
+
+      // Check only elements that directly hold non-empty text
+      let directText = '';
+      for (let n = 0; n < el.childNodes.length; n++) {
+        if (el.childNodes[n].nodeType === 3) directText += el.childNodes[n].nodeValue;
+      }
+      directText = directText.replace(/\s+/g, ' ').trim();
+      if (!directText || directText.length < 2) continue;
+
+      const cw = el.clientWidth;
+      const ch = el.clientHeight;
+      const sw = el.scrollWidth;
+      const sh = el.scrollHeight;
+      const rect = el.getBoundingClientRect();
+      const shortTxt = directText.length > 26 ? directText.slice(0, 24) + '…' : directText;
+
+      // 1. Horizontal overflow (clipped or ellipsis or spilling)
+      if (cw > 10 && sw > cw + 3) {
+        const diff = Math.round(sw - cw);
+        const key = `${sideLabel}:h:${shortTxt}`;
+        if (!seenTexts.has(key)) {
+          seenTexts.add(key);
+          issues.push({
+            sev: diff >= 14 ? 'err' : 'warn',
+            cat: 'overflow',
+            msg: `${sideLabel}: Text overflows right (+${diff}px) — "${shortTxt}"`
+          });
+        }
+        continue;
+      }
+
+      // 2. Vertical clipping inside fixed/clamped box
+      const ovY = cs.overflowY;
+      if (ch > 8 && sh > ch + 4 && (ovY === 'hidden' || ovY === 'clip' || cs.webkitLineClamp !== 'none')) {
+        const diff = Math.round(sh - ch);
+        const key = `${sideLabel}:v:${shortTxt}`;
+        if (!seenTexts.has(key)) {
+          seenTexts.add(key);
+          issues.push({
+            sev: diff >= 12 ? 'err' : 'warn',
+            cat: 'overflow',
+            msg: `${sideLabel}: Text clipped vertically (+${diff}px) — "${shortTxt}"`
+          });
+        }
+        continue;
+      }
+
+      // 3. Escapes physical card edge (catches Corel Studio or absolute-positioned spillover)
+      if (rect.width > 4 && rect.height > 4) {
+        const outR = Math.round(rect.right - cardRect.right);
+        const outB = Math.round(rect.bottom - cardRect.bottom);
+        if (outR > 3 || outB > 3) {
+          const key = `${sideLabel}:edge:${shortTxt}`;
+          if (!seenTexts.has(key)) {
+            seenTexts.add(key);
+            issues.push({
+              sev: 'err',
+              cat: 'overflow',
+              msg: `${sideLabel}: Goes outside card edge (+${Math.max(outR, outB)}px) — "${shortTxt}"`
+            });
+          }
+        }
+      }
+    }
+    return issues;
+  }
+
+  function inspectStudentForPreflight(sch, st, cls, cfg, sandbox, cardW, cardH) {
+    const issues = [];
+    const photoUrl = getPhotoUrl(photoKeyStudent(sch.id, st.id));
+    const isPort = cfg.orientation === 'portrait';
+
+    // 1. Photo check
+    if (!photoUrl) {
+      issues.push({ sev: 'err', cat: 'photo', msg: 'Missing student photo' });
+    }
+
+    // 2. Core & visible field checks
+    const nameStr = String(st.name || '').trim();
+    if (!nameStr) {
+      issues.push({ sev: 'err', cat: 'missing', msg: 'Blank name' });
+    }
+    if (cfg.showFather && !String(st.father || '').trim()) {
+      issues.push({ sev: 'warn', cat: 'missing', msg: 'Missing Father name' });
+    }
+    if (cfg.showMother && !String(st.mother || '').trim()) {
+      issues.push({ sev: 'warn', cat: 'missing', msg: 'Missing Mother name' });
+    }
+    if (cfg.showMobile && !String(st.mobile || '').trim()) {
+      issues.push({ sev: 'warn', cat: 'missing', msg: 'Missing Mobile' });
+    }
+    if (cfg.showDob && !String(st.dob || '').trim()) {
+      issues.push({ sev: 'warn', cat: 'missing', msg: 'Missing DOB' });
+    }
+    if (cfg.showAddress && !String(st.address || '').trim()) {
+      issues.push({ sev: 'warn', cat: 'missing', msg: 'Missing Address' });
+    }
+    if (cfg.showBlood && !String(st.blood || '').trim()) {
+      issues.push({ sev: 'warn', cat: 'missing', msg: 'Missing Blood Group' });
+    }
+
+    // 3. Live DOM overflow measurement on Front (and Back if enabled)
+    try {
+      if ((cfg.side === 'front' || cfg.side === 'both') && typeof renderFrontCardHtml === 'function') {
+        sandbox.innerHTML = renderFrontCardHtml(sch, st, cfg);
+        issues.push(...measureCardDomOverflows(sandbox, 'Front', cardW, cardH));
+      }
+      if ((cfg.side === 'back' || cfg.side === 'both') && typeof renderBackCardHtml === 'function') {
+        sandbox.innerHTML = renderBackCardHtml(sch, st, cfg);
+        issues.push(...measureCardDomOverflows(sandbox, 'Back', cardW, cardH));
+      }
+    } catch (e) { /* keep non-DOM checks */ }
+
+    // 4. Vector PDF width heuristic (in case DOM wraps differently from jsPDF vector text)
+    const hasNameOv = issues.some((x) => x.cat === 'overflow' && x.msg.toLowerCase().includes(nameStr.slice(0, 10).toLowerCase()));
+    if (!hasNameOv && nameStr.length > (isPort ? 26 : 34)) {
+      issues.push({ sev: 'warn', cat: 'overflow', msg: `Long name (${nameStr.length} chars) may tighten in vector PDF` });
+    }
+    const addrStr = String(st.address || '').trim();
+    if (cfg.showAddress && addrStr.length > (isPort ? 72 : 90) && !issues.some((x) => x.cat === 'overflow' && x.msg.includes('Address'))) {
+      issues.push({ sev: 'warn', cat: 'overflow', msg: `Very long address (${addrStr.length} chars) may wrap tightly` });
+    }
+
+    const level = issues.some((x) => x.sev === 'err') ? 'err' : issues.length ? 'warn' : 'ok';
+    return { st, cls, photoUrl, issues, level };
+  }
+
+  function renderPreflightUI() {
+    const sch = getActiveSchool();
+    const gEl = $('siPfGlobal'), kEl = $('siPfKpis'), pEl = $('siPfPills'), lEl = $('siPfList'), expBtn = $('siPfExport'), shBtn = $('siPfShare');
+    if (!gEl || !kEl || !pEl || !lEl) return;
+
+    const total = pf.items.length;
+    const ready = pf.items.filter((x) => x.level === 'ok').length;
+    const errCnt = pf.items.filter((x) => x.level === 'err').length;
+    const warnCnt = pf.items.filter((x) => x.level === 'warn').length;
+    const ovCnt = pf.items.filter((x) => x.issues.some((i) => i.cat === 'overflow')).length;
+    const phCnt = pf.items.filter((x) => x.issues.some((i) => i.cat === 'photo')).length;
+    const msCnt = pf.items.filter((x) => x.issues.some((i) => i.cat === 'missing')).length;
+    const anyProblem = errCnt + warnCnt + pf.globals.filter((g) => g.sev !== 'info').length;
+
+    // Global school/layout status
+    if (!pf.globals.length) {
+      gEl.innerHTML = `<div class="si-pf-global ok">✅ <b>Print Setup Ready</b> — School name, assets, and card layout look clean.</div>`;
+    } else {
+      const hasHard = pf.globals.some((g) => g.sev !== 'info');
+      gEl.innerHTML = `<div class="si-pf-global ${hasHard ? '' : 'ok'}">${pf.globals.map((g) => `<div>${g.sev === 'err' ? '🛑' : g.sev === 'warn' ? '⚠️' : 'ℹ️'} ${esc(g.msg)}</div>`).join('')}</div>`;
+    }
+
+    kEl.innerHTML = `
+      <div class="si-pf-kpis">
+        <div class="si-pf-kpi"><b>${total}</b><span>Cards</span></div>
+        <div class="si-pf-kpi ok"><b>${ready}</b><span>Ready</span></div>
+        <div class="si-pf-kpi ${ovCnt ? 'err' : 'ok'}"><b>${ovCnt}</b><span>Overflow</span></div>
+        <div class="si-pf-kpi ${phCnt ? 'err' : 'ok'}"><b>${phCnt}</b><span>No Photo</span></div>
+        <div class="si-pf-kpi ${msCnt ? 'warn' : 'ok'}"><b>${msCnt}</b><span>Blank Data</span></div>
+      </div>`;
+
+    const pills = [
+      ['all', `Issues (${errCnt + warnCnt})`],
+      ['overflow', `Overflow (${ovCnt})`],
+      ['photo', `No Photo (${phCnt})`],
+      ['missing', `Blank Fields (${msCnt})`],
+      ['ready', `Ready (${ready})`]
+    ];
+    pEl.innerHTML = pills.map(([id, lbl]) => `<button type="button" class="si-pf-pill ${pf.filter === id ? 'active' : ''}" data-pf-filter="${id}">${lbl}</button>`).join('');
+    pEl.querySelectorAll('[data-pf-filter]').forEach((b) => {
+      b.addEventListener('click', () => { pf.filter = b.dataset.pfFilter; renderPreflightUI(); });
+    });
+
+    if (expBtn) {
+      expBtn.textContent = anyProblem ? '🖨️ Export PDF Anyway' : '🖨️ Export Clean PDF';
+      expBtn.className = anyProblem ? 'btn btn-sm btn-accent' : 'btn btn-sm btn-success';
+    }
+    if (shBtn) shBtn.style.display = (errCnt + warnCnt) > 0 ? 'inline-flex' : 'none';
+
+    let shown = pf.items;
+    if (pf.filter === 'all') shown = pf.items.filter((x) => x.level !== 'ok');
+    else if (pf.filter === 'overflow') shown = pf.items.filter((x) => x.issues.some((i) => i.cat === 'overflow'));
+    else if (pf.filter === 'photo') shown = pf.items.filter((x) => x.issues.some((i) => i.cat === 'photo'));
+    else if (pf.filter === 'missing') shown = pf.items.filter((x) => x.issues.some((i) => i.cat === 'missing'));
+    else if (pf.filter === 'ready') shown = pf.items.filter((x) => x.level === 'ok');
+
+    if (!total) {
+      lEl.innerHTML = '<div class="si-empty">No cards found in this scope.</div>';
+      return;
+    }
+    if (!shown.length) {
+      lEl.innerHTML = `<div class="si-empty" style="color:#16a34a;font-weight:700;">✅ ${pf.filter === 'all' ? 'All ' + total + ' cards passed Print Preflight with zero issues!' : 'No cards in this filter.'}</div>`;
+      return;
+    }
+
+    lEl.innerHTML = shown.slice(0, 120).map((item) => {
+      const st = item.st;
+      const thumb = item.photoUrl
+        ? `<img class="si-pf-thumb" src="${item.photoUrl}" alt="" />`
+        : `<div class="si-pf-thumb">👤</div>`;
+      const tags = item.issues.length
+        ? item.issues.map((i) => `<span class="si-pf-tag ${i.sev}">${esc(i.msg)}</span>`).join('')
+        : `<span class="si-pf-tag ok">✅ Ready to print</span>`;
+      return `<div class="si-pf-row ${item.level}">
+        ${thumb}
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <div style="font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(st.name || '(Unnamed)')}</div>
+            <button type="button" class="btn btn-xs" data-pf-edit="${esc(st.id)}" data-pf-cls="${esc(item.cls)}">✏️ Edit</button>
+          </div>
+          <div style="font-size:11.5px;color:var(--muted);">${esc(item.cls)}${st.roll ? ' · Roll ' + esc(st.roll) : ''}${st.sr ? ' · SR ' + esc(st.sr) : ''}</div>
+          <div class="si-pf-tags">${tags}</div>
+        </div>
+      </div>`;
+    }).join('') + (shown.length > 120 ? `<div class="si-foot">Showing first 120 of ${shown.length} cards.</div>` : '');
+
+    lEl.querySelectorAll('[data-pf-edit]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const stId = b.dataset.pfEdit;
+        const cls = b.dataset.pfCls;
+        if (cls && cls !== app.activeClass && sch && sch.classes && sch.classes[cls]) {
+          app.activeClass = cls;
+          if (typeof renderAll === 'function') renderAll();
+        }
+        closeModal('siModalPreflight');
+        if (typeof openStudentModal === 'function') openStudentModal(stId);
+      });
+    });
+  }
+
+  async function runPrintPreflight(opts = {}) {
+    if (pf.running) return null;
+    const sch = getActiveSchool();
+    if (!sch) { toast('No active school selected.', 'warn'); return null; }
+    pf.running = true;
+    pf.scope = opts.scope || pf.scope || 'targets';
+    pf.forExport = !!opts.forExport;
+    pf.filter = 'all';
+    if ($('siPfScope')) $('siPfScope').value = pf.scope;
+
+    const cfg = getIdSettings();
+    const targets = getPreflightTargets(pf.scope);
+    const note = $('siPfNote');
+    if (note) note.textContent = `Scanning ${targets.length} card(s)…`;
+
+    // Global checks
+    const globals = [];
+    if (!String(sch.name || '').trim()) globals.push({ sev: 'err', msg: 'School name is blank in School Manager.' });
+    if (!getPhotoUrl(photoKeyAsset(sch.id, 'logo'))) globals.push({ sev: 'warn', msg: 'School logo is not uploaded (cards will print without logo).' });
+    if (cfg.showSign && !getPhotoUrl(photoKeyAsset(sch.id, 'sign'))) globals.push({ sev: 'warn', msg: 'Principal signature is enabled, but signature image is not uploaded.' });
+    const studioOn = !!(cfg.corelCustomActive || cfg.template === 'COREL_CUSTOM');
+    globals.push({ sev: 'info', msg: `Layout: ${studioOn ? 'Corel Studio Custom' : (cfg.template || 'P1')} · ${cfg.orientation === 'portrait' ? 'Portrait (54×85.6mm)' : 'Landscape (85.6×54mm)'} · Side: ${(cfg.side || 'front').toUpperCase()}` });
+    pf.globals = globals;
+
+    // Off-screen real DOM measurement sandbox
+    const isPort = cfg.orientation === 'portrait';
+    const cardW = isPort ? 216 : 342;
+    const cardH = isPort ? 342 : 216;
+    const sandbox = document.createElement('div');
+    sandbox.style.cssText = `position:fixed;left:-9999px;top:0;width:${cardW}px;height:${cardH}px;overflow:hidden;visibility:hidden;pointer-events:none;z-index:-1;`;
+    document.body.appendChild(sandbox);
+
+    const results = [];
+    try {
+      for (let i = 0; i < targets.length; i++) {
+        const t = targets[i];
+        results.push(inspectStudentForPreflight(sch, t.st, t.cls, cfg, sandbox, cardW, cardH));
+        if (i % 12 === 11) {
+          if (note) note.textContent = `Scanning ${i + 1} / ${targets.length} cards…`;
+          await new Promise((r) => requestAnimationFrame(r));
+        }
+      }
+    } finally {
+      sandbox.remove();
+      pf.running = false;
+    }
+
+    pf.items = results;
+    const issueCards = results.filter((x) => x.level !== 'ok').length;
+    const hardGlobals = globals.filter((g) => g.sev === 'err').length;
+    if (note) {
+      note.textContent = issueCards === 0 && hardGlobals === 0
+        ? `✅ All ${results.length} card(s) passed preflight — ready for print!`
+        : `Found issues on ${issueCards} of ${results.length} card(s). Review below or click "Export PDF Anyway".`;
+    }
+    renderPreflightUI();
+    return { total: results.length, issueCards, hardGlobals, results };
+  }
+
+  function openPreflight(scope = 'targets', forExport = false) {
+    closeModal('modalStudioHub');
+    pf.scope = scope;
+    if ($('siPfScope')) $('siPfScope').value = scope;
+    openModal('siModalPreflight');
+    runPrintPreflight({ scope, forExport });
+  }
+
+  function sharePreflightWhatsApp() {
+    const sch = getActiveSchool();
+    const bad = pf.items.filter((x) => x.level !== 'ok');
+    if (!bad.length) { toast('No issues to share!', 'info'); return; }
+    const lines = [
+      `*ID Card Print Preflight Report*`,
+      `School: ${sch ? sch.name : ''}`,
+      `Cards needing fix: ${bad.length} / ${pf.items.length}`,
+      ''
+    ];
+    bad.slice(0, 80).forEach((item, idx) => {
+      const reasons = item.issues.map((i) => i.msg).join('; ');
+      lines.push(`${idx + 1}. *${item.st.name || '(Unnamed)'}* (${item.cls}${item.st.roll ? ', Roll ' + item.st.roll : ''}) — ${reasons}`);
+    });
+    const text = lines.join('\n');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => toast('Preflight WhatsApp list copied!', 'success')).catch(() => {});
+    }
+    const url = 'https://wa.me/?text=' + encodeURIComponent(text);
+    window.open(url, '_blank', 'noopener');
+  }
+
+  function installPreflightExportHook() {
+    const btn = $('btnExportA4Pdf');
+    const chk = $('chkPreflightBeforePdf');
+    if (chk) {
+      try {
+        const cfg = getIdSettings();
+        chk.checked = cfg.preflightBeforePdf !== false;
+        chk.addEventListener('change', () => {
+          if (typeof updateIdSetting === 'function') updateIdSetting({ preflightBeforePdf: chk.checked });
+        });
+      } catch (e) {}
+    }
+    if (!btn || btn.__pfHooked) return;
+    btn.__pfHooked = true;
+    // Capture-phase listener so we can gate export cleanly without modifying exportA4DuplexPdf
+    btn.addEventListener('click', async (ev) => {
+      if (btn.__pfBypass) { btn.__pfBypass = false; return; }
+      const cfg = getIdSettings();
+      if (cfg.preflightBeforePdf === false) return;
+      if (chk && !chk.checked) return;
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      const summary = await runPrintPreflight({ scope: 'targets', forExport: true });
+      if (!summary) return;
+      if (summary.issueCards === 0 && summary.hardGlobals === 0) {
+        toast(`✅ Preflight passed (${summary.total} cards ready) — exporting PDF…`, 'success');
+        btn.__pfBypass = true;
+        btn.click();
+      } else {
+        openModal('siModalPreflight');
+      }
+    }, true);
+  }
+
+  // =====================================================================
+  // 6. HUB, BADGE, WIRING
+  // =====================================================================
+  function openDoctor() { closeModal('modalStudioHub'); doc.shown = 40; renderDoctor(); openModal('siModalDoctor'); }
+  function openQc() { closeModal('modalStudioHub'); qc.results = []; qc.filter = 'bad'; renderQcList(0, 0, false); $('siQcNote').textContent = ''; $('siQcScope').value = qc.scope; openModal('siModalQc'); }
+  function openVerify() { closeModal('modalStudioHub'); refreshVerifyHeader(); $('siVfResult').innerHTML = ''; openModal('siModalVerify'); }
+
+  let _badgeT = 0;
+  function updateBadge() {
+    clearTimeout(_badgeT);
+    _badgeT = setTimeout(() => {
+      try {
+        const b = $('siBadge'); if (!b) return;
+        if (!getActiveSchool()) { b.style.display = 'none'; return; }
+        const r = scanData({ scope: 'all', fuzzy: false });
+        // badge = actionable data problems only (missing photos / optional fields are shown inside the Doctor, not as an alarm)
+        const n = r ? r.issues.filter((i) => i.sev === 'high' || i.kind !== 'manual' || (i.sev === 'med' && !/^MISSING/.test(i.code))).length : 0;
+        b.textContent = n > 99 ? '99+' : String(n);
+        b.style.display = n ? 'inline-flex' : 'none';
+        const hub = $('siHubScore'); if (hub && r) hub.textContent = r.overall + '/100 · Grade ' + r.grade;
+      } catch (e) {}
+    }, 1400);
+  }
+
+  function installRenderHook() {
+    const orig = window.renderAll;
+    if (typeof orig !== 'function' || orig.__si) return;
+    const w = function () {
+      const r = orig.apply(this, arguments);
+      updateBadge();
+      try { if ($('siModalDoctor') && $('siModalDoctor').classList.contains('open')) { clearTimeout(w._t); w._t = setTimeout(renderDoctor, 250); } } catch (e) {}
+      return r;
+    };
+    w.__si = true; window.renderAll = w;
+  }
+
+  function init() {
+    try {
+      installSignedQr();
+      installPalette();
+      installRenderHook();
+      $('btnStudioAI')?.addEventListener('click', () => { updateBadge(); openModal('modalStudioHub'); });
+      $('siHubDoctor')?.addEventListener('click', openDoctor);
+      $('siHubQc')?.addEventListener('click', openQc);
+      $('siHubVerify')?.addEventListener('click', openVerify);
+      $('siHubPreflight')?.addEventListener('click', () => openPreflight('targets', false));
+      $('btnPrintPreflight')?.addEventListener('click', () => openPreflight('targets', false));
+      $('siPfScope')?.addEventListener('change', (e) => { pf.scope = e.target.value; runPrintPreflight({ scope: pf.scope, forExport: pf.forExport }); });
+      $('siPfRun')?.addEventListener('click', () => runPrintPreflight({ scope: pf.scope, forExport: pf.forExport }));
+      $('siPfShare')?.addEventListener('click', sharePreflightWhatsApp);
+      $('siPfExport')?.addEventListener('click', () => {
+        closeModal('siModalPreflight');
+        const b = $('btnExportA4Pdf');
+        if (b) { b.__pfBypass = true; b.click(); }
+      });
+      installPreflightExportHook();
+      $('siHubCmd')?.addEventListener('click', () => { closeModal('modalStudioHub'); $('btnGlobalSearch').click(); const i = $('globalSearchInput'); i.value = '>'; window.renderGlobalSearch('>'); i.focus(); });
+      $('siQcRun')?.addEventListener('click', () => { if (qc.running) qc.cancel = true; else runPhotoQc(); });
+      $('siQcScope')?.addEventListener('change', (e) => { qc.scope = e.target.value; });
+      $('siQcShare')?.addEventListener('click', shareRetakeList);
+      $('siVfCheck')?.addEventListener('click', () => verifyText($('siVfInput').value));
+      $('siVfCam')?.addEventListener('click', startCamScan);
+      $('siVfPhoto')?.addEventListener('change', (e) => { scanQrFromPhoto(e.target.files[0]); e.target.value = ''; });
+      $('siVfToggle')?.addEventListener('click', () => window.updateIdSetting({ signedQr: !getIdSettings().signedQr }));
+      $('siVfRotate')?.addEventListener('click', async () => {
+        const s = getActiveSchool(); if (!s) return;
+        if (!window.confirm('Rotate the signing key? Cards printed before this will show as FORGED. Only do this if the key leaked.')) return;
+        s.qrKey = randHex(16); await persistSchoolProfile(s); renderIdCardsGrid(); refreshVerifyHeader(); toast('New signing key created. Reprint cards.', 'warn');
+      });
+      document.querySelectorAll('[data-si-close]').forEach((b) => b.addEventListener('click', () => { stopCamScan(); closeModal(b.dataset.siClose); }));
+      updateBadge();
+    } catch (e) { console.error('[StudioIntelligence] init failed', e); }
+  }
+
+  window.__STUDIO_AI__ = { P, scanData, analyzePhoto, applyIssueFixes, verifyText, openDoctor, openQc, openVerify, openPreflight, runPrintPreflight, pf, QC_T, doc, qc, ensureQrKey, matchCommands, updateBadge };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
   </script>
 </body>
 </html>
