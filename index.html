@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1e3a8a" id="metaThemeColor" />
-  <meta name="app-version" content="2026.12.15-v21.1" />
+  <meta name="app-version" content="2026.12.15-v21.2" />
   <meta name="description" content="ID Card Studio Pro — Offline-First Multi-School CR80 ID Card Maker PWA with 22 Templates, Smart Face-Fit, Duplex A4 PDF & Batch PNG ZIP Export." />
   <title>ID Card Studio Pro</title>
   <link rel="manifest" href="./manifest.json?v=13" />
@@ -1802,6 +1802,17 @@
     .si-pf-pill{border:1px solid var(--border);background:var(--surface-2);color:var(--text);border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:700;cursor:pointer;}
     .si-pf-pill.active{background:var(--primary);color:#fff;border-color:var(--primary);}
 
+  
+    /* Storage Meter & Backup Integrity */
+    .st-bar-track{width:100%;height:10px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);overflow:hidden;margin:6px 0 8px;}
+    .st-bar-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#16a34a,#22c55e);transition:width .35s ease;}
+    .st-bar-fill.warn{background:linear-gradient(90deg,#d97706,#f59e0b);}
+    .st-bar-fill.err{background:linear-gradient(90deg,#dc2626,#ef4444);}
+    .st-meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px;margin:8px 0;}
+    .st-meta-box{border:1px solid var(--border);background:var(--surface-2);border-radius:9px;padding:6px 8px;text-align:center;}
+    .st-meta-box b{display:block;font-size:14px;line-height:1.2;}
+    .st-meta-box span{font-size:10.5px;color:var(--muted);font-weight:700;}
+
   </style>
 </head>
 <body>
@@ -1852,7 +1863,7 @@
           <div class="brand-title" id="headerAppTitle">ID Card Studio Pro</div>
           <div class="brand-sub">
             <span id="headerSchoolSub">Multi-School Edition</span>
-            <span class="version-pill v8-pill" id="headerVersionPill">v21.1 Studio</span>
+            <span class="version-pill v8-pill" id="headerVersionPill">v21.2 Studio</span>
           </div>
         </div>
       </div>
@@ -2837,11 +2848,31 @@
         <div class="card" style="margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
-              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.15-v21.1</span></div>
+              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.15-v21.2</span></div>
               <div style="font-size:12px;color:var(--text-muted);">Check GitHub Pages / server for newer version without losing offline data.</div>
             </div>
             <button class="btn btn-soft btn-sm" id="btnCheckUpdateLive">Check for Updates</button>
           </div>
+        </div>
+
+        <div class="card" style="margin-bottom:12px;" id="storageGuardCard">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <div style="font-weight:800;font-size:13.5px;">💾 Offline Storage Meter &amp; Backup Integrity</div>
+            <span id="storagePctBadge" class="badge badge-info">Checking…</span>
+          </div>
+          <div id="storageUsageLine" style="font-size:12px;color:var(--text-muted);margin-top:4px;">Measuring IndexedDB photos &amp; offline quota…</div>
+          <div class="st-bar-track"><div id="storageBarFill" class="st-bar-fill"></div></div>
+          <div class="st-meta-grid">
+            <div class="st-meta-box"><b id="stStatPhotos">—</b><span>Cached Photos</span></div>
+            <div class="st-meta-box"><b id="stStatStudents">—</b><span>Students</span></div>
+            <div class="st-meta-box"><b id="stStatPersist">—</b><span>Phone Protection</span></div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+            <button class="btn btn-soft btn-sm" id="btnRefreshStorage" type="button">↻ Refresh Meter</button>
+            <button class="btn btn-soft btn-sm" id="btnRequestPersist" type="button">🔒 Protect Offline Data</button>
+            <label class="btn btn-sm" style="cursor:pointer;">🛡️ Verify Backup JSON<input type="file" id="inpVerifyBackupJson" accept=".json,application/json" hidden /></label>
+          </div>
+          <div id="backupVerifyResult" style="display:none;margin-top:8px;padding:8px 10px;border-radius:8px;font-size:12px;font-weight:700;border:1px solid var(--border);background:var(--surface-2);"></div>
         </div>
 
         <div class="card" style="margin-bottom:12px;">
@@ -3317,7 +3348,7 @@
   <script>
     'use strict';
 
-    const APP_VERSION = (document.querySelector('meta[name="app-version"]')?.content || '2026.12.15-v21.1').trim();
+    const APP_VERSION = (document.querySelector('meta[name="app-version"]')?.content || '2026.12.15-v21.2').trim();
     const IDB_NAME = 'MultiSchoolIDCardDB';
     const IDB_VERSION = 1;
     const PHOTO_JPEG_QUALITY = 0.88;
@@ -6069,6 +6100,17 @@
 
         // CASE B: ID Card Studio Pro Full School Backup JSON
         if (data && data.school && data.classes) {
+          const check = await verifyBackupIntegrity(data);
+          if (check.status === 'invalid_schema') {
+            showToast('Backup rejected: ' + check.msg, 'error');
+            return;
+          }
+          if (check.status === 'checksum_mismatch') {
+            if (!confirm(`⚠️ BACKUP INTEGRITY WARNING\n\n${check.msg}\n\nRestoring a corrupted file can break student records. Restore anyway?`)) {
+              showToast('Restore cancelled — corrupt backup blocked.', 'warn');
+              return;
+            }
+          }
           const sch = data.school;
           if (!sch.id) sch.id = uid('sch');
           const idx = app.schools.findIndex((s) => s.id === sch.id);
@@ -6091,7 +6133,7 @@
           }
           await loadSchoolData(sch.id);
           closeModal('modalImport');
-          showToast('ID Card Studio backup restored!', 'success');
+          showToast(check.status === 'verified' ? `✅ Verified backup restored (${check.counts.students} students, ${check.counts.photos} photos)!` : 'ID Card Studio backup restored!', 'success');
           return;
         }
 
@@ -6242,7 +6284,67 @@
       showToast(`Exported ${cards.length} parent contact(s) (.vcf)!`, 'success');
     }
 
-    function exportFullSchoolJson() {
+    async function computeBackupIntegrityHash(coreObj) {
+      const jsonStr = JSON.stringify(coreObj);
+      try {
+        if (window.crypto && crypto.subtle && typeof TextEncoder !== 'undefined') {
+          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(jsonStr));
+          const hex = Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+          return { algo: 'SHA-256', hash: hex };
+        }
+      } catch (e) {}
+      // Pure-JS FNV-1a fallback when crypto.subtle is unavailable (e.g. non-HTTPS LAN)
+      let h1 = 0x811c9dc5, h2 = 0x9e3779b9;
+      for (let i = 0; i < jsonStr.length; i++) {
+        const c = jsonStr.charCodeAt(i);
+        h1 ^= c; h1 = Math.imul(h1, 0x01000193);
+        h2 ^= (c + i); h2 = Math.imul(h2, 0x85ebca6b);
+      }
+      return { algo: 'FNV1A-64', hash: ((h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0')) };
+    }
+
+    async function verifyBackupIntegrity(data) {
+      if (!data || typeof data !== 'object' || !data.school || typeof data.school !== 'object' || !data.classes || typeof data.classes !== 'object' || Array.isArray(data.classes)) {
+        return { ok: false, status: 'invalid_schema', msg: 'Invalid backup structure (missing school or classes).' };
+      }
+      let studentCount = 0;
+      const classKeys = Object.keys(data.classes);
+      for (const k of classKeys) {
+        if (!Array.isArray(data.classes[k])) {
+          return { ok: false, status: 'invalid_schema', msg: `Corrupt class list: "${k}" is not a student array.` };
+        }
+        studentCount += data.classes[k].length;
+      }
+      const photoCount = data.photos && typeof data.photos === 'object' ? Object.keys(data.photos).length : 0;
+      const counts = { classes: classKeys.length, students: studentCount, photos: photoCount };
+
+      if (!data.integrity || !data.integrity.hash) {
+        return { ok: true, status: 'legacy', counts, msg: `Legacy backup (no checksum) · ${counts.classes} classes, ${counts.students} students, ${counts.photos} photos.` };
+      }
+      const coreObj = { school: data.school, classes: data.classes, photos: data.photos || {} };
+      const jsonStr = JSON.stringify(coreObj);
+      let computed = '';
+      if (data.integrity.algo === 'SHA-256' && window.crypto && crypto.subtle && typeof TextEncoder !== 'undefined') {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(jsonStr));
+        computed = Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      } else if (data.integrity.algo === 'FNV1A-64') {
+        let h1 = 0x811c9dc5, h2 = 0x9e3779b9;
+        for (let i = 0; i < jsonStr.length; i++) {
+          const c = jsonStr.charCodeAt(i);
+          h1 ^= c; h1 = Math.imul(h1, 0x01000193);
+          h2 ^= (c + i); h2 = Math.imul(h2, 0x85ebca6b);
+        }
+        computed = ((h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0'));
+      } else {
+        return { ok: true, status: 'unverifiable', counts, msg: `Backup readable (${counts.students} students, ${counts.photos} photos), but ${data.integrity.algo} cannot be verified on this HTTP connection.` };
+      }
+      if (computed !== data.integrity.hash) {
+        return { ok: false, status: 'checksum_mismatch', counts, msg: `Checksum mismatch! File may be truncated, corrupted, or edited (${counts.students} students, ${counts.photos} photos).` };
+      }
+      return { ok: true, status: 'verified', counts, msg: `✅ Checksum verified (${data.integrity.algo}) · ${counts.classes} classes, ${counts.students} students, ${counts.photos} photos.` };
+    }
+
+    async function exportFullSchoolJson() {
       const sch = getActiveSchool();
       if (!sch) return;
       const photos = {};
@@ -6250,12 +6352,26 @@
       for (const [k, rec] of app.photoCache.entries()) {
         if (k.startsWith(prefix)) photos[k] = rec;
       }
-      const payload = { version: APP_VERSION, exportedAt: new Date().toISOString(), school: sanitizeSchoolForExport(sch), classes: app.studentsByClass, photos };
+      const cleanSchool = sanitizeSchoolForExport(sch);
+      const classKeys = Object.keys(app.studentsByClass || {});
+      const studentCount = classKeys.reduce((sum, k) => sum + ((app.studentsByClass[k] || []).length), 0);
+      const photoCount = Object.keys(photos).length;
+      const coreObj = { school: cleanSchool, classes: app.studentsByClass, photos };
+      const sig = await computeBackupIntegrityHash(coreObj);
+      const payload = {
+        schemaVersion: 2,
+        version: APP_VERSION,
+        exportedAt: new Date().toISOString(),
+        integrity: { algo: sig.algo, hash: sig.hash, counts: { classes: classKeys.length, students: studentCount, photos: photoCount } },
+        school: cleanSchool,
+        classes: app.studentsByClass,
+        photos
+      };
       const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
       downloadBlob(blob, `${sch.name.replace(/[^a-z0-9]+/gi, '_')}_IDCardStudio_Backup.json`);
       try { localStorage.setItem('idcard_last_backup_ts', String(Date.now())); document.getElementById('backupReminderBanner')?.classList.remove('show'); } catch (e) {}
       closeModal('modalExport');
-      showToast('Full school backup (.json) downloaded!', 'success');
+      showToast(`Backup downloaded with ${sig.algo} checksum (${studentCount} students, ${photoCount} photos)!`, 'success');
     }
 
     function downloadBlob(blob, filename) {
@@ -13354,6 +13470,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SIPure;
     { l: 'Go to Print & A4 tab', k: 'print a4 preview tab', run: () => switchTab('print') },
     { l: 'Open Corel Studio', k: 'corel studio custom design editor drag font logo', run: () => switchTab('studio') },
     { l: 'Run Print Preflight', k: 'preflight overflow clip check print pdf cards ready', run: () => openPreflight('targets') },
+    { l: 'Check storage & backup integrity', k: 'storage quota meter space memory backup verify checksum', run: () => { click('btnSettings')(); refreshStorageMeter(); } },
     { l: 'Export A4 duplex PDF', k: 'export pdf a4 duplex print', run: () => { switchTab('print'); click('btnExportA4Pdf')(); } },
     { l: 'Export batch PNG ZIP', k: 'export png zip batch images', run: () => { switchTab('print'); click('btnExportBatchZip')(); } },
     { l: 'Backup school (JSON)', k: 'backup export json save school', run: () => exportFullSchoolJson() },
@@ -13807,6 +13924,122 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SIPure;
   }
 
   // =====================================================================
+  // 5C. STORAGE QUOTA METER & BACKUP INTEGRITY VERIFIER
+  // =====================================================================
+  let _storageWarned = false;
+  function fmtMb(bytes) {
+    if (!Number.isFinite(bytes) || bytes < 0) return '0 MB';
+    if (bytes >= 1024 * 1024 * 1024) return (bytes / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
+    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  }
+
+  async function refreshStorageMeter(silent = false) {
+    const pctBadge = $('storagePctBadge');
+    const usageLine = $('storageUsageLine');
+    const barFill = $('storageBarFill');
+    const stPhotos = $('stStatPhotos');
+    const stStudents = $('stStatStudents');
+    const stPersist = $('stStatPersist');
+
+    // Compute app-level counts
+    let photoCount = 0, photoBytes = 0;
+    try {
+      if (app && app.photoCache) {
+        photoCount = app.photoCache.size;
+        for (const rec of app.photoCache.values()) {
+          const u = typeof rec === 'string' ? rec : (rec && rec.dataUrl) || '';
+          photoBytes += Math.round(u.length * 0.75);
+        }
+      }
+    } catch (e) {}
+
+    let totalStudents = 0;
+    try {
+      const sch = getActiveSchool();
+      if (sch && app.studentsByClass) {
+        for (const list of Object.values(app.studentsByClass)) totalStudents += (list || []).length;
+      }
+    } catch (e) {}
+
+    let usage = photoBytes, quota = 0, pct = 0, estimated = false;
+    try {
+      if (navigator.storage && typeof navigator.storage.estimate === 'function') {
+        const est = await navigator.storage.estimate();
+        if (est && typeof est.usage === 'number') { usage = est.usage; estimated = true; }
+        if (est && typeof est.quota === 'number' && est.quota > 0) quota = est.quota;
+      }
+    } catch (e) {}
+
+    if (quota > 0) pct = Math.min(100, Math.round((usage / quota) * 100));
+
+    let persisted = null;
+    try {
+      if (navigator.storage && typeof navigator.storage.persisted === 'function') {
+        persisted = await navigator.storage.persisted();
+      }
+    } catch (e) {}
+
+    if (stPhotos) stPhotos.textContent = `${photoCount} (~${fmtMb(photoBytes)})`;
+    if (stStudents) stStudents.textContent = String(totalStudents);
+    if (stPersist) stPersist.textContent = persisted === true ? '🔒 Protected' : persisted === false ? '⚠️ Standard' : 'Unknown';
+
+    if (usageLine) {
+      usageLine.textContent = estimated && quota > 0
+        ? `Using ${fmtMb(usage)} of ${fmtMb(quota)} browser offline quota (${pct}%).`
+        : `Estimated offline photos size: ${fmtMb(photoBytes)} (browser quota API unavailable).`;
+    }
+    if (pctBadge) {
+      pctBadge.textContent = quota > 0 ? `${pct}% used` : fmtMb(photoBytes);
+      pctBadge.className = 'badge ' + (pct >= 80 ? 'badge-danger' : pct >= 55 ? 'badge-warn' : 'badge-info');
+    }
+    if (barFill) {
+      barFill.style.width = (quota > 0 ? Math.max(2, pct) : Math.min(100, Math.round((photoBytes / (50 * 1024 * 1024)) * 100))) + '%';
+      barFill.className = 'st-bar-fill' + (pct >= 80 ? ' err' : pct >= 55 ? ' warn' : '');
+    }
+
+    if (pct >= 80 && !_storageWarned) {
+      _storageWarned = true;
+      toast(`⚠️ Offline storage ${pct}% full (${fmtMb(usage)}). Please download a JSON backup soon!`, 'warn');
+    } else if (!silent && pct < 80) {
+      toast(`Storage checked: ${fmtMb(usage)} used (${photoCount} photos).`, 'info');
+    }
+    return { usage, quota, pct, photoCount, photoBytes, persisted };
+  }
+
+  async function requestPersistentStorage() {
+    if (!navigator.storage || typeof navigator.storage.persist !== 'function') {
+      toast('This browser does not support Persistent Storage requests.', 'info');
+      return;
+    }
+    try {
+      const granted = await navigator.storage.persist();
+      await refreshStorageMeter(true);
+      toast(granted ? '🔒 Persistent storage enabled — browser will not auto-delete photos!' : 'Browser kept standard storage mode (install as PWA for best protection).', granted ? 'success' : 'info');
+    } catch (e) {
+      toast('Could not request persistent storage.', 'warn');
+    }
+  }
+
+  async function verifyBackupFileFromSettings(file) {
+    const out = $('backupVerifyResult');
+    if (!file || !out) return;
+    out.style.display = 'block';
+    out.textContent = 'Verifying backup file…';
+    try {
+      const txt = await file.text();
+      const parsed = JSON.parse(txt);
+      const res = await window.verifyBackupIntegrity(parsed);
+      out.style.borderColor = res.ok ? 'rgba(22,163,74,.4)' : 'rgba(220,38,38,.45)';
+      out.style.color = res.ok ? '#15803d' : '#b91c1c';
+      out.textContent = `${file.name}: ${res.msg}`;
+    } catch (e) {
+      out.style.borderColor = 'rgba(220,38,38,.45)';
+      out.style.color = '#b91c1c';
+      out.textContent = `${file.name}: 🛑 Corrupt or invalid JSON file (${e && e.message ? e.message : 'parse error'}).`;
+    }
+  }
+
+  // =====================================================================
   // 6. HUB, BADGE, WIRING
   // =====================================================================
   function openDoctor() { closeModal('modalStudioHub'); doc.shown = 40; renderDoctor(); openModal('siModalDoctor'); }
@@ -13862,6 +14095,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SIPure;
         if (b) { b.__pfBypass = true; b.click(); }
       });
       installPreflightExportHook();
+      $('btnRefreshStorage')?.addEventListener('click', () => refreshStorageMeter(false));
+      $('btnRequestPersist')?.addEventListener('click', requestPersistentStorage);
+      $('inpVerifyBackupJson')?.addEventListener('change', (e) => { verifyBackupFileFromSettings(e.target.files[0]); e.target.value = ''; });
+      $('btnSettings')?.addEventListener('click', () => setTimeout(() => refreshStorageMeter(true), 80));
+      setTimeout(() => refreshStorageMeter(true), 2500);
       $('siHubCmd')?.addEventListener('click', () => { closeModal('modalStudioHub'); $('btnGlobalSearch').click(); const i = $('globalSearchInput'); i.value = '>'; window.renderGlobalSearch('>'); i.focus(); });
       $('siQcRun')?.addEventListener('click', () => { if (qc.running) qc.cancel = true; else runPhotoQc(); });
       $('siQcScope')?.addEventListener('change', (e) => { qc.scope = e.target.value; });
@@ -13880,7 +14118,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SIPure;
     } catch (e) { console.error('[StudioIntelligence] init failed', e); }
   }
 
-  window.__STUDIO_AI__ = { P, scanData, analyzePhoto, applyIssueFixes, verifyText, openDoctor, openQc, openVerify, openPreflight, runPrintPreflight, pf, QC_T, doc, qc, ensureQrKey, matchCommands, updateBadge };
+  window.__STUDIO_AI__ = { P, scanData, analyzePhoto, applyIssueFixes, verifyText, openDoctor, openQc, openVerify, openPreflight, runPrintPreflight, pf, refreshStorageMeter, requestPersistentStorage, QC_T, doc, qc, ensureQrKey, matchCommands, updateBadge };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 
