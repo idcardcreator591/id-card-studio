@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1e3a8a" id="metaThemeColor" />
-  <meta name="app-version" content="2026.12.15-v21.14" />
+  <meta name="app-version" content="2026.12.15-v21.15" />
   <meta name="description" content="ID Card Studio Pro — Offline-First Multi-School CR80 ID Card Maker PWA with 22 Templates, Smart Face-Fit, Duplex A4 PDF & Batch PNG ZIP Export." />
   <title>ID Card Studio Pro</title>
   <link rel="manifest" href="./manifest.json?v=13" />
@@ -1898,7 +1898,7 @@
           <div class="brand-title" id="headerAppTitle">ID Card Studio Pro</div>
           <div class="brand-sub">
             <span id="headerSchoolSub">Multi-School Edition</span>
-            <span class="version-pill v8-pill" id="headerVersionPill">v21.14 Studio</span>
+            <span class="version-pill v8-pill" id="headerVersionPill">v21.15 Studio</span>
           </div>
         </div>
       </div>
@@ -2958,7 +2958,7 @@
         <div class="card" style="margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
-              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.15-v21.14</span></div>
+              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.15-v21.15</span></div>
               <div style="font-size:12px;color:var(--text-muted);">Check GitHub Pages / server for newer version without losing offline data.</div>
             </div>
             <button class="btn btn-soft btn-sm" id="btnCheckUpdateLive">Check for Updates</button>
@@ -3631,7 +3631,7 @@
   <script>
     'use strict';
 
-    const APP_VERSION = (document.querySelector('meta[name="app-version"]')?.content || '2026.12.15-v21.14').trim();
+    const APP_VERSION = (document.querySelector('meta[name="app-version"]')?.content || '2026.12.15-v21.15').trim();
     const IDB_NAME = 'MultiSchoolIDCardDB';
     const IDB_VERSION = 1;
     const PHOTO_JPEG_QUALITY = 0.88;
@@ -6887,14 +6887,22 @@
     }
 
     async function drawVectorFrontCardPdf(pdf, sch, st, cfg, x, y, w, h) {
-      const pri = _hexToRgb(cfg.primaryColor, [30, 58, 138]);
-      const acc = _hexToRgb(cfg.accentColor, [14, 165, 233]);
+      const _VEC_HOUSE = {
+        RED:    { pri: '#b91c1c', acc: '#ef4444' },
+        BLUE:   { pri: '#1d4ed8', acc: '#38bdf8' },
+        GREEN:  { pri: '#15803d', acc: '#22c55e' },
+        YELLOW: { pri: '#b45309', acc: '#f59e0b' },
+        PURPLE: { pri: '#6d28d9', acc: '#a855f7' }
+      };
+      const _vhc = (cfg.houseColorMode && st.house && _VEC_HOUSE[st.house]) ? _VEC_HOUSE[st.house] : null;
+      const pri = _hexToRgb(_vhc ? _vhc.pri : cfg.primaryColor, [30, 58, 138]);
+      const acc = _hexToRgb(_vhc ? _vhc.acc : cfg.accentColor, [14, 165, 233]);
       const tpl = cfg.template || 'P1';
       const isPort = cfg.orientation === 'portrait';
       const logoUrl = getPhotoUrl(photoKeyAsset(sch.id, 'logo'));
       const signUrl = getPhotoUrl(photoKeyAsset(sch.id, 'sign'));
       const rawPhoto = getPhotoUrl(photoKeyStudent(sch.id, st.id));
-      const framedPhoto = rawPhoto ? await _renderFramedPhotoDataUrl(rawPhoto, st.photoPosX, st.photoPosY, st.photoZoom, 480, 600) : '';
+      const framedPhoto = rawPhoto ? await _renderFramedPhotoDataUrl(rawPhoto, st.photoPosX, st.photoPosY, st.photoZoom, 960, 1200) : '';
       const nameScale = Number(cfg.schoolNameScale || 100) / 100;
       const logoMm = Math.max(5.5, Math.min(10.5, Number(cfg.logoSize || 32) * 0.23));
 
@@ -9779,7 +9787,7 @@
       showToast(st.isDuplicate ? `Marked DUPLICATE (#${st.reprintCount}) for ${st.name}` : `Duplicate badge removed for ${st.name}`, 'info');
     }
 
-    // ==================== v21.12 TOOL: DIRECT PVC PRINTER CR80 PDF (1 CARD / PAGE) ====================
+    // ==================== v21.15 TOOL: 100% VECTOR DIRECT PVC PRINTER CR80 PDF (1 CARD / PAGE) ====================
     async function exportDirectPvcCr80Pdf() {
       const sch = getActiveSchool();
       const list = getActiveStudents();
@@ -9788,32 +9796,35 @@
       if (!targets.length) { showToast('No cards selected.', 'warn'); return; }
       const cfg = getIdSettings();
       const isPort = cfg.orientation === 'portrait';
-      const bleed = cfg.pvcBleed2mm ? 2 : 0;
-      const wMm = (isPort ? 54 : 85.6) + bleed * 2;
-      const hMm = (isPort ? 85.6 : 54) + bleed * 2;
+      const bleed = cfg.pvcBleed2mm ? 2.0 : 0;
+      const cw = isPort ? 54.0 : 85.6;
+      const ch = isPort ? 85.6 : 54.0;
+      const wMm = cw + bleed * 2;
+      const hMm = ch + bleed * 2;
       const prog = document.getElementById('exportProgressText');
-      if (prog) { prog.style.display = 'block'; prog.textContent = 'Loading PDF engine for Direct PVC CR80...'; }
+      if (prog) { prog.style.display = 'block'; prog.textContent = 'Loading 100% Vector PDF engine for PVC CR80...'; }
       try {
         await ensureJsPDF();
         const { jsPDF } = window.jspdf;
-        const pdf = new jsPDF({ orientation: isPort ? 'portrait' : 'landscape', unit: 'mm', format: [wMm, hMm] });
+        const pdf = new jsPDF({ orientation: isPort ? 'portrait' : 'landscape', unit: 'mm', format: [wMm, hMm], compress: true });
         let pageAdded = false;
         for (let i = 0; i < targets.length; i++) {
           const st = targets[i];
-          if (prog) prog.textContent = `Rendering PVC Card ${i + 1}/${targets.length}: ${st.name}...`;
+          if (prog) prog.textContent = `100% Vector PVC Card ${i + 1}/${targets.length}: ${st.name}...`;
           const sides = cfg.side === 'both' ? ['front', 'back'] : [cfg.side];
           for (const sd of sides) {
             if (pageAdded) pdf.addPage([wMm, hMm], isPort ? 'portrait' : 'landscape');
             pageAdded = true;
-            const cHtml = sd === 'back' ? renderBackCardHtml(sch, st, cfg) : renderFrontCardHtml(sch, st, cfg);
-            const cv = await renderHiddenCardToCanvas(cHtml, 4);
-            pdf.addImage(cv.toDataURL('image/jpeg', 0.95), 'JPEG', bleed, bleed, wMm - bleed * 2, hMm - bleed * 2);
-            cv.width = 0; cv.height = 0;
+            if (sd === 'back') {
+              drawVectorBackCardPdf(pdf, sch, st, cfg, bleed, bleed, cw, ch);
+            } else {
+              await drawVectorFrontCardPdf(pdf, sch, st, cfg, bleed, bleed, cw, ch);
+            }
           }
         }
         const clsSafe = app.activeClass.replace(/[^a-z0-9]+/gi, '_');
-        pdf.save(`PVC_CR80_${clsSafe}_${targets.length}cards.pdf`);
-        showToast(`Direct PVC CR80 PDF ready (${targets.length} card(s))!`, 'success');
+        pdf.save(`PVC_CR80_Vector_${clsSafe}_${targets.length}cards.pdf`);
+        showToast(`100% Vector PVC CR80 PDF ready (${targets.length} card(s))!`, 'success');
       } catch (e) {
         showToast('PVC PDF error: ' + (e.message || e), 'error');
       } finally {
@@ -15806,14 +15817,59 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SIPure;
         toast('Badge HD PNG downloaded!', 'success');
       });
       $('qbDownloadPdf')?.addEventListener('click', async () => {
-        const cv = $('qbCanvas'); if (!cv) return;
         try {
           await ensureJsPDF();
           const { jsPDF } = window.jspdf;
-          const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-          pdf.addImage(cv.toDataURL('image/png'), 'PNG', 18, 20, 85.6, 54.0);
-          pdf.save(`${qb.mode}_badge_${Date.now()}.pdf`);
-          toast('Badge A4 PDF downloaded!', 'success');
+          const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
+          const x = 18, y = 20, w = 85.6, h = 54.0;
+          const sch = getActiveSchool();
+          const modeCol = qb.mode === 'bus' ? [180, 83, 9] : qb.mode === 'visitor' ? [15, 118, 110] : [67, 56, 202];
+          const modeTitle = qb.mode === 'bus' ? 'SCHOOL BUS PASS' : qb.mode === 'visitor' ? 'VISITOR PASS' : 'EXAM DUTY PASS';
+          pdf.setFillColor(255, 255, 255);
+          pdf.setDrawColor(...modeCol);
+          pdf.setLineWidth(0.5);
+          pdf.roundedRect(x, y, w, h, 2.5, 2.5, 'FD');
+          pdf.setFillColor(...modeCol);
+          pdf.rect(x, y, w, 13, 'F');
+          pdf.setTextColor(255, 255, 255);
+          pdf.setFont('helvetica', 'bold');
+          pdf.setFontSize(9.5);
+          pdf.text(String((sch && sch.name) || 'SCHOOL').toUpperCase(), x + w / 2, y + 5.5, { align: 'center', maxWidth: w - 6 });
+          pdf.setFontSize(7.5);
+          pdf.text(modeTitle, x + w / 2, y + 10.5, { align: 'center' });
+          let tx = x + 5;
+          if (qb.photo) {
+            try {
+              const fmt = qb.photo.includes('image/png') ? 'PNG' : 'JPEG';
+              pdf.addImage(qb.photo, fmt, x + 4.5, y + 16.5, 20, 25, undefined, 'FAST');
+              pdf.setDrawColor(...modeCol); pdf.setLineWidth(0.3);
+              pdf.rect(x + 4.5, y + 16.5, 20, 25, 'S');
+              tx = x + 28;
+            } catch (_) {}
+          }
+          const nm = ($('qbName')?.value || 'NAME').toUpperCase();
+          const sb = $('qbSub')?.value || '';
+          const mn = $('qbMain')?.value || '';
+          const dt = $('qbDetail')?.value || '';
+          const ph = $('qbPhone')?.value || '';
+          const tg = $('qbTag')?.value || '';
+          pdf.setTextColor(15, 23, 42);
+          pdf.setFont('helvetica', 'bold'); pdf.setFontSize(10);
+          pdf.text(nm, tx, y + 21, { maxWidth: x + w - tx - 4 });
+          pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7.8); pdf.setTextColor(51, 65, 85);
+          let cy = y + 26;
+          if (sb) { pdf.text(sb, tx, cy, { maxWidth: x + w - tx - 4 }); cy += 4.5; }
+          if (mn) { pdf.setFont('helvetica', 'bold'); pdf.text(mn, tx, cy, { maxWidth: x + w - tx - 4 }); pdf.setFont('helvetica', 'normal'); cy += 4.5; }
+          if (dt) { pdf.text(dt, tx, cy, { maxWidth: x + w - tx - 4 }); cy += 4.5; }
+          if (ph) { pdf.text('Mob: ' + ph, tx, cy, { maxWidth: x + w - tx - 4 }); cy += 4.5; }
+          if (tg) {
+            pdf.setFillColor(...modeCol);
+            pdf.roundedRect(tx, y + h - 10, 26, 5.5, 1.5, 1.5, 'F');
+            pdf.setTextColor(255, 255, 255); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(7);
+            pdf.text(tg.toUpperCase(), tx + 13, y + h - 6.3, { align: 'center', maxWidth: 24 });
+          }
+          pdf.save(`${qb.mode}_badge_vector_${Date.now()}.pdf`);
+          toast('100% Vector Badge A4 PDF downloaded!', 'success');
         } catch (e) { toast('Badge PDF failed: ' + e.message, 'error'); }
       });
       $('siHubDiag')?.addEventListener('click', openDiagnostics);
