@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1e3a8a" id="metaThemeColor" />
-  <meta name="app-version" content="2026.12.15-v21.12" />
+  <meta name="app-version" content="2026.12.15-v21.13" />
   <meta name="description" content="ID Card Studio Pro — Offline-First Multi-School CR80 ID Card Maker PWA with 22 Templates, Smart Face-Fit, Duplex A4 PDF & Batch PNG ZIP Export." />
   <title>ID Card Studio Pro</title>
   <link rel="manifest" href="./manifest.json?v=13" />
@@ -485,7 +485,11 @@
       align-items: start;
     }
     @media (max-width: 960px) {
-      .id-workspace { grid-template-columns: 1fr; }
+      .id-workspace { grid-template-columns: minmax(0, 1fr); }
+    }
+    .id-workspace > * {
+      min-width: 0;
+      max-width: 100%;
     }
     .id-sidebar {
       background: var(--surface);
@@ -493,6 +497,15 @@
       border-radius: var(--radius);
       padding: 14px;
       box-shadow: var(--shadow);
+      min-width: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    .id-sidebar .btn {
+      white-space: normal;
+      min-width: 0;
+      text-align: center;
+      line-height: 1.25;
     }
     .side-section {
       border-bottom: 1px solid var(--border);
@@ -513,7 +526,7 @@
     }
     .tpl-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 6px;
     }
     .tpl-btn {
@@ -538,7 +551,7 @@
 
     .toggle-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 6px;
     }
     .chk-pill {
@@ -832,12 +845,14 @@
     }
 
     @media (max-width: 640px) {
+      .app-header { position: static; }
+      .tab-bar { position: static; top: auto; }
       .header-inner { padding: 8px 10px; }
       .brand-title { font-size: 14px; }
       .school-select { max-width: 145px; font-size: 12px; }
       .tab-btn { padding: 10px 12px; font-size: 13px; }
-      .main-wrap { padding: 10px; }
-      .card { padding: 11px; }
+      .main-wrap { padding: 10px; max-width: 100%; overflow-x: hidden; }
+      .card, .id-sidebar { padding: 11px; }
       .hdr-btn .btn-lbl { display: none; }
     }
 
@@ -1875,7 +1890,7 @@
           <div class="brand-title" id="headerAppTitle">ID Card Studio Pro</div>
           <div class="brand-sub">
             <span id="headerSchoolSub">Multi-School Edition</span>
-            <span class="version-pill v8-pill" id="headerVersionPill">v21.12 Studio</span>
+            <span class="version-pill v8-pill" id="headerVersionPill">v21.13 Studio</span>
           </div>
         </div>
       </div>
@@ -2911,7 +2926,7 @@
         <div class="card" style="margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
-              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.15-v21.12</span></div>
+              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.15-v21.13</span></div>
               <div style="font-size:12px;color:var(--text-muted);">Check GitHub Pages / server for newer version without losing offline data.</div>
             </div>
             <button class="btn btn-soft btn-sm" id="btnCheckUpdateLive">Check for Updates</button>
@@ -3584,7 +3599,7 @@
   <script>
     'use strict';
 
-    const APP_VERSION = (document.querySelector('meta[name="app-version"]')?.content || '2026.12.15-v21.12').trim();
+    const APP_VERSION = (document.querySelector('meta[name="app-version"]')?.content || '2026.12.15-v21.13').trim();
     const IDB_NAME = 'MultiSchoolIDCardDB';
     const IDB_VERSION = 1;
     const PHOTO_JPEG_QUALITY = 0.88;
