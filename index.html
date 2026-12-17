@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1e3a8a" id="metaThemeColor" />
-  <meta name="app-version" content="2026.12.15-v21.10" />
+  <meta name="app-version" content="2026.12.15-v21.11" />
   <meta name="description" content="ID Card Studio Pro — Offline-First Multi-School CR80 ID Card Maker PWA with 22 Templates, Smart Face-Fit, Duplex A4 PDF & Batch PNG ZIP Export." />
   <title>ID Card Studio Pro</title>
   <link rel="manifest" href="./manifest.json?v=13" />
@@ -1781,7 +1781,7 @@
     .si-pf-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px;margin-bottom:10px;}
     .si-pf-kpi{border:1px solid var(--border);background:var(--surface-2);border-radius:10px;padding:7px 9px;text-align:center;}
     .si-pf-kpi b{display:block;font-size:17px;line-height:1.15;}
-    .si-pf-kpi span{font-size:10.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.3px;}
+    .si-pf-kpi span{font-size:10.5px;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:.3px;}
     .si-pf-kpi.ok b{color:#16a34a;}.si-pf-kpi.warn b{color:#d97706;}.si-pf-kpi.err b{color:#dc2626;}
     .si-pf-global{border:1px solid rgba(217,119,6,.35);background:rgba(245,158,11,.1);border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:12px;line-height:1.45;}
     .si-pf-global.ok{border-color:rgba(22,163,74,.35);background:rgba(22,163,74,.09);}
@@ -1789,15 +1789,15 @@
     .si-pf-row.err{border-left:4px solid #dc2626;}
     .si-pf-row.warn{border-left:4px solid #f59e0b;}
     .si-pf-row.ok{border-left:4px solid #16a34a;}
-    .si-pf-thumb{width:38px;height:46px;border-radius:7px;object-fit:cover;background:var(--surface-2);border:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--muted);}
+    .si-pf-thumb{width:38px;height:46px;border-radius:7px;object-fit:cover;background:var(--surface-2);border:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--text-muted);}
     .si-pf-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;}
     .si-pf-tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;line-height:1.35;}
     .si-pf-tag.err{background:rgba(220,38,38,.12);color:#b91c1c;}
     .si-pf-tag.warn{background:rgba(245,158,11,.15);color:#b45309;}
     .si-pf-tag.ok{background:rgba(22,163,74,.13);color:#15803d;}
-    body.dark .si-pf-tag.err{background:rgba(248,113,113,.18);color:#fca5a5;}
-    body.dark .si-pf-tag.warn{background:rgba(251,191,36,.18);color:#fcd34d;}
-    body.dark .si-pf-tag.ok{background:rgba(74,222,128,.16);color:#86efac;}
+    body.dark-mode .si-pf-tag.err{background:rgba(248,113,113,.18);color:#fca5a5;}
+    body.dark-mode .si-pf-tag.warn{background:rgba(251,191,36,.18);color:#fcd34d;}
+    body.dark-mode .si-pf-tag.ok{background:rgba(74,222,128,.16);color:#86efac;}
     .si-pf-pills{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0;}
     .si-pf-pill{border:1px solid var(--border);background:var(--surface-2);color:var(--text);border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:700;cursor:pointer;}
     .si-pf-pill.active{background:var(--primary);color:#fff;border-color:var(--primary);}
@@ -1811,7 +1811,7 @@
     .st-meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px;margin:8px 0;}
     .st-meta-box{border:1px solid var(--border);background:var(--surface-2);border-radius:9px;padding:6px 8px;text-align:center;}
     .st-meta-box b{display:block;font-size:14px;line-height:1.2;}
-    .st-meta-box span{font-size:10.5px;color:var(--muted);font-weight:700;}
+    .st-meta-box span{font-size:10.5px;color:var(--text-muted);font-weight:700;}
 
   
     /* v21.3 Power Tools Suite */
@@ -1823,7 +1823,7 @@
     .pt-diag-row.warn{border-left:4px solid #f59e0b;}
     .pt-diag-row.fail{border-left:4px solid #dc2626;}
     .pt-promo-grid{display:grid;grid-template-columns:1fr auto 1.2fr;gap:8px;align-items:center;padding:6px 8px;border:1px solid var(--border);border-radius:9px;margin-bottom:6px;background:var(--surface);font-size:12.5px;}
-    .pt-section-lbl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:10px 0 6px;}
+    .pt-section-lbl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);margin:10px 0 6px;}
 
   </style>
 </head>
@@ -1875,7 +1875,7 @@
           <div class="brand-title" id="headerAppTitle">ID Card Studio Pro</div>
           <div class="brand-sub">
             <span id="headerSchoolSub">Multi-School Edition</span>
-            <span class="version-pill v8-pill" id="headerVersionPill">v21.10 Studio</span>
+            <span class="version-pill v8-pill" id="headerVersionPill">v21.11 Studio</span>
           </div>
         </div>
       </div>
@@ -2495,6 +2495,7 @@
           <button class="si-tile" id="siHubRollover" type="button"><span class="ico">🎓</span><div><b>Session Rollover &amp; Promote</b><span class="d">Auto-snapshot &amp; promote classes (1→2, UKG→1) for the new academic session.</span></div></button>
           <button class="si-tile" id="siHubBadge" type="button"><span class="ico">🚌</span><div><b>Bus Pass / Visitor Quick Badge</b><span class="d">Generate 1-minute Bus Pass, Visitor, or Exam Duty badges as PNG or PDF.</span></div></button>
           <button class="si-tile" id="siHubDiag" type="button"><span class="ico">🧪</span><div><b>Self-Test Health Diagnostics</b><span class="d">9-point live check: IndexedDB, photos, SHA-256 backup, QR crypto &amp; PDF engine.</span></div></button>
+          <button class="si-tile" id="siHubBatchWa" type="button"><span class="ico">💬</span><div><b>Batch Parent Spelling-Check Queue</b><span class="d">Select students &amp; send 1-tap WhatsApp spelling/photo verification alerts before PVC printing.</span></div></button>
           <button class="si-tile" id="siHubCmd" type="button"><span class="ico">⌘</span><div><b>Command Palette</b><span class="d">Press Ctrl+K and type <code>&gt;</code> to run any action by name.</span></div></button>
         </div>
         <div class="si-foot">100% offline · nothing leaves this device · every change is undoable.</div>
@@ -2562,8 +2563,12 @@
           </div>
           <div style="display:flex;flex-direction:column;gap:6px;">
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+                📷 Camera
+                <input type="file" id="stPhotoCameraInput" accept="image/*" capture="environment" style="display:none;" />
+              </label>
               <label class="btn btn-soft btn-sm" style="cursor:pointer;">
-                Upload &amp; Crop Photo
+                🖼️ Gallery &amp; Crop
                 <input type="file" id="stPhotoFileInput" accept="image/*" style="display:none;" />
               </label>
               <button class="btn btn-sm" id="btnStFormRemovePhoto" type="button">Remove</button>
@@ -2777,6 +2782,8 @@
         <button class="btn btn-success" id="btnExportExcel">Export Active Class to Excel (.xlsx)</button>
         <button class="btn btn-soft" id="btnExportVcfClass">Export Parent Contacts — Active Class (.vcf)</button>
         <button class="btn btn-soft" id="btnExportVcfAll">Export Parent Contacts — All Classes (.vcf)</button>
+        <button class="btn btn-soft" id="btnOpenBatchWaQueue">💬 Batch Parent Spelling-Check Queue (WhatsApp)</button>
+        <button class="btn btn-accent" id="btnExportBridgeJson">🔄 Export for Parents Connect / Result Maker (.json)</button>
         <button class="btn" id="btnExportSchoolJson">Export Full School Backup (.json)</button>
       </div>
       <div class="modal-foot">
@@ -2897,7 +2904,7 @@
         <div class="card" style="margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
-              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.15-v21.10</span></div>
+              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.15-v21.11</span></div>
               <div style="font-size:12px;color:var(--text-muted);">Check GitHub Pages / server for newer version without losing offline data.</div>
             </div>
             <button class="btn btn-soft btn-sm" id="btnCheckUpdateLive">Check for Updates</button>
@@ -3370,6 +3377,41 @@
     </div>
   </div>
 
+  <!-- Batch Parent Spelling-Check WhatsApp Queue Modal (v21.11) -->
+  <div class="modal-backdrop" id="modalBatchWaQueue">
+    <div class="modal-box modal-lg">
+      <div class="modal-head">
+        <h3>💬 Batch Parent Spelling-Check Queue (WhatsApp)</h3>
+        <button class="btn btn-xs" onclick="closeModal('modalBatchWaQueue')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:12px;color:var(--text-muted);background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:9px 11px;margin-bottom:10px;">
+          Before printing PVC ID Cards, select students and verify Name, Father Name, DOB &amp; Mobile directly with parents on WhatsApp (1-by-1 Queue Mode with automatic <strong>Sent</strong> tracking).
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+          <span id="batchWaSummary" style="font-size:12px;font-weight:700;">0 students</span>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-xs btn-warning" id="btnBatchWaPending">Pending Only</button>
+            <button type="button" class="btn btn-xs" id="btnBatchWaAll">All Valid</button>
+            <button type="button" class="btn btn-xs" id="btnBatchWaNone">None</button>
+          </div>
+        </div>
+        <div id="batchWaList" class="promote-list" style="max-height:260px;margin-bottom:10px;"></div>
+        <div id="batchWaQueueBar" style="display:none;padding:9px 11px;border-radius:10px;background:#dcfce7;border:1px solid #86efac;color:#14532d;font-size:12px;font-weight:800;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <span id="batchWaQueueTxt">Ready</span>
+          <button type="button" class="btn btn-xs btn-success" id="btnBatchWaNext">Send Next →</button>
+        </div>
+      </div>
+      <div class="modal-foot" style="justify-content:space-between;">
+        <button type="button" class="btn btn-sm" id="btnBatchWaReset">↺ Reset Sent</button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn" onclick="closeModal('modalBatchWaQueue')">Close</button>
+          <button type="button" class="btn btn-success" id="btnBatchWaStart">🚀 Start Batch Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Stack -->
   <div class="toast-stack" id="toastStack"></div>
 
@@ -3508,7 +3550,7 @@
   <script>
     'use strict';
 
-    const APP_VERSION = (document.querySelector('meta[name="app-version"]')?.content || '2026.12.15-v21.10').trim();
+    const APP_VERSION = (document.querySelector('meta[name="app-version"]')?.content || '2026.12.15-v21.11').trim();
     const IDB_NAME = 'MultiSchoolIDCardDB';
     const IDB_VERSION = 1;
     const PHOTO_JPEG_QUALITY = 0.88;
@@ -9426,6 +9468,10 @@
       if (e.target.files && e.target.files[0]) openCropperWithFile(e.target.files[0]);
       e.target.value = '';
     });
+    document.getElementById('stPhotoCameraInput')?.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) openCropperWithFile(e.target.files[0]);
+      e.target.value = '';
+    });
     document.getElementById('btnStFormRemovePhoto').addEventListener('click', () => {
       _tempStPhotoDataUrl = ''; _tempStPhotoCleared = true; updateStFormPhotoPreview();
     });
@@ -9463,6 +9509,158 @@
     document.getElementById('btnExportVcfClass').addEventListener('click', () => exportContactsVCF(false));
     document.getElementById('btnExportVcfAll').addEventListener('click', () => exportContactsVCF(true));
     document.getElementById('btnExportSchoolJson').addEventListener('click', exportFullSchoolJson);
+
+    // ==================== v21.11 TOOL: CROSS-APP BRIDGE JSON EXPORT (PARENTS CONNECT / RESULT MAKER) ====================
+    async function exportCrossAppBridgeJson() {
+      const sch = getActiveSchool();
+      if (!sch) return;
+      const students = [];
+      const classes = [];
+      for (const [clsName, list] of Object.entries(app.studentsByClass || {})) {
+        if (!Array.isArray(list)) continue;
+        const clsId = clsName.toUpperCase().replace(/[^A-Z0-9]+/g, '_') || 'CLS';
+        classes.push({ id: clsId, name: clsName, subjects: ['ENGLISH', 'HINDI', 'MATHS'] });
+        for (const st of list) {
+          const ph = getPhotoUrl(photoKeyStudent(sch.id, st.id));
+          students.push({
+            id: st.id,
+            classId: clsId,
+            className: clsName,
+            rollNo: st.roll || '',
+            srNo: st.sr || '',
+            nicCode: st.nic || '',
+            name: st.name || '',
+            fatherName: st.father || '',
+            motherName: st.mother || '',
+            dob: st.dob || '',
+            blood: st.blood || '',
+            gender: st.gender || '',
+            phone: String(st.mobile || '').replace(/\D/g, '').slice(-10),
+            address: st.address || '',
+            photo: ph || '',
+            updatedAt: st.updatedAt || Date.now()
+          });
+        }
+      }
+      const payload = {
+        exportedBy: 'ID Card Studio Pro ' + APP_VERSION,
+        exportedAt: new Date().toISOString(),
+        settings: {
+          schoolName: sch.name || '',
+          schoolAddress: sch.address || '',
+          session: sch.session || '2026-27'
+        },
+        classes,
+        students
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${(sch.name || 'School').replace(/[^a-zA-Z0-9]+/g, '_')}_CrossApp_Bridge.json`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast(`Exported ${students.length} students for Parents Connect / Result Maker!`, 'success');
+    }
+    document.getElementById('btnExportBridgeJson')?.addEventListener('click', () => {
+      closeModal('modalExport');
+      exportCrossAppBridgeJson();
+    });
+
+    // ==================== v21.11 TOOL: BATCH PARENT SPELLING-CHECK WHATSAPP QUEUE ====================
+    let _batchWaQueue = [], _batchWaIdx = 0;
+    function _getBatchWaSentMap(schId, clsName) {
+      try { return JSON.parse(localStorage.getItem(`idcard_wa_sent_${schId}_${clsName}`) || '{}') || {}; }
+      catch (e) { return {}; }
+    }
+    function _saveBatchWaSentMap(schId, clsName, mapObj) {
+      try { localStorage.setItem(`idcard_wa_sent_${schId}_${clsName}`, JSON.stringify(mapObj || {})); } catch (e) {}
+    }
+    function openBatchWaQueueModal() {
+      const sch = getActiveSchool();
+      if (!sch) return;
+      const list = getActiveStudents();
+      if (!list.length) { showToast('No students in active class.', 'warn'); return; }
+      const sentMap = _getBatchWaSentMap(sch.id, app.activeClass);
+      const validCnt = list.filter((s) => String(s.mobile || '').replace(/\D/g, '').slice(-10).length === 10).length;
+      const sentCnt = list.filter((s) => !!sentMap[s.id]).length;
+      document.getElementById('batchWaSummary').textContent = `${app.activeClass}: ${list.length} total · ${validCnt} valid mobile · ${sentCnt} sent`;
+      document.getElementById('batchWaList').innerHTML = list.map((st) => {
+        const ph = String(st.mobile || '').replace(/\D/g, '').slice(-10);
+        const ok = ph.length === 10;
+        const isSent = !!sentMap[st.id];
+        return `<label class="promote-item" style="justify-content:space-between;cursor:${ok ? 'pointer' : 'not-allowed'};opacity:${ok ? '1' : '0.6'};">
+          <span style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <input type="checkbox" class="bwa-chk" value="${escHtml(st.id)}" ${ok && !isSent ? 'checked' : ''} ${ok ? '' : 'disabled'} />
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong>#${escHtml(st.roll || '-')}</strong> ${escHtml(st.name || 'Unnamed')} <span style="color:var(--text-muted);font-size:11px;">(${ok ? '+91 ' + ph : 'No Mobile'})</span></span>
+          </span>
+          <span class="badge ${isSent ? 'badge-ok' : 'badge-warn'}">${isSent ? '✅ Sent' : '⏳ Pending'}</span>
+        </label>`;
+      }).join('');
+      const bar = document.getElementById('batchWaQueueBar');
+      if (bar) bar.style.display = 'none';
+      const startBtn = document.getElementById('btnBatchWaStart');
+      if (startBtn) startBtn.disabled = false;
+      openModal('modalBatchWaQueue');
+    }
+    function _sendNextBatchWa() {
+      const sch = getActiveSchool();
+      if (!sch) return;
+      const bar = document.getElementById('batchWaQueueBar');
+      const txt = document.getElementById('batchWaQueueTxt');
+      const nextBtn = document.getElementById('btnBatchWaNext');
+      if (_batchWaIdx >= _batchWaQueue.length) {
+        if (txt) txt.textContent = `✅ Done! ${_batchWaQueue.length}/${_batchWaQueue.length} parent drafts sent.`;
+        if (nextBtn) nextBtn.style.display = 'none';
+        return;
+      }
+      const st = _batchWaQueue[_batchWaIdx];
+      const ph = String(st.mobile || '').replace(/\D/g, '').slice(-10);
+      const msg = `*${sch.name || 'SCHOOL'}*\nID Card Details Verification (${app.activeClass})\n\n• Name: *${st.name || '-'}*\n• Father: ${st.father || '-'}\n• DOB: ${st.dob || '-'}\n• Roll / SR: ${st.roll || '-'} / ${st.sr || '-'}\n• Mobile: ${ph}\n\nPlease check spelling & reply OK (or send correction) before final PVC ID Card printing. Thank you!`;
+      const sentMap = _getBatchWaSentMap(sch.id, app.activeClass);
+      sentMap[st.id] = Date.now();
+      _saveBatchWaSentMap(sch.id, app.activeClass, sentMap);
+      window.open(`https://wa.me/91${ph}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+      _batchWaIdx++;
+      if (bar) bar.style.display = 'flex';
+      if (_batchWaIdx < _batchWaQueue.length) {
+        const nxt = _batchWaQueue[_batchWaIdx];
+        if (txt) txt.textContent = `Sent ${_batchWaIdx}/${_batchWaQueue.length} · Next: ${nxt.name}`;
+        if (nextBtn) { nextBtn.style.display = ''; nextBtn.textContent = `Send Next (${_batchWaIdx + 1}/${_batchWaQueue.length}) →`; }
+      } else {
+        if (txt) txt.textContent = `✅ All ${_batchWaQueue.length}/${_batchWaQueue.length} parent drafts opened & marked Sent!`;
+        if (nextBtn) nextBtn.style.display = 'none';
+      }
+    }
+    document.getElementById('btnOpenBatchWaQueue')?.addEventListener('click', () => { closeModal('modalExport'); openBatchWaQueueModal(); });
+    document.getElementById('siHubBatchWa')?.addEventListener('click', () => { closeModal('modalStudioHub'); openBatchWaQueueModal(); });
+    document.getElementById('btnBatchWaPending')?.addEventListener('click', () => {
+      const sch = getActiveSchool(); if (!sch) return;
+      const sentMap = _getBatchWaSentMap(sch.id, app.activeClass);
+      document.querySelectorAll('.bwa-chk:not(:disabled)').forEach((c) => { c.checked = !sentMap[c.value]; });
+    });
+    document.getElementById('btnBatchWaAll')?.addEventListener('click', () => {
+      document.querySelectorAll('.bwa-chk:not(:disabled)').forEach((c) => { c.checked = true; });
+    });
+    document.getElementById('btnBatchWaNone')?.addEventListener('click', () => {
+      document.querySelectorAll('.bwa-chk').forEach((c) => { c.checked = false; });
+    });
+    document.getElementById('btnBatchWaReset')?.addEventListener('click', () => {
+      const sch = getActiveSchool(); if (!sch) return;
+      _saveBatchWaSentMap(sch.id, app.activeClass, {});
+      openBatchWaQueueModal();
+      showToast('Sent status reset for this class.', 'info');
+    });
+    document.getElementById('btnBatchWaStart')?.addEventListener('click', () => {
+      const ids = Array.from(document.querySelectorAll('.bwa-chk:checked')).map((c) => c.value);
+      if (!ids.length) { showToast('Select at least 1 student with a valid 10-digit mobile.', 'warn'); return; }
+      const list = getActiveStudents();
+      _batchWaQueue = ids.map((id) => list.find((s) => s.id === id)).filter(Boolean);
+      _batchWaIdx = 0;
+      document.getElementById('btnBatchWaStart').disabled = true;
+      _sendNextBatchWa();
+    });
+    document.getElementById('btnBatchWaNext')?.addEventListener('click', _sendNextBatchWa);
 
     // ID Cards Tab Actions
     document.getElementById('btnSelectReadyOnly').addEventListener('click', () => {
@@ -14212,7 +14410,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SIPure;
             <div style="font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(st.name || '(Unnamed)')}</div>
             <button type="button" class="btn btn-xs" data-pf-edit="${esc(st.id)}" data-pf-cls="${esc(item.cls)}">✏️ Edit</button>
           </div>
-          <div style="font-size:11.5px;color:var(--muted);">${esc(item.cls)}${st.roll ? ' · Roll ' + esc(st.roll) : ''}${st.sr ? ' · SR ' + esc(st.sr) : ''}</div>
+          <div style="font-size:11.5px;color:var(--text-muted);">${esc(item.cls)}${st.roll ? ' · Roll ' + esc(st.roll) : ''}${st.sr ? ' · SR ' + esc(st.sr) : ''}</div>
           <div class="si-pf-tags">${tags}</div>
         </div>
       </div>`;
@@ -14790,7 +14988,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SIPure;
     }
     if (out) {
       out.innerHTML = be.plan.length
-        ? be.plan.slice(0, 80).map((p) => `<div class="pt-row"><img class="pt-thumb" src="${p.url}" alt="" /><div style="flex:1;"><div style="font-weight:800;font-size:12.5px;">${esc(p.st.name)}</div><div style="font-size:11.5px;color:var(--muted);">${esc(p.actions.join(' · '))}</div></div></div>`).join('')
+        ? be.plan.slice(0, 80).map((p) => `<div class="pt-row"><img class="pt-thumb" src="${p.url}" alt="" /><div style="flex:1;"><div style="font-weight:800;font-size:12.5px;">${esc(p.st.name)}</div><div style="font-size:11.5px;color:var(--text-muted);">${esc(p.actions.join(' · '))}</div></div></div>`).join('')
         : '<div class="si-empty">No photos found to enhance in this class.</div>';
     }
   }
@@ -14878,7 +15076,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SIPure;
         const cnt = (app.studentsByClass[cls] || []).length;
         const nextCls = suggestNextClass(cls);
         return `<div class="pt-promo-grid">
-          <div><b>${esc(cls)}</b> <span style="color:var(--muted);font-size:11px;">(${cnt})</span></div>
+          <div><b>${esc(cls)}</b> <span style="color:var(--text-muted);font-size:11px;">(${cnt})</span></div>
           <div style="font-weight:900;color:var(--primary);">→</div>
           <input type="text" class="input" data-ro-from="${esc(cls)}" value="${esc(nextCls)}" style="height:30px;font-size:12px;" placeholder="Target class (leave blank to skip)" />
         </div>`;
@@ -15167,7 +15365,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SIPure;
     if (out) {
       out.innerHTML = checks.map((c) => `
         <div class="pt-diag-row ${c.status}">
-          <div><b>${esc(c.name)}</b><div style="font-size:11.5px;color:var(--muted);">${esc(c.detail)}</div></div>
+          <div><b>${esc(c.name)}</b><div style="font-size:11.5px;color:var(--text-muted);">${esc(c.detail)}</div></div>
           <span class="badge ${c.status === 'pass' ? 'badge-info' : c.status === 'warn' ? 'badge-warn' : 'badge-danger'}">${c.status.toUpperCase()} · ${c.ms}ms</span>
         </div>`).join('');
     }
