@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1e3a8a" id="metaThemeColor" />
-  <meta name="app-version" content="2026.12.15-v21.11" />
+  <meta name="app-version" content="2026.12.15-v21.12" />
   <meta name="description" content="ID Card Studio Pro — Offline-First Multi-School CR80 ID Card Maker PWA with 22 Templates, Smart Face-Fit, Duplex A4 PDF & Batch PNG ZIP Export." />
   <title>ID Card Studio Pro</title>
   <link rel="manifest" href="./manifest.json?v=13" />
@@ -1875,7 +1875,7 @@
           <div class="brand-title" id="headerAppTitle">ID Card Studio Pro</div>
           <div class="brand-sub">
             <span id="headerSchoolSub">Multi-School Edition</span>
-            <span class="version-pill v8-pill" id="headerVersionPill">v21.11 Studio</span>
+            <span class="version-pill v8-pill" id="headerVersionPill">v21.12 Studio</span>
           </div>
         </div>
       </div>
@@ -2153,6 +2153,8 @@
               <label class="chk-pill"><input type="checkbox" data-field="showBarcode" /> Code-128 Barcode</label>
               <label class="chk-pill"><input type="checkbox" data-field="showSign" checked /> Sign</label>
               <label class="chk-pill"><input type="checkbox" data-field="showWatermark" checked /> Watermark</label>
+              <label class="chk-pill"><input type="checkbox" data-field="showPhotoSeal" /> 🏅 Photo Seal</label>
+              <label class="chk-pill"><input type="checkbox" data-field="houseColorMode" /> 🎨 House Colors</label>
               <label class="chk-pill"><input type="checkbox" data-field="showSession" checked /> Session</label>
             </div>
           </div>
@@ -2246,6 +2248,8 @@
               <label class="chk-pill" style="margin-bottom:2px;font-size:12px;"><input type="checkbox" id="chkAutoFitOverflow" /> ✨ Auto-Fit Overflowing Text</label>
               <button class="btn btn-soft" id="btnPrintPreflight" type="button">🛫 Run Print Preflight Check</button>
               <button class="btn btn-primary" id="btnExportA4Pdf">🖨️ Export 100% Vector A4 Duplex PDF</button>
+              <button class="btn btn-warning" id="btnExportPvcCr80Pdf" type="button" title="1 Card per Page exact 54×85.6mm (+2mm bleed) for Evolis / Fargo / Zebra PVC Printers">💳 Direct PVC Printer PDF (CR80 1/Page)</button>
+              <button class="btn btn-soft" id="btnOpenLanyardDesigner" type="button">🎗️ Lanyard (Dori) Strip Designer</button>
               <button class="btn btn-accent" id="btnExportBatchZip">📦 Export Batch HD PNGs (.ZIP)</button>
               <button class="btn btn-soft" id="btnPrintTabProofSheet">🖼️ Live Photo Proof Sheet PNG</button>
               <button class="btn btn-soft" id="btnPrintTabDirectoryPdf">📄 Students Photo Directory PDF</button>
@@ -2495,6 +2499,7 @@
           <button class="si-tile" id="siHubRollover" type="button"><span class="ico">🎓</span><div><b>Session Rollover &amp; Promote</b><span class="d">Auto-snapshot &amp; promote classes (1→2, UKG→1) for the new academic session.</span></div></button>
           <button class="si-tile" id="siHubBadge" type="button"><span class="ico">🚌</span><div><b>Bus Pass / Visitor Quick Badge</b><span class="d">Generate 1-minute Bus Pass, Visitor, or Exam Duty badges as PNG or PDF.</span></div></button>
           <button class="si-tile" id="siHubDiag" type="button"><span class="ico">🧪</span><div><b>Self-Test Health Diagnostics</b><span class="d">9-point live check: IndexedDB, photos, SHA-256 backup, QR crypto &amp; PDF engine.</span></div></button>
+          <button class="si-tile" id="siHubLanyard" type="button"><span class="ico">🎗️</span><div><b>Lanyard (Dori) Strip Designer</b><span class="d">Design matching print-ready school lanyard repeat strips (PNG/PDF) for vendors.</span></div></button>
           <button class="si-tile" id="siHubBatchWa" type="button"><span class="ico">💬</span><div><b>Batch Parent Spelling-Check Queue</b><span class="d">Select students &amp; send 1-tap WhatsApp spelling/photo verification alerts before PVC printing.</span></div></button>
           <button class="si-tile" id="siHubCmd" type="button"><span class="ico">⌘</span><div><b>Command Palette</b><span class="d">Press Ctrl+K and type <code>&gt;</code> to run any action by name.</span></div></button>
         </div>
@@ -2607,6 +2612,8 @@
           <div class="field"><label id="lblStDob">Date of Birth</label><input type="text" id="stDob" class="input" placeholder="DD/MM/YYYY" /></div>
           <div class="field"><label id="lblStBlood">Blood Group</label><input type="text" id="stBlood" class="input" placeholder="e.g. B+" /></div>
           <div class="field"><label id="lblStGender">Gender</label><select id="stGender" class="input"><option value="">— Optional —</option><option value="Female">Female</option><option value="Male">Male</option><option value="Other">Other</option></select></div>
+          <div class="field"><label>House / Color Group</label><select id="stHouse" class="input"><option value="">— None (Default) —</option><option value="RED">🔴 Red House</option><option value="BLUE">🔵 Blue House</option><option value="GREEN">🟢 Green House</option><option value="YELLOW">🟡 Yellow House</option><option value="PURPLE">🟣 Purple House</option></select></div>
+          <div class="field"><label>Lost / Duplicate Card</label><label class="chk-pill" style="height:36px;"><input type="checkbox" id="stIsDuplicate" /> Mark DUPLICATE Reprint</label></div>
           <div class="field" id="fieldStNic"><label id="lblStNic">NIC / PEN / APAAR</label><input type="text" id="stNic" class="input" placeholder="Optional ID" /></div>
           <div class="field"><label>Mobile Number</label><input type="tel" id="stMobile" class="input" placeholder="10-digit mobile" /></div>
           <div class="field"><label>Emergency Contact</label><input type="tel" id="stEmergency" class="input" placeholder="Optional" /></div>
@@ -2904,7 +2911,7 @@
         <div class="card" style="margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
-              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.15-v21.11</span></div>
+              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.15-v21.12</span></div>
               <div style="font-size:12px;color:var(--text-muted);">Check GitHub Pages / server for newer version without losing offline data.</div>
             </div>
             <button class="btn btn-soft btn-sm" id="btnCheckUpdateLive">Check for Updates</button>
@@ -3005,7 +3012,8 @@
         <img id="shareCardPreviewImg" alt="ID Card Preview" style="max-width:100%;max-height:320px;border-radius:10px;border:1px solid var(--border);margin-bottom:12px;" />
         <div style="display:flex;flex-direction:column;gap:8px;">
           <button class="btn btn-success" id="btnNativeShareCard">Share Directly (WhatsApp / Apps)</button>
-          <button class="btn btn-primary" id="btnDownloadSinglePng">Download HD PNG</button>
+          <button class="btn btn-primary" id="btnDownloadSinglePng">Download HD PNG (Front)</button>
+          <button class="btn btn-warning" id="btnDownloadDigitalEId" type="button">📱 Digital e-ID Card (Front + Back 1-Image)</button>
           <button class="btn btn-soft" id="btnWhatsAppMsgLink" type="button">Edit &amp; Send WhatsApp Message</button>
           <button class="btn btn-accent" id="btnParentDraftWa" type="button">📝 Parent Spelling-Check Draft (WhatsApp)</button>
         </div>
@@ -3412,6 +3420,32 @@
     </div>
   </div>
 
+  <!-- Lanyard (Dori) Strip Designer Modal (v21.12) -->
+  <div class="modal-backdrop" id="modalLanyardDesigner">
+    <div class="modal-box modal-lg">
+      <div class="modal-head">
+        <h3>🎗️ School Lanyard (Dori) Strip Designer</h3>
+        <button class="btn btn-xs" onclick="closeModal('modalLanyardDesigner')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid" style="margin-bottom:10px;">
+          <div class="field"><label>Lanyard Text</label><input type="text" id="lanText" class="input" placeholder="SCHOOL NAME" /></div>
+          <div class="field"><label>Width (mm)</label><select id="lanWidth" class="input"><option value="16">16 mm (Standard)</option><option value="20" selected>20 mm (Wide Pro)</option></select></div>
+          <div class="field"><label>Strip BG Color</label><input type="color" id="lanBgColor" class="input" style="height:36px;padding:2px;" value="#1e3a8a" /></div>
+          <div class="field"><label>Text Color</label><input type="color" id="lanTextColor" class="input" style="height:36px;padding:2px;" value="#ffffff" /></div>
+        </div>
+        <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px;overflow-x:auto;margin-bottom:10px;text-align:center;">
+          <canvas id="lanPreviewCanvas" width="1200" height="110" style="max-width:100%;height:auto;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,0.18);"></canvas>
+        </div>
+        <div style="font-size:11.5px;color:var(--text-muted);">Print-ready seamless repeat strip (300 DPI HD PNG) — send directly to your lanyard vendor on WhatsApp.</div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" onclick="closeModal('modalLanyardDesigner')">Close</button>
+        <button type="button" class="btn btn-primary" id="btnDownloadLanyardPng">⬇️ Download HD Strip PNG</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Stack -->
   <div class="toast-stack" id="toastStack"></div>
 
@@ -3550,7 +3584,7 @@
   <script>
     'use strict';
 
-    const APP_VERSION = (document.querySelector('meta[name="app-version"]')?.content || '2026.12.15-v21.11').trim();
+    const APP_VERSION = (document.querySelector('meta[name="app-version"]')?.content || '2026.12.15-v21.12').trim();
     const IDB_NAME = 'MultiSchoolIDCardDB';
     const IDB_VERSION = 1;
     const PHOTO_JPEG_QUALITY = 0.88;
@@ -4212,6 +4246,8 @@
         pvcBleed2mm: false,
       showSign: true,
       showWatermark: true,
+      showPhotoSeal: false,
+      houseColorMode: false,
       showSession: true,
       backOffsetX: 0,
       backOffsetY: 0,
@@ -4958,6 +4994,8 @@
         ${phUrl
           ? `<img src="${phUrl}" alt="${escHtml(st.name)}" style="${imgStyle}" />`
           : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#94a3b8;text-align:center;">NO PHOTO</div>`}
+        ${(getIdSettings().showPhotoSeal) ? `<svg viewBox="0 0 44 44" width="24" height="24" style="position:absolute;right:2px;bottom:2px;z-index:4;pointer-events:none;opacity:0.92;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.35));"><circle cx="22" cy="22" r="20" fill="rgba(255,255,255,0.88)" stroke="#1e3a8a" stroke-width="2.2" stroke-dasharray="3 1.5"/><circle cx="22" cy="22" r="14" fill="none" stroke="#d97706" stroke-width="1.4"/><text x="22" y="21" text-anchor="middle" font-size="6.5" font-weight="900" fill="#1e3a8a" font-family="Arial">VERIFIED</text><text x="22" y="29" text-anchor="middle" font-size="5.5" font-weight="800" fill="#b45309" font-family="Arial">OFFICIAL</text></svg>` : ''}
+        ${st.isDuplicate ? `<div style="position:absolute;top:2px;left:2px;right:2px;background:rgba(220,38,38,0.92);color:#fff;font-size:6.5px;font-weight:900;text-align:center;letter-spacing:0.6px;padding:1px 2px;border-radius:3px;z-index:4;pointer-events:none;">DUPLICATE${st.reprintCount > 1 ? ' #' + st.reprintCount : ''}</div>` : ''}
         <div class="id-photo-hint">Drag / Pinch</div>
       </div>`;
     }
@@ -4966,8 +5004,16 @@
       if ((cfg.template === 'CUSTOM' || cfg.template === 'CUSTOM_L') && typeof renderCustomStudioCardHtml === 'function') {
         return renderCustomStudioCardHtml(sch, st, cfg, 'front');
       }
-      const pri = safeCssVal(cfg.primaryColor, '#1e3a8a');
-      const acc = safeCssVal(cfg.accentColor, '#0ea5e9');
+      const HOUSE_COLORS = {
+        RED:    { pri: '#b91c1c', acc: '#ef4444' },
+        BLUE:   { pri: '#1d4ed8', acc: '#38bdf8' },
+        GREEN:  { pri: '#15803d', acc: '#22c55e' },
+        YELLOW: { pri: '#b45309', acc: '#f59e0b' },
+        PURPLE: { pri: '#6d28d9', acc: '#a855f7' }
+      };
+      const _hc = (cfg.houseColorMode && st.house && HOUSE_COLORS[st.house]) ? HOUSE_COLORS[st.house] : null;
+      const pri = safeCssVal(_hc ? _hc.pri : cfg.primaryColor, '#1e3a8a');
+      const acc = safeCssVal(_hc ? _hc.acc : cfg.accentColor, '#0ea5e9');
       const tpl = cfg.template || 'P1';
       const isPort = cfg.orientation === 'portrait';
       const logoUrl = safeImgUrl(getPhotoUrl(photoKeyAsset(sch.id, 'logo')));
@@ -5798,6 +5844,7 @@
           <div class="card-slot-actions">
             <button class="btn btn-xs btn-soft" type="button" data-act="reset-fit" data-st-id="${escHtml(st.id)}" title="Reset Photo Position & Zoom">Reset Fit</button>
             <button class="btn btn-xs btn-soft" type="button" data-act="auto-fit" data-st-id="${escHtml(st.id)}" title="Auto Face-Fit">Auto-Fit</button>
+            <button class="btn btn-xs ${st.isDuplicate ? 'btn-danger' : ''}" type="button" data-act="toggle-dup" data-st-id="${escHtml(st.id)}" title="Mark or unmark Lost Card Duplicate Reprint">${st.isDuplicate ? '🔴 DUP' : 'Dup'}</button>
             <button class="btn btn-xs btn-success" type="button" data-act="share-card" data-st-id="${escHtml(st.id)}">PNG / Share</button>
           </div>
         </div>`;
@@ -5968,6 +6015,8 @@
       document.getElementById('stDob').value = st ? (st.dob || '') : '';
       document.getElementById('stBlood').value = st ? (st.blood || '') : '';
       const gEl = document.getElementById('stGender'); if (gEl) gEl.value = st ? (st.gender || '') : '';
+      const hEl = document.getElementById('stHouse'); if (hEl) hEl.value = st ? (st.house || '') : '';
+      const dEl = document.getElementById('stIsDuplicate'); if (dEl) dEl.checked = !!(st && st.isDuplicate);
       document.getElementById('stSr').value = st ? (st.sr || '') : '';
       document.getElementById('stNic').value = st ? (st.nic || '') : '';
       document.getElementById('stMobile').value = st ? (st.mobile || '') : '';
@@ -6022,6 +6071,10 @@
       st.dob = String(document.getElementById('stDob').value || '').trim();
       st.blood = normUpper(document.getElementById('stBlood').value);
       st.gender = String((document.getElementById('stGender') && document.getElementById('stGender').value) || '').trim();
+      st.house = String((document.getElementById('stHouse') && document.getElementById('stHouse').value) || '').trim();
+      const _dupChk = !!(document.getElementById('stIsDuplicate') && document.getElementById('stIsDuplicate').checked);
+      if (_dupChk && !st.isDuplicate) { st.duplicateIssuedAt = new Date().toLocaleDateString('en-IN'); st.reprintCount = (Number(st.reprintCount) || 0) + 1; }
+      st.isDuplicate = _dupChk;
       st.sr = String(document.getElementById('stSr').value || '').trim();
       st.nic = normUpper(document.getElementById('stNic').value);
       st.qualification = normUpper((document.getElementById('stQual') && document.getElementById('stQual').value) || '');
@@ -9303,6 +9356,7 @@
       if (!stId) return;
       if (el.dataset.act === 'reset-fit') resetStudentPhotoFraming(stId);
       else if (el.dataset.act === 'auto-fit') autoFitSingleStudent(stId);
+      else if (el.dataset.act === 'toggle-dup') toggleDuplicateReprint(stId);
       else if (el.dataset.act === 'share-card') openShareCardModal(stId);
     });
     document.getElementById('cardsPreviewGrid')?.addEventListener('change', (e) => {
@@ -9661,6 +9715,156 @@
       _sendNextBatchWa();
     });
     document.getElementById('btnBatchWaNext')?.addEventListener('click', _sendNextBatchWa);
+
+    // ==================== v21.12 TOOL: LOST CARD / DUPLICATE REPRINT TRACKER ====================
+    async function toggleDuplicateReprint(stId) {
+      const st = getActiveStudents().find((s) => s.id === stId);
+      if (!st) return;
+      pushUndo('Toggle Duplicate Card');
+      st.isDuplicate = !st.isDuplicate;
+      if (st.isDuplicate) {
+        st.duplicateIssuedAt = new Date().toLocaleDateString('en-IN');
+        st.reprintCount = (Number(st.reprintCount) || 0) + 1;
+      }
+      st.updatedAt = serverNow();
+      await persistActiveSchoolData();
+      renderIdCardsGrid();
+      showToast(st.isDuplicate ? `Marked DUPLICATE (#${st.reprintCount}) for ${st.name}` : `Duplicate badge removed for ${st.name}`, 'info');
+    }
+
+    // ==================== v21.12 TOOL: DIRECT PVC PRINTER CR80 PDF (1 CARD / PAGE) ====================
+    async function exportDirectPvcCr80Pdf() {
+      const sch = getActiveSchool();
+      const list = getActiveStudents();
+      if (!sch || !list.length) { showToast('No students to export.', 'warn'); return; }
+      const targets = app.selectedStudentIds.size ? list.filter((s) => app.selectedStudentIds.has(s.id)) : list;
+      if (!targets.length) { showToast('No cards selected.', 'warn'); return; }
+      const cfg = getIdSettings();
+      const isPort = cfg.orientation === 'portrait';
+      const bleed = cfg.pvcBleed2mm ? 2 : 0;
+      const wMm = (isPort ? 54 : 85.6) + bleed * 2;
+      const hMm = (isPort ? 85.6 : 54) + bleed * 2;
+      const prog = document.getElementById('exportProgressText');
+      if (prog) { prog.style.display = 'block'; prog.textContent = 'Loading PDF engine for Direct PVC CR80...'; }
+      try {
+        await ensureJsPDF();
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: isPort ? 'portrait' : 'landscape', unit: 'mm', format: [wMm, hMm] });
+        let pageAdded = false;
+        for (let i = 0; i < targets.length; i++) {
+          const st = targets[i];
+          if (prog) prog.textContent = `Rendering PVC Card ${i + 1}/${targets.length}: ${st.name}...`;
+          const sides = cfg.side === 'both' ? ['front', 'back'] : [cfg.side];
+          for (const sd of sides) {
+            if (pageAdded) pdf.addPage([wMm, hMm], isPort ? 'portrait' : 'landscape');
+            pageAdded = true;
+            const cHtml = sd === 'back' ? renderBackCardHtml(sch, st, cfg) : renderFrontCardHtml(sch, st, cfg);
+            const cv = await renderHiddenCardToCanvas(cHtml, 4);
+            pdf.addImage(cv.toDataURL('image/jpeg', 0.95), 'JPEG', bleed, bleed, wMm - bleed * 2, hMm - bleed * 2);
+            cv.width = 0; cv.height = 0;
+          }
+        }
+        const clsSafe = app.activeClass.replace(/[^a-z0-9]+/gi, '_');
+        pdf.save(`PVC_CR80_${clsSafe}_${targets.length}cards.pdf`);
+        showToast(`Direct PVC CR80 PDF ready (${targets.length} card(s))!`, 'success');
+      } catch (e) {
+        showToast('PVC PDF error: ' + (e.message || e), 'error');
+      } finally {
+        if (prog) prog.style.display = 'none';
+      }
+    }
+    document.getElementById('btnExportPvcCr80Pdf')?.addEventListener('click', exportDirectPvcCr80Pdf);
+
+    // ==================== v21.12 TOOL: DIGITAL e-ID CARD (FRONT + BACK 1-IMAGE PACK) ====================
+    async function downloadDigitalEIdPack() {
+      const sch = getActiveSchool();
+      const st = getActiveStudents().find((s) => s.id === _shareStudentId);
+      if (!sch || !st) return;
+      const cfg = getIdSettings();
+      showToast('Generating Digital e-ID (Front + Back)...', 'info');
+      try {
+        const cvF = await renderHiddenCardToCanvas(renderFrontCardHtml(sch, st, cfg), 4);
+        const cvB = await renderHiddenCardToCanvas(renderBackCardHtml(sch, st, cfg), 4);
+        const pad = 40, gap = 36, hdrH = 66;
+        const out = document.createElement('canvas');
+        out.width = cvF.width + cvB.width + pad * 2 + gap;
+        out.height = Math.max(cvF.height, cvB.height) + pad * 2 + hdrH;
+        const ctx = out.getContext('2d');
+        ctx.fillStyle = '#f1f5f9';
+        ctx.fillRect(0, 0, out.width, out.height);
+        ctx.fillStyle = cfg.primaryColor || '#1e3a8a';
+        ctx.fillRect(0, 0, out.width, hdrH);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 26px Inter, Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${sch.name || 'SCHOOL'} — DIGITAL e-ID CARD`, out.width / 2, 42);
+        ctx.drawImage(cvF, pad, hdrH + pad);
+        ctx.drawImage(cvB, pad + cvF.width + gap, hdrH + pad);
+        cvF.width = 0; cvF.height = 0; cvB.width = 0; cvB.height = 0;
+        const a = document.createElement('a');
+        a.href = out.toDataURL('image/png');
+        a.download = `Digital_eID_${(st.name || 'Student').replace(/[^a-z0-9]+/gi, '_')}.png`;
+        document.body.appendChild(a); a.click(); a.remove();
+        out.width = 0; out.height = 0;
+        showToast('Digital e-ID (Front + Back) PNG downloaded!', 'success');
+      } catch (e) {
+        showToast('Digital e-ID error: ' + (e.message || e), 'error');
+      }
+    }
+    document.getElementById('btnDownloadDigitalEId')?.addEventListener('click', downloadDigitalEIdPack);
+
+    // ==================== v21.12 TOOL: LANYARD (DORI) STRIP DESIGNER ====================
+    function renderLanyardStripCanvas() {
+      const cv = document.getElementById('lanPreviewCanvas');
+      if (!cv) return;
+      const sch = getActiveSchool();
+      const txt = String(document.getElementById('lanText')?.value || (sch && sch.name) || 'SCHOOL NAME').trim().toUpperCase();
+      const bg = document.getElementById('lanBgColor')?.value || '#1e3a8a';
+      const fg = document.getElementById('lanTextColor')?.value || '#ffffff';
+      const wMm = Number(document.getElementById('lanWidth')?.value || 20);
+      cv.width = 1200;
+      cv.height = wMm === 16 ? 88 : 112;
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(0, 6, cv.width, cv.height - 12);
+      ctx.fillStyle = fg;
+      ctx.font = `900 ${wMm === 16 ? 30 : 38}px Inter, Arial, sans-serif`;
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      const unitText = `★  ${txt}  `;
+      const unitW = Math.max(180, ctx.measureText(unitText).width + 24);
+      for (let x = 16; x < cv.width; x += unitW) {
+        ctx.fillText(unitText, x, cv.height / 2 + 1);
+      }
+    }
+    function openLanyardDesignerModal() {
+      const sch = getActiveSchool();
+      const cfg = getIdSettings();
+      const tInp = document.getElementById('lanText');
+      const bgInp = document.getElementById('lanBgColor');
+      if (tInp && !tInp.value) tInp.value = (sch && sch.name) ? sch.name : 'MAYURAKSHI ENGLISH ACADEMY';
+      if (bgInp) bgInp.value = cfg.primaryColor || '#1e3a8a';
+      openModal('modalLanyardDesigner');
+      renderLanyardStripCanvas();
+    }
+    ['lanText', 'lanWidth', 'lanBgColor', 'lanTextColor'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('input', renderLanyardStripCanvas);
+      document.getElementById(id)?.addEventListener('change', renderLanyardStripCanvas);
+    });
+    document.getElementById('btnOpenLanyardDesigner')?.addEventListener('click', openLanyardDesignerModal);
+    document.getElementById('siHubLanyard')?.addEventListener('click', () => { closeModal('modalStudioHub'); openLanyardDesignerModal(); });
+    document.getElementById('btnDownloadLanyardPng')?.addEventListener('click', () => {
+      const cv = document.getElementById('lanPreviewCanvas');
+      if (!cv) return;
+      const a = document.createElement('a');
+      a.href = cv.toDataURL('image/png');
+      a.download = 'School_Lanyard_Strip_HD.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      showToast('Lanyard Strip HD PNG downloaded!', 'success');
+    });
 
     // ID Cards Tab Actions
     document.getElementById('btnSelectReadyOnly').addEventListener('click', () => {
