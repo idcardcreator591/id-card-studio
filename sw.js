@@ -1,10 +1,10 @@
-// Multi-School ID Card Studio Pro — Hardened Offline-First Service Worker (2026.12.15-v21.15)
+// Multi-School ID Card Studio Pro — Hardened Offline-First Service Worker (2026.12.15-v21.16)
 // Unified v19.0 + v20.x hardening:
 //  • Shell-poisoning guard (only '/', '/index.html' read/write SHELL_KEY)
 //  • Redirected response re-wrap (GitHub Pages '/repo' -> '/repo/')
 //  • Navigation Preload + Range-request bypass + ?refresh= forced network bypass (12s nav timeout)
 //  • Verified CORS-only LIB_CACHE with 160-entry LRU trim
-const APP_VERSION = '2026.12.15-v21.15';
+const APP_VERSION = '2026.12.15-v21.16';
 const CACHE_PREFIX = 'idcard-studio-pwa-';
 const CACHE_NAME = `${CACHE_PREFIX}${APP_VERSION}`;
 const LIB_CACHE = 'idcard-studio-libs-v3';

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1e3a8a" id="metaThemeColor" />
-  <meta name="app-version" content="2026.12.15-v21.15" />
+  <meta name="app-version" content="2026.12.15-v21.16" />
   <meta name="description" content="ID Card Studio Pro — Offline-First Multi-School CR80 ID Card Maker PWA with 22 Templates, Smart Face-Fit, Duplex A4 PDF & Batch PNG ZIP Export." />
   <title>ID Card Studio Pro</title>
   <link rel="manifest" href="./manifest.json?v=13" />
@@ -1898,7 +1898,7 @@
           <div class="brand-title" id="headerAppTitle">ID Card Studio Pro</div>
           <div class="brand-sub">
             <span id="headerSchoolSub">Multi-School Edition</span>
-            <span class="version-pill v8-pill" id="headerVersionPill">v21.15 Studio</span>
+            <span class="version-pill v8-pill" id="headerVersionPill">v21.16 Studio</span>
           </div>
         </div>
       </div>
@@ -2958,7 +2958,7 @@
         <div class="card" style="margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
-              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.15-v21.15</span></div>
+              <div style="font-weight:800;font-size:13.5px;">App Version: <span id="settingsVersionText">2026.12.15-v21.16</span></div>
               <div style="font-size:12px;color:var(--text-muted);">Check GitHub Pages / server for newer version without losing offline data.</div>
             </div>
             <button class="btn btn-soft btn-sm" id="btnCheckUpdateLive">Check for Updates</button>
@@ -3631,7 +3631,7 @@
   <script>
     'use strict';
 
-    const APP_VERSION = (document.querySelector('meta[name="app-version"]')?.content || '2026.12.15-v21.15').trim();
+    const APP_VERSION = (document.querySelector('meta[name="app-version"]')?.content || '2026.12.15-v21.16').trim();
     const IDB_NAME = 'MultiSchoolIDCardDB';
     const IDB_VERSION = 1;
     const PHOTO_JPEG_QUALITY = 0.88;
@@ -6886,6 +6886,166 @@
       try { pdf.addImage(dataUrl, fmt, x, y, w, h, undefined, 'FAST'); } catch {}
     }
 
+    function _drawVectorPhotoOverlays(pdf, st, cfg, px, py, pw, ph) {
+      if (cfg && cfg.showPhotoSeal) {
+        const sr = 2.9;
+        const cx = px + pw - sr - 0.6;
+        const cy = py + ph - sr - 0.6;
+        pdf.setFillColor(255, 255, 255);
+        pdf.setDrawColor(30, 58, 138);
+        pdf.setLineWidth(0.32);
+        pdf.circle(cx, cy, sr, 'FD');
+        pdf.setDrawColor(217, 119, 6);
+        pdf.setLineWidth(0.2);
+        pdf.circle(cx, cy, sr - 0.75, 'S');
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(3.1);
+        pdf.setTextColor(30, 58, 138);
+        pdf.text('VERIFIED', cx, cy - 0.2, { align: 'center' });
+        pdf.setFontSize(2.6);
+        pdf.setTextColor(180, 83, 9);
+        pdf.text('OFFICIAL', cx, cy + 1.0, { align: 'center' });
+      }
+      if (st && st.isDuplicate) {
+        const bh = 2.6;
+        pdf.setFillColor(220, 38, 38);
+        pdf.roundedRect(px + 0.4, py + 0.4, pw - 0.8, bh, 0.5, 0.5, 'F');
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(3.8);
+        pdf.setTextColor(255, 255, 255);
+        const dupTxt = 'DUPLICATE' + (Number(st.reprintCount) > 1 ? ' #' + st.reprintCount : '');
+        pdf.text(dupTxt, px + pw / 2, py + 2.15, { align: 'center', maxWidth: pw - 1.2 });
+      }
+    }
+
+    function _drawVectorCustomStudioCardPdf(pdf, sch, st, cfg, side, x, y, w, h, framedPhoto) {
+      const doc = (cfg && cfg.customDesign) || (typeof _cdDefaultStarter === 'function' ? _cdDefaultStarter('royal', cfg?.orientation || 'portrait') : null);
+      if (!doc) return false;
+      const isL = (doc.orient || cfg?.orientation) === 'landscape';
+      const canvasW = isL ? 342 : 216;
+      const canvasH = isL ? 216 : 342;
+      const sx = w / canvasW;
+      const sy = h / canvasH;
+      const page = (side === 'back' ? doc.back : doc.front) || { bg: '#ffffff', bgImg: '', elements: [] };
+      const bleed = cfg.pvcBleed2mm ? 2.0 : 0;
+
+      if (bleed > 0) {
+        pdf.setFillColor(255, 255, 255);
+        pdf.rect(x - bleed, y - bleed, w + bleed * 2, h + bleed * 2, 'F');
+      }
+      const bgRgb = _hexToRgb(page.bg || '#ffffff', [255, 255, 255]);
+      pdf.setFillColor(...bgRgb);
+      pdf.setDrawColor(203, 213, 225);
+      pdf.setLineWidth(0.3);
+      pdf.roundedRect(x, y, w, h, 2.0, 2.0, 'FD');
+
+      const bgImgUrl = safeImgUrl(page.bgImg || '');
+      if (bgImgUrl) _safePdfImg(pdf, bgImgUrl, x, y, w, h);
+
+      const logoUrl = getPhotoUrl(photoKeyAsset(sch.id, 'logo'));
+      const signUrl = getPhotoUrl(photoKeyAsset(sch.id, 'sign'));
+
+      for (const el of (page.elements || [])) {
+        if (!el || el.hidden) continue;
+        const ex = x + Number(el.x || 0) * sx;
+        const ey = y + Number(el.y || 0) * sy;
+        const ew = Math.max(1.5, Number(el.w || 40) * sx);
+        const eh = Math.max(1.0, Number(el.h || 20) * sy);
+        const rad = Math.min(ew / 2, eh / 2, Number(el.radius || 0) * sx);
+        const bw = Number(el.borderW || 0) * sx;
+        const hasBg = el.bg && el.bg !== 'transparent';
+
+        if (el.kind === 'photo') {
+          pdf.setFillColor(226, 232, 240);
+          pdf.setDrawColor(..._hexToRgb(el.borderCol || '#1e3a8a', [30, 58, 138]));
+          pdf.setLineWidth(Math.max(0.25, bw));
+          pdf.roundedRect(ex, ey, ew, eh, rad, rad, 'FD');
+          if (framedPhoto) _safePdfImg(pdf, framedPhoto, ex + 0.25, ey + 0.25, ew - 0.5, eh - 0.5);
+          _drawVectorPhotoOverlays(pdf, st, cfg, ex, ey, ew, eh);
+          continue;
+        }
+        if (el.kind === 'logo') {
+          if (hasBg) { pdf.setFillColor(..._hexToRgb(el.bg, [255, 255, 255])); pdf.roundedRect(ex, ey, ew, eh, rad, rad, 'F'); }
+          if (logoUrl) _safePdfImg(pdf, logoUrl, ex + 0.4, ey + 0.4, ew - 0.8, eh - 0.8);
+          continue;
+        }
+        if (el.kind === 'sign') {
+          if (signUrl) _safePdfImg(pdf, signUrl, ex + 0.5, ey, ew - 1.0, Math.max(2, eh - 2.4));
+          const sc = _hexToRgb(el.borderCol || '#0f172a', [15, 23, 42]);
+          pdf.setDrawColor(...sc); pdf.setLineWidth(0.2);
+          pdf.line(ex, ey + eh - 2.0, ex + ew, ey + eh - 2.0);
+          pdf.setFont('helvetica', 'bold'); pdf.setFontSize(4.4); pdf.setTextColor(...sc);
+          pdf.text('Principal', ex + ew / 2, ey + eh - 0.4, { align: 'center' });
+          continue;
+        }
+        if (el.kind === 'barcode') {
+          __BARCODE128.drawVectorPdf(pdf, buildStudentBarcodeText(st || {}), ex + 0.4, ey + 0.4, ew - 0.8, Math.max(3.0, eh - 2.6));
+          continue;
+        }
+        if (el.kind === 'qr') {
+          const qSz = Math.max(6, Math.min(ew, eh) - 0.8);
+          _drawVectorQr(pdf, buildStudentQrText(sch, st || {}), ex + (ew - qSz) / 2, ey + (eh - qSz) / 2, qSz);
+          continue;
+        }
+        if (el.kind === 'image') {
+          const iSrc = safeImgUrl(el.src || '');
+          if (iSrc) _safePdfImg(pdf, iSrc, ex, ey, ew, eh);
+          continue;
+        }
+        if (el.kind === 'line') {
+          pdf.setDrawColor(..._hexToRgb(el.bg || el.color || '#1e3a8a', [30, 58, 138]));
+          pdf.setLineWidth(Math.max(0.25, eh));
+          pdf.line(ex, ey + eh / 2, ex + ew, ey + eh / 2);
+          continue;
+        }
+        if (el.kind === 'circle') {
+          if (hasBg) pdf.setFillColor(..._hexToRgb(el.bg, [30, 58, 138]));
+          if (bw > 0) { pdf.setDrawColor(..._hexToRgb(el.borderCol || '#1e3a8a', [30, 58, 138])); pdf.setLineWidth(bw); }
+          const mode = hasBg && bw > 0 ? 'FD' : (hasBg ? 'F' : 'S');
+          pdf.ellipse(ex + ew / 2, ey + eh / 2, ew / 2, eh / 2, mode);
+          continue;
+        }
+        if (el.kind === 'wave_top' || el.kind === 'wave_bot' || el.kind === 'curve_left' || el.kind === 'rect') {
+          const fillRgb = _hexToRgb(el.bg || '#08203e', [8, 32, 62]);
+          if (hasBg || el.kind !== 'rect') pdf.setFillColor(...fillRgb);
+          if (bw > 0) { pdf.setDrawColor(..._hexToRgb(el.borderCol || '#d4a234', [212, 162, 52])); pdf.setLineWidth(bw); }
+          const styleMode = (hasBg || el.kind !== 'rect') ? (bw > 0 ? 'FD' : 'F') : (bw > 0 ? 'S' : '');
+          if (styleMode) pdf.roundedRect(ex, ey, ew, eh, rad, rad, styleMode);
+          if (el.kind === 'wave_top' || el.kind === 'wave_bot') {
+            pdf.setDrawColor(..._hexToRgb(el.color || '#d4a234', [212, 162, 52]));
+            pdf.setLineWidth(0.45);
+            const ly = el.kind === 'wave_top' ? ey + eh : ey;
+            pdf.line(ex, ly, ex + ew, ly);
+          }
+          continue;
+        }
+        // Text / dynamic field
+        if (hasBg) {
+          pdf.setFillColor(..._hexToRgb(el.bg, [255, 255, 255]));
+          if (bw > 0) { pdf.setDrawColor(..._hexToRgb(el.borderCol || '#cbd5e1', [203, 213, 225])); pdf.setLineWidth(bw); pdf.roundedRect(ex, ey, ew, eh, rad, rad, 'FD'); }
+          else pdf.roundedRect(ex, ey, ew, eh, rad, rad, 'F');
+        } else if (bw > 0) {
+          pdf.setDrawColor(..._hexToRgb(el.borderCol || '#cbd5e1', [203, 213, 225])); pdf.setLineWidth(bw);
+          pdf.roundedRect(ex, ey, ew, eh, rad, rad, 'S');
+        }
+        let rawTxt = typeof _cdResolveText === 'function' ? _cdResolveText(el.text || '', sch, st) : String(el.text || '');
+        if (el.upper) rawTxt = rawTxt.toUpperCase();
+        if (rawTxt) {
+          const fStyle = el.bold && el.italic ? 'bolditalic' : (el.bold ? 'bold' : (el.italic ? 'italic' : 'normal'));
+          const fFam = /serif|georgia|playfair|cinzel|lora/i.test(el.font || '') ? 'times' : 'helvetica';
+          const fPt = Math.max(4.5, Math.min(24, Number(el.fontSize || 9) * 0.72));
+          pdf.setFont(fFam, fStyle);
+          pdf.setFontSize(fPt);
+          pdf.setTextColor(..._hexToRgb(el.color || '#0f172a', [15, 23, 42]));
+          const align = el.align === 'center' ? 'center' : (el.align === 'right' ? 'right' : 'left');
+          const tx = align === 'center' ? ex + ew / 2 : (align === 'right' ? ex + ew - 0.8 : ex + 0.8);
+          const lines = pdf.splitTextToSize(rawTxt, Math.max(4, ew - 1.6));
+          pdf.text(lines.slice(0, 3), tx, ey + Math.min(eh - 0.6, fPt * 0.42 + 0.8), { align });
+        }
+      }
+      return true;
+    }
+
     async function drawVectorFrontCardPdf(pdf, sch, st, cfg, x, y, w, h) {
       const _VEC_HOUSE = {
         RED:    { pri: '#b91c1c', acc: '#ef4444' },
@@ -6903,6 +7063,9 @@
       const signUrl = getPhotoUrl(photoKeyAsset(sch.id, 'sign'));
       const rawPhoto = getPhotoUrl(photoKeyStudent(sch.id, st.id));
       const framedPhoto = rawPhoto ? await _renderFramedPhotoDataUrl(rawPhoto, st.photoPosX, st.photoPosY, st.photoZoom, 960, 1200) : '';
+      if (tpl === 'CUSTOM' || tpl === 'CUSTOM_L') {
+        if (_drawVectorCustomStudioCardPdf(pdf, sch, st, cfg, 'front', x, y, w, h, framedPhoto)) return;
+      }
       const nameScale = Number(cfg.schoolNameScale || 100) / 100;
       const logoMm = Math.max(5.5, Math.min(10.5, Number(cfg.logoSize || 32) * 0.23));
 
@@ -7001,6 +7164,7 @@
           pdf.roundedRect(px, py, pw, ph, 2.2, 2.2, 'FD');
           if (framedPhoto) _safePdfImg(pdf, framedPhoto, px + 0.35, py + 0.35, pw - 0.7, ph - 0.7);
           else { pdf.setFontSize(5.5); pdf.setTextColor(148, 163, 184); pdf.text('PHOTO', px + pw / 2, py + ph / 2 + 1, { align: 'center' }); }
+          _drawVectorPhotoOverlays(pdf, st, cfg, px, py, pw, ph);
 
           const pillY = py + ph + 2.0;
           pdf.setFillColor(...deepNavy); pdf.setDrawColor(...gold); pdf.setLineWidth(0.4);
@@ -7067,6 +7231,7 @@
           pdf.roundedRect(px, py, pw, ph, 1.8, 1.8, 'FD');
           if (framedPhoto) _safePdfImg(pdf, framedPhoto, px + 0.3, py + 0.3, pw - 0.6, ph - 0.6);
           else { pdf.setFontSize(5.2); pdf.setTextColor(148, 163, 184); pdf.text('PHOTO', px + pw / 2, py + ph / 2 + 1, { align: 'center' }); }
+          _drawVectorPhotoOverlays(pdf, st, cfg, px, py, pw, ph);
 
           const rx = px + pw + 2.2, rw = x + w - rx - 2.4;
           pdf.setFillColor(...deepNavy);
@@ -7131,6 +7296,7 @@
           pdf.roundedRect(px, py, pw, ph, 2.2, 2.2, 'FD');
           if (framedPhoto) _safePdfImg(pdf, framedPhoto, px + 0.35, py + 0.35, pw - 0.7, ph - 0.7);
           else { pdf.setFontSize(5.5); pdf.setTextColor(148, 163, 184); pdf.text('PHOTO', px + pw / 2, py + ph / 2 + 1, { align: 'center' }); }
+          _drawVectorPhotoOverlays(pdf, st, cfg, px, py, pw, ph);
 
           const pillY = py + ph + 2.0;
           pdf.setFillColor(...deepNavy);
@@ -7228,6 +7394,7 @@
         pdf.roundedRect(px, curY, pw, ph, 1.6, 1.6, 'FD');
         if (framedPhoto) _safePdfImg(pdf, framedPhoto, px + 0.3, curY + 0.3, pw - 0.6, ph - 0.6);
         else { pdf.setFontSize(5.5); pdf.setTextColor(148, 163, 184); pdf.text('NO PHOTO', px + pw / 2, curY + ph / 2 + 1, { align: 'center' }); }
+        _drawVectorPhotoOverlays(pdf, st, cfg, px, curY, pw, ph);
 
         curY += ph + 3.8;
         pdf.setFont('helvetica', 'bold'); pdf.setFontSize(8.2); pdf.setTextColor(...pri);
@@ -7281,6 +7448,7 @@
         pdf.setFillColor(226, 232, 240); pdf.setDrawColor(255, 255, 255); pdf.setLineWidth(0.5);
         pdf.roundedRect(px, py, pw, ph, 1.5, 1.5, 'FD');
         if (framedPhoto) _safePdfImg(pdf, framedPhoto, px + 0.3, py + 0.3, pw - 0.6, ph - 0.6);
+        _drawVectorPhotoOverlays(pdf, st, cfg, px, py, pw, ph);
         if (cfg.showSession && sch.session) {
           pdf.setFont('helvetica', 'bold'); pdf.setFontSize(5.4); pdf.setTextColor(255, 255, 255);
           pdf.text(sch.session, x + sideW / 2, y + h - 4.0, { align: 'center' });
@@ -7354,6 +7522,7 @@
       pdf.setFillColor(226, 232, 240); pdf.setDrawColor(...pri); pdf.setLineWidth(0.45);
       pdf.roundedRect(px, py, pw, ph, 1.5, 1.5, 'FD');
       if (framedPhoto) _safePdfImg(pdf, framedPhoto, px + 0.3, py + 0.3, pw - 0.6, ph - 0.6);
+      _drawVectorPhotoOverlays(pdf, st, cfg, px, py, pw, ph);
 
       const rx = px + pw + 3.4, rw = x + w - rx - 3.0;
       pdf.setFont('helvetica', 'bold'); pdf.setFontSize(8.6); pdf.setTextColor(...pri);
@@ -7384,6 +7553,7 @@
     }
 
     function drawVectorBackCardPdf(pdf, sch, st, cfg, x, y, w, h) {
+      if ((cfg.template === 'CUSTOM' || cfg.template === 'CUSTOM_L') && _drawVectorCustomStudioCardPdf(pdf, sch, st, cfg, 'back', x, y, w, h, '')) return;
       const pri = _hexToRgb(cfg.primaryColor, [30, 58, 138]);
       const isPort = cfg.orientation === 'portrait';
       const rules = String(sch.rules || '1. Carry this ID card daily.\n2. If found, return to school office.').split('\n').filter(Boolean);
@@ -9790,9 +9960,9 @@
     // ==================== v21.15 TOOL: 100% VECTOR DIRECT PVC PRINTER CR80 PDF (1 CARD / PAGE) ====================
     async function exportDirectPvcCr80Pdf() {
       const sch = getActiveSchool();
-      const list = getActiveStudents();
-      if (!sch || !list.length) { showToast('No students to export.', 'warn'); return; }
-      const targets = app.selectedStudentIds.size ? list.filter((s) => app.selectedStudentIds.has(s.id)) : list;
+      const targets = typeof getTargetStudentsForExport === 'function'
+        ? getTargetStudentsForExport()
+        : (app.selectedStudentIds.size ? getActiveStudents().filter((s) => app.selectedStudentIds.has(s.id)) : getActiveStudents());
       if (!targets.length) { showToast('No cards selected.', 'warn'); return; }
       const cfg = getIdSettings();
       const isPort = cfg.orientation === 'portrait';
@@ -15225,7 +15395,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SIPure;
     }
   }
 
-  function handleBulkPhotoFiles(files) {
+  function siHandleBulkPhotoFiles(files) {
     bp.rows.forEach((r) => { try { URL.revokeObjectURL(r.previewUrl); } catch (e) {} });
     bp.rows = [];
     const cands = getBulkPhotoCandidates();
@@ -15793,7 +15963,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SIPure;
       $('btnParentDraftWa')?.addEventListener('click', shareParentSpellingDraft);
       $('siHubBulkPhoto')?.addEventListener('click', openBulkPhotoMatcher);
       $('siBpScope')?.addEventListener('change', (e) => { bp.scope = e.target.value; renderBulkPhotoList(); });
-      $('siBpInput')?.addEventListener('change', (e) => { handleBulkPhotoFiles(e.target.files); e.target.value = ''; });
+      $('siBpInput')?.addEventListener('change', (e) => { siHandleBulkPhotoFiles(e.target.files); e.target.value = ''; });
       $('siBpApply')?.addEventListener('click', applyBulkPhotoMatches);
       $('siHubEnhance')?.addEventListener('click', openBatchEnhance);
       $('siBeScan')?.addEventListener('click', scanBatchEnhance);
